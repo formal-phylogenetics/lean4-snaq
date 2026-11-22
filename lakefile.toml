@@ -1,0 +1,47 @@
+name = "Snaq"
+version = "0.1.0"
+keywords = ["math", "phylogenetics"]
+description = "A Lean 4 formalization of Solís-Lemus, Ané 2016, SNaQ: Inferring Phylogenetic Networks with Maximum Pseudolikelihood"
+defaultTargets = ["Snaq", "Palomar"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+maxSynthPendingDepth = 3
+
+# The root of the collection: the shared library of phylogenetics.
+[[require]]
+name = "Phylogenetics"
+git = "https://github.com/vltanh/lean4-phylogenetics"
+rev = "4daee158d74436ce6ed6f52e337ba00f1b43ea32"
+
+# The hub of this paper: Phylogenetic network estimation.
+[[require]]
+name = "PhyloNetwork"
+git = "https://github.com/vltanh/lean4-phylo-network"
+rev = "51d53ffd885195694fd0ce91090f07efa620db7a"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0-rc1"
+
+# Every module of the project is in Snaq/, but its Challenge and its Solution, which are in
+# palomar/ (lean4-phylogenetics, docs/CONVENTIONS.md, Sections 2 and 3). Lake fails on a glob whose
+# directory, or a root whose file, does not exist.
+
+# The paper's library, in the namespace Snaq: general mathematics in Snaq/Basic/, the
+# results the paper cites in Snaq/External/, the definitions of the Challenge in
+# Snaq/Defs.lean, and the paper's sections.
+[[lean_lib]]
+name = "Snaq"
+globs = ["Snaq.+"]
+
+# The paper's Challenge and Solution, the modules Snaq.Challenge and Snaq.Solution of
+# the source directory palomar/ (Comparator: palomar/Snaq/comparator.json). Declared last:
+# Lake gives a module to the last library whose patterns match it, and the glob above matches
+# these names when the paper's name is the root.
+[[lean_lib]]
+name = "Palomar"
+srcDir = "palomar"
+roots = ["Snaq.Challenge", "Snaq.Solution"]
