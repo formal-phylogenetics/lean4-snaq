@@ -3,15 +3,14 @@ module
 public import Phylogenetics.NMSC.Level1.Context
 import all Phylogenetics.NMSC.Level1.Context
 
-/-! # The argument of Allman, Degnan and Rhodes for quartet probabilities, on network terms
+/-! # Quartet CFs as expected scores, on network terms
 
-Allman, Degnan and Rhodes (2011, Section 4.1) compute the probability of an unrooted quartet gene
-tree by following pairs of lineages: before three of the four lineages are together, only two can
-coalesce, along a path of length `t` with probability `1 - e^{-t}`; once three are together and
-uncoalesced, the coalescent treats them alike and each of the three quartets has probability `1/3`.
-
-This module states that argument for the network multispecies coalescent on the terms
-`Phylogenetics.Net` of `lean4-phylogenetics`:
+The supporting computation for Section 4.1 of Allman, Degnan and Rhodes (2011)
+(`External.AllmanDegnanRhodes2011.proposition1`), and for the paper's own quartet CFs of
+networks: before three of the four sampled lineages are together, only two can coalesce, along a
+path of length `t` with probability `1 - e^{-t}`; once three are together and uncoalesced, the
+coalescent treats them alike and each of the three quartets has probability `1/3`
+(`Phylogenetics.NiceKernel.score`).
 
 * `quartetCF_eq_escore`: the quartet CF of four taxa is the expected score
   (`Phylogenetics.quartetScore`) of the forest of gene lineages at the root of any subnetwork `C`

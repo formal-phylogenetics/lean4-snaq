@@ -10,8 +10,8 @@ sampled lineages at a node of a network term, as a combination of point masses
 along an edge; two roots stay apart along an edge of length `t` with probability `e^{-t}`;
 independent forests form their union at a node; at a hybrid node the roots of the arriving forest
 take the two hybrid edges independently. Together with `quartetCF_eq_escore`, they compute a
-quartet CF as the expected score of a forest of the four lineages, which is how Allman, Degnan and
-Rhodes (2011, Section 4.1) compute it on a quartet tree. -/
+quartet CF as the expected score of a forest of the four lineages. The tactic `cf_prove` runs the
+whole computation for an explicit network term. -/
 
 @[expose] public noncomputable section
 

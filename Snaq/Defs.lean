@@ -149,6 +149,11 @@ def Net.geneTreeDist (N : Net X) (s : L → X) : Finset (Finset L) → ℝ :=
 def Net.quartetCF (N : Net X) (a b c e : X) : ℝ :=
   ∑ G, if ({0, 1} : Finset (Fin 4)) ∈ unroot G then N.geneTreeDist ![a, b, c, e] G else 0
 
+/-- The quartet CFs of the three splits of the taxa `0, 1, 2, 3` (`A, B, C, D`):
+`(CF_{AB|CD}, CF_{AC|BD}, CF_{AD|BC})`. -/
+def Net.cfTriple (N : Net (Fin 4)) : ℝ × ℝ × ℝ :=
+  (N.quartetCF 0 1 2 3, N.quartetCF 0 2 1 3, N.quartetCF 0 3 1 2)
+
 end Coalescent
 
 /-! ### The 4-taxon networks of the paper
