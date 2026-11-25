@@ -103,4 +103,22 @@ theorem Net.quartetCF_toPhylo (N : Net X) (a b c e : X) :
 
 end Coalescent
 
+/-! ### The entries of `Net.cf15` -/
+
+theorem Net.cf15_0 (N : Net (Fin 5)) : N.cf15 0 = N.quartetCF 0 1 2 3 := rfl
+theorem Net.cf15_1 (N : Net (Fin 5)) : N.cf15 1 = N.quartetCF 0 3 1 2 := rfl
+theorem Net.cf15_2 (N : Net (Fin 5)) : N.cf15 2 = N.quartetCF 0 2 1 3 := rfl
+theorem Net.cf15_3 (N : Net (Fin 5)) : N.cf15 3 = N.quartetCF 0 1 2 4 := rfl
+theorem Net.cf15_4 (N : Net (Fin 5)) : N.cf15 4 = N.quartetCF 0 4 1 2 := rfl
+theorem Net.cf15_5 (N : Net (Fin 5)) : N.cf15 5 = N.quartetCF 0 2 1 4 := rfl
+theorem Net.cf15_6 (N : Net (Fin 5)) : N.cf15 6 = N.quartetCF 0 2 3 4 := rfl
+theorem Net.cf15_7 (N : Net (Fin 5)) : N.cf15 7 = N.quartetCF 0 3 2 4 := rfl
+theorem Net.cf15_8 (N : Net (Fin 5)) : N.cf15 8 = N.quartetCF 0 4 2 3 := rfl
+theorem Net.cf15_9 (N : Net (Fin 5)) : N.cf15 9 = N.quartetCF 1 2 3 4 := rfl
+theorem Net.cf15_10 (N : Net (Fin 5)) : N.cf15 10 = N.quartetCF 1 3 2 4 := rfl
+theorem Net.cf15_11 (N : Net (Fin 5)) : N.cf15 11 = N.quartetCF 1 4 2 3 := rfl
+theorem Net.cf15_12 (N : Net (Fin 5)) : N.cf15 12 = N.quartetCF 0 1 3 4 := rfl
+theorem Net.cf15_13 (N : Net (Fin 5)) : N.cf15 13 = N.quartetCF 0 3 1 4 := rfl
+theorem Net.cf15_14 (N : Net (Fin 5)) : N.cf15 14 = N.quartetCF 0 4 1 3 := rfl
+
 end Snaq

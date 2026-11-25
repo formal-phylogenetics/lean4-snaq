@@ -154,6 +154,18 @@ def Net.quartetCF (N : Net X) (a b c e : X) : ℝ :=
 def Net.cfTriple (N : Net (Fin 4)) : ℝ × ℝ × ℝ :=
   (N.quartetCF 0 1 2 3, N.quartetCF 0 2 1 3, N.quartetCF 0 3 1 2)
 
+/-- The quartets of the taxa `0, …, 4` (`A, …, E`) in the order of S1 Text, §3.1:
+`ABCD: AB|CD, AD|BC, AC|BD`; `ABCE: AB|CE, AE|BC, AC|BE`; `ACDE: AC|DE, AD|CE, AE|CD`;
+`BCDE: BC|DE, BD|CE, BE|CD`; `ABDE: AB|DE, AD|BE, AE|BD`. The quartet `(a, b, c, e)` is `ab|ce`. -/
+def quartets15 : Fin 15 → Fin 5 × Fin 5 × Fin 5 × Fin 5 :=
+  ![(0, 1, 2, 3), (0, 3, 1, 2), (0, 2, 1, 3), (0, 1, 2, 4), (0, 4, 1, 2), (0, 2, 1, 4),
+    (0, 2, 3, 4), (0, 3, 2, 4), (0, 4, 2, 3), (1, 2, 3, 4), (1, 3, 2, 4), (1, 4, 2, 3),
+    (0, 1, 3, 4), (0, 3, 1, 4), (0, 4, 1, 3)]
+
+/-- The quartet CFs `c₁, …, c₁₅` of the taxa `0, …, 4`, in the order of `quartets15`. -/
+def Net.cf15 (N : Net (Fin 5)) (i : Fin 15) : ℝ :=
+  N.quartetCF (quartets15 i).1 (quartets15 i).2.1 (quartets15 i).2.2.1 (quartets15 i).2.2.2
+
 end Coalescent
 
 /-! ### The 4-taxon networks of the paper
@@ -364,6 +376,141 @@ def quartetTree (r : RootTree) (s t : ℝ) (p : Fin 4 → ℝ) : Net (Fin 4) :=
   | .pendantC => .tree s (.leaf 2) (p 2 - s) (.tree (p 3) (.leaf 3) t AB)
   | .pendantD => .tree s (.leaf 3) (p 3 - s) (.tree (p 2) (.leaf 2) t AB)
   | .internal => .tree s AB (t - s) CD
+
+
+/-! ### The 5-taxon networks of the paper
+
+The taxa are `Fin 5`: `A = 0`, `B = 1`, `C = 2`, `D = 3` (`D₁` in Fig. 4), `E = 4` (`D₂`). -/
+
+/-- The edges of the bad diamond I that can hold the root. -/
+inductive RootBad5
+  /-- the pendant edge of `A`, at distance `s` from `A` -/
+  | pendantA
+  /-- the edge `t₁` of the cycle, at distance `s` from the node `u` of `A` -/
+  | edgeT₁
+  /-- the edge `t₀` of the cycle, at distance `s` from the node `w` -/
+  | edgeT₀
+  /-- the pendant edge of `C`, at distance `s` from `C` -/
+  | pendantC
+  /-- the edge `t₁₁` from `w` to the cherry `DE`, at distance `s` from `w` -/
+  | edgeT₁₁
+  /-- the pendant edge of `D`, at distance `s` from `D` -/
+  | pendantD
+  /-- the pendant edge of `E`, at distance `s` from `E` -/
+  | pendantE
+  /-- the major hybrid edge (length `ℓ₁`), at distance `s` from the hybrid node -/
+  | major
+  /-- the minor hybrid edge (length `ℓ₂`), at distance `s` from the hybrid node -/
+  | minor
+
+/-- **The 5-taxon network of S1 Text, §2.1** (Fig. S2, left; Table S1), a bad diamond I (Fig. 4,
+right, with `D₁ = D`, `D₂ = E`): a 4-cycle whose hybrid node is the parent of `B`. Its major parent
+is the node `u` of `A` (hybrid edge `ℓ₁`, inheritance `1 - γ`), its minor parent the node `p` of
+`C` (hybrid edge `ℓ₂`, inheritance `γ`); the node `w`, opposite the hybrid node, is joined to `u`
+by `t₁`, to `p` by `t₀`, and to the cherry `DE` by `t₁₁`. -/
+def badDiamond5 (r : RootBad5) (s γ t₀ t₁ t₁₁ ℓ₁ ℓ₂ : ℝ) (p : Fin 5 → ℝ) : Net (Fin 5) :=
+  let Z : Net (Fin 5) := .tree (p 3) (.leaf 3) (p 4) (.leaf 4)
+  let W : Net (Fin 5) := .cycle γ (.node t₀ (p 2) (.leaf 2) (.hyb ℓ₂))
+    (.node t₁ (p 0) (.leaf 0) (.hyb ℓ₁)) (p 1) (.leaf 1)
+  match r with
+  | .pendantA => .tree s (.leaf 0) (p 0 - s)
+      (.cycle γ (.node t₁ t₁₁ Z (.node t₀ (p 2) (.leaf 2) (.hyb ℓ₂))) (.hyb ℓ₁) (p 1) (.leaf 1))
+  | .edgeT₁ => .cycle γ (.node (t₁ - s) t₁₁ Z (.node t₀ (p 2) (.leaf 2) (.hyb ℓ₂)))
+      (.node s (p 0) (.leaf 0) (.hyb ℓ₁)) (p 1) (.leaf 1)
+  | .edgeT₀ => .cycle γ (.node (t₀ - s) (p 2) (.leaf 2) (.hyb ℓ₂))
+      (.node s t₁₁ Z (.node t₁ (p 0) (.leaf 0) (.hyb ℓ₁))) (p 1) (.leaf 1)
+  | .pendantC => .tree s (.leaf 2) (p 2 - s)
+      (.cycle γ (.hyb ℓ₂) (.node t₀ t₁₁ Z (.node t₁ (p 0) (.leaf 0) (.hyb ℓ₁))) (p 1) (.leaf 1))
+  | .edgeT₁₁ => .tree s W (t₁₁ - s) Z
+  | .pendantD => .tree s (.leaf 3) (p 3 - s) (.tree (p 4) (.leaf 4) t₁₁ W)
+  | .pendantE => .tree s (.leaf 4) (p 4 - s) (.tree (p 3) (.leaf 3) t₁₁ W)
+  | .major => .cycle γ
+      (.node (ℓ₁ - s) (p 0) (.leaf 0) (.node t₁ t₁₁ Z (.node t₀ (p 2) (.leaf 2) (.hyb ℓ₂))))
+      (.hyb s) (p 1) (.leaf 1)
+  | .minor => .cycle γ (.hyb s)
+      (.node (ℓ₂ - s) (p 2) (.leaf 2) (.node t₀ t₁₁ Z (.node t₁ (p 0) (.leaf 0) (.hyb ℓ₁))))
+      (p 1) (.leaf 1)
+
+/-- The edges of the 5-taxon tree that can hold the root. -/
+inductive RootTree5
+  /-- the pendant edge of `A`, at distance `s` from `A` -/
+  | pendantA
+  /-- the pendant edge of `B`, at distance `s` from `B` -/
+  | pendantB
+  /-- the internal edge `u₁`, at distance `s` from the node of `AB` -/
+  | edgeU₁
+  /-- the pendant edge of `C`, at distance `s` from `C` -/
+  | pendantC
+  /-- the internal edge `u₂`, at distance `s` from the node of `C` -/
+  | edgeU₂
+  /-- the pendant edge of `D`, at distance `s` from `D` -/
+  | pendantD
+  /-- the pendant edge of `E`, at distance `s` from `E` -/
+  | pendantE
+
+/-- **The 5-taxon tree of S1 Text, §2.1** (Fig. S2, right; Table S2): the cherry `AB` joined by `u₁`
+to the node of `C`, joined by `u₂` to the cherry `DE`. -/
+def fiveTaxonTree (r : RootTree5) (s u₁ u₂ : ℝ) (p : Fin 5 → ℝ) : Net (Fin 5) :=
+  let AB : Net (Fin 5) := .tree (p 0) (.leaf 0) (p 1) (.leaf 1)
+  let DE : Net (Fin 5) := .tree (p 3) (.leaf 3) (p 4) (.leaf 4)
+  match r with
+  | .pendantA => .tree s (.leaf 0) (p 0 - s) (.tree (p 1) (.leaf 1) u₁ (.tree (p 2) (.leaf 2) u₂ DE))
+  | .pendantB => .tree s (.leaf 1) (p 1 - s) (.tree (p 0) (.leaf 0) u₁ (.tree (p 2) (.leaf 2) u₂ DE))
+  | .edgeU₁ => .tree s AB (u₁ - s) (.tree (p 2) (.leaf 2) u₂ DE)
+  | .pendantC => .tree s (.leaf 2) (p 2 - s) (.tree u₁ AB u₂ DE)
+  | .edgeU₂ => .tree s (.tree u₁ AB (p 2) (.leaf 2)) (u₂ - s) DE
+  | .pendantD => .tree s (.leaf 3) (p 3 - s) (.tree (p 4) (.leaf 4) u₂ (.tree u₁ AB (p 2) (.leaf 2)))
+  | .pendantE => .tree s (.leaf 4) (p 4 - s) (.tree (p 3) (.leaf 3) u₂ (.tree u₁ AB (p 2) (.leaf 2)))
+
+/-- The edges of the good diamond on five taxa that can hold the root. -/
+inductive RootGood5
+  /-- the pendant edge of `B`, at distance `s` from `B` -/
+  | pendantB
+  /-- the edge `t₁` of the cycle, at distance `s` from the node `b` of `B` -/
+  | edgeT₁
+  /-- the pendant edge of `C`, at distance `s` from `C` -/
+  | pendantC
+  /-- the edge `t₂` of the cycle, at distance `s` from the node `c` of `C` -/
+  | edgeT₂
+  /-- the edge `t₃` from the node `d` to the cherry `DE`, at distance `s` from `d` -/
+  | edgeT₃
+  /-- the pendant edge of `D`, at distance `s` from `D` -/
+  | pendantD
+  /-- the pendant edge of `E`, at distance `s` from `E` -/
+  | pendantE
+  /-- the hybrid edge from `b` (length `ℓ₁`, inheritance `γ`), at distance `s` from the hybrid
+  node -/
+  | hyb₁
+  /-- the hybrid edge from `d` (length `ℓ₂`, inheritance `1 - γ`), at distance `s` from the
+  hybrid node -/
+  | hyb₂
+
+/-- **The good diamond of Fig. 4** (left), on `A, B, C, D₁ = D, D₂ = E`: a 4-cycle whose hybrid node is
+the parent of `A`. Its parents are the node `b` of `B` (hybrid edge `ℓ₁`, inheritance `γ`) and the
+node `d` (hybrid edge `ℓ₂`, inheritance `1 - γ`), which is joined to the cherry `DE` by `t₃`; the node
+`c` of `C`, opposite the hybrid node, is joined to `b` by `t₁` and to `d` by `t₂`. -/
+def goodDiamond5 (r : RootGood5) (s γ t₁ t₂ t₃ ℓ₁ ℓ₂ : ℝ) (p : Fin 5 → ℝ) : Net (Fin 5) :=
+  let DE : Net (Fin 5) := .tree (p 3) (.leaf 3) (p 4) (.leaf 4)
+  let D₀ : Net (Fin 5) := .cycle γ (.node t₂ (p 2) (.leaf 2) (.node t₁ (p 1) (.leaf 1) (.hyb ℓ₁)))
+    (.hyb ℓ₂) (p 0) (.leaf 0)
+  match r with
+  | .pendantB => .tree s (.leaf 1) (p 1 - s)
+      (.cycle γ (.hyb ℓ₁) (.node t₁ (p 2) (.leaf 2) (.node t₂ t₃ DE (.hyb ℓ₂))) (p 0) (.leaf 0))
+  | .edgeT₁ => .cycle γ (.node s (p 1) (.leaf 1) (.hyb ℓ₁))
+      (.node (t₁ - s) (p 2) (.leaf 2) (.node t₂ t₃ DE (.hyb ℓ₂))) (p 0) (.leaf 0)
+  | .pendantC => .tree s (.leaf 2) (p 2 - s)
+      (.cycle γ (.node t₁ (p 1) (.leaf 1) (.hyb ℓ₁)) (.node t₂ t₃ DE (.hyb ℓ₂)) (p 0) (.leaf 0))
+  | .edgeT₂ => .cycle γ (.node s (p 2) (.leaf 2) (.node t₁ (p 1) (.leaf 1) (.hyb ℓ₁)))
+      (.node (t₂ - s) t₃ DE (.hyb ℓ₂)) (p 0) (.leaf 0)
+  | .edgeT₃ => .tree s D₀ (t₃ - s) DE
+  | .pendantD => .tree s (.leaf 3) (p 3 - s) (.tree (p 4) (.leaf 4) t₃ D₀)
+  | .pendantE => .tree s (.leaf 4) (p 4 - s) (.tree (p 3) (.leaf 3) t₃ D₀)
+  | .hyb₁ => .cycle γ (.hyb s)
+      (.node (ℓ₁ - s) (p 1) (.leaf 1) (.node t₁ (p 2) (.leaf 2) (.node t₂ t₃ DE (.hyb ℓ₂))))
+      (p 0) (.leaf 0)
+  | .hyb₂ => .cycle γ
+      (.node (ℓ₂ - s) t₃ DE (.node t₂ (p 2) (.leaf 2) (.node t₁ (p 1) (.leaf 1) (.hyb ℓ₁))))
+      (.hyb s) (p 0) (.leaf 0)
 
 end Snaq
 -- END SHARED DEFINITIONS
