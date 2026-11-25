@@ -26,19 +26,28 @@ the same distribution.
 | Lean | Statement |
 | --- | --- |
 | `External.AllmanDegnanRhodes2011.rootedQuartet` | the five rooted species trees of Proposition 1, as network terms of `Phylogenetics` on `Fin 4` |
-| `External.AllmanDegnanRhodes2011.proposition1` | for each, `P(AB|CD) = 1 - (2/3)e^{-x}`, `P(AC|BD) = P(AD|BC) = (1/3)e^{-x}`, for all real lengths |
+| `External.AllmanDegnanRhodes2011.proposition1` | for each, with positive lengths, `P(AB|CD) = 1 - (2/3)e^{-x}`, `P(AC|BD) = P(AD|BC) = (1/3)e^{-x}` |
 
 The paper's library applies `proposition1` to the rootings of the quartet tree `Snaq.quartetTree`
 (`Snaq.quartetTree_quartetCF`), whose terms are those of Proposition 1 with the root's edge split.
 
 ## The argument
 
-The source enumerates coalescent histories, with Tavaré's `g_ij`. The proof here instead follows the
-pair of lineages that can coalesce below the node where a third lineage joins them, after which the
-three quartets are equally likely by symmetry: `Score.lean` (`quartetCF_eq_escore`, from the
-library's `Phylogenetics.NiceKernel.score`) and `Compute.lean` (the step-by-step computation of the
-forest of lineages, and the tactic `cf_prove`). The paper's own quartet CFs of networks are proved
-with the same two modules.
+`lean4-phylogenetics` already proves the source's Section 4.1 for its species trees
+(`Phylogenetics.Computation.unrootedDist_bal4`, `unrootedDist_cat4_0123`, `_0132`, `_2301`,
+`_2310`, a verified computation of the multispecies coalescent on the five shapes).
+`proposition1` is derived from them through a bridge from network terms without cycles to species
+trees (`QuartetTrees.lean`): `SubtreeAt` relates a tree term to the part of a species tree below a
+cluster, and `rootedDist_eq_geneTreeDist_of_subtreeAt` shows that the network multispecies
+coalescent on the term is the species tree's multispecies coalescent; `quartetCF_of_subtreeAt`
+then reads the three quartet CFs from the species tree's unrooted gene tree distribution. The
+bridge is general (any species tree, any sampling) and could move to `lean4-phylogenetics`.
 
-`Symmetry.lean` adds relabelling of the taxa and the symmetries of a quartet CF under the
-permutations that keep its split.
+## The other modules of this directory
+
+`Score.lean` and `Compute.lean` compute quartet CFs of network terms as expected scores: before
+three of the four lineages are together, only two can coalesce; once three are together, the three
+quartets are equally likely by symmetry (`Phylogenetics.NiceKernel.score`). The paper's own quartet
+CFs of networks, which no library has, are proved with them (`cf_prove`). `Symmetry.lean` adds
+relabelling of the taxa and the symmetries of a quartet CF under the permutations that keep its
+split.

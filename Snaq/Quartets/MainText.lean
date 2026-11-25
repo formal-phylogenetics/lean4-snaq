@@ -292,7 +292,7 @@ theorem figure2_eq_quartetTree (r : RootFig2) (r' : RootTree) (s s' γ t₁ t₂
     (figure2 r s γ t₁ t₂ ℓ₁ ℓ₂ p).quartetCF 0 2 1 3 = (quartetTree r' s' t₃ p').quartetCF 0 2 1 3 ∧
     (figure2 r s γ t₁ t₂ ℓ₁ ℓ₂ p).quartetCF 0 3 1 2 = (quartetTree r' s' t₃ p').quartetCF 0 3 1 2 := by
   obtain ⟨h1, h2, h3⟩ := figure2_quartetCF r s γ t₁ t₂ ℓ₁ ℓ₂ p
-  obtain ⟨k1, k2, k3⟩ := quartetTree_quartetCF r' s' t₃ p'
+  obtain ⟨k1, k2, k3⟩ := quartetTree_quartetCF_all r' s' t₃ p'
   rw [h1, h2, h3, k1, k2, k3, ht₃]
   refine ⟨by ring, by ring, by ring⟩
 

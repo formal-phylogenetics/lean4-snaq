@@ -20,19 +20,6 @@ universe u v
 variable {X : Type u} {Y : Type v}
 
 mutual
-/-- Relabel the leaves of a network. -/
-def Net.relabel (σ : X → Y) : Net X → Net Y
-  | .leaf x => .leaf (σ x)
-  | .tree ℓ₁ N₁ ℓ₂ N₂ => .tree ℓ₁ (N₁.relabel σ) ℓ₂ (N₂.relabel σ)
-  | .cycle γ S₁ S₂ ℓ N => .cycle γ (S₁.relabel σ) (S₂.relabel σ) ℓ (N.relabel σ)
-
-/-- Relabel the leaves of a side. -/
-def Side.relabel (σ : X → Y) : Side X → Side Y
-  | .hyb ℓ => .hyb ℓ
-  | .node ℓ b N S => .node ℓ b (N.relabel σ) (S.relabel σ)
-end
-
-mutual
 theorem Net.toPhylo_relabel (σ : X → Y) :
     ∀ N : Net X, (N.relabel σ).toPhylo = N.toPhylo.bind fun x => .leaf (σ x)
   | .leaf x => by simp [Net.relabel, Net.toPhylo, Phylogenetics.Net.bind]

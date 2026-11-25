@@ -3,6 +3,7 @@ module
 public import Snaq.FiveTaxa.BadDiamond5
 public import Snaq.FiveTaxa.FiveTaxonTree
 public import Snaq.FiveTaxa.GoodDiamond5
+public import Snaq.FiveTaxa.ThreeCycle5
 
 /-! # Five taxa (S1 Text, §2.1 and §3.1; main text, "Detecting the presence of a hybridization")
 
@@ -20,6 +21,15 @@ public import Snaq.FiveTaxa.GoodDiamond5
 * `goodDiamond5_ne_badDiamond5` (`snaq:direction`): with `D₂` sampled, the good diamond and the bad
   diamond I of Fig. 4 have different quartet CFs, for all parameters with `γ ∈ (0, 1)` and `t₂ > 0`
   for the good diamond: the direction of the hybridization is identifiable from five taxa.
+* `threeCycle5_eq_fiveTaxonTree`, `threeCycle5_not_identifiable` (finding on `snaq:id5all`): S1 Text
+  concludes its §2.1 with "A similar study was done to every possible 5-taxon network with one
+  hybridization to conclude that if `t_i > 0` for all tree edge `i` and if `γ ∈ (0,1)`, then the
+  network is generically identifiable from the tree (as long as the number of nodes in the
+  hybridization cycle is `k ≥ 3`)". The 5-taxon network `threeCycle5` has `k = 3`, and for all its
+  parameters satisfying these conditions it has the quartet CFs of the tree with lengths
+  `u₁ = t₁ - log(1 - γ + γe^{-t₀}) > 0` and `u₂ = t₂`: it is not identifiable from the tree. Two of
+  the three subtrees of its cycle have one taxon, the case that the main text ("Detecting the
+  presence of a hybridization") calls not detectable.
 
 S1 Text labels the CFs `c₁, …, c₁₅` in the order `ABCD: AB|CD, AD|BC, AC|BD`;
 `ABCE: AB|CE, AE|BC, AC|BE`; `ACDE: AC|DE, AD|CE, AE|CD`; `BCDE: BC|DE, BD|CE, BE|CD`;
@@ -213,5 +223,52 @@ theorem goodDiamond5_ne_badDiamond5 (r : RootGood5) (r' : RootBad5) (s γ t₁ t
     have : 0 < γ * (1 - γ) := mul_pos hγ₀ (by linarith)
     positivity
   exact hne this
+
+/-- **A 5-taxon network with a 3-cycle has the quartet CFs of a tree** (finding on `snaq:id5all`).
+For `0 ≤ γ < 1`, any lengths and any placements of the roots, `threeCycle5` has the 15 quartet CFs
+of `fiveTaxonTree` with `u₁ = t₁ - log(1 - γ + γe^{-t₀})` and `u₂ = t₂`. -/
+theorem threeCycle5_eq_fiveTaxonTree (r : RootCycle5) (r' : RootTree5) (s γ t₀ t₁ t₂ ℓ₁ ℓ₂ s' : ℝ)
+    (p p' : Fin 5 → ℝ) (hγ₀ : 0 ≤ γ) (hγ₁ : γ < 1) :
+    (threeCycle5 r s γ t₀ t₁ t₂ ℓ₁ ℓ₂ p).cf15 =
+      (fiveTaxonTree r' s' (t₁ - log (1 - γ + γ * exp (-t₀))) t₂ p').cf15 := by
+  have hX : 0 < 1 - γ + γ * exp (-t₀) := by positivity
+  have hu : exp (-(t₁ - log (1 - γ + γ * exp (-t₀)))) = exp (-t₁) * (1 - γ + γ * exp (-t₀)) := by
+    rw [neg_sub, sub_eq_add_neg, exp_add, exp_log hX, mul_comm]
+  have hu' : exp (-(t₁ - log (1 - γ + γ * exp (-t₀))) - t₂) =
+      exp (-t₁ - t₂) * (1 - γ + γ * exp (-t₀)) := by
+    rw [sub_eq_add_neg _ t₂, exp_add, hu, sub_eq_add_neg (-t₁), exp_add]
+    ring
+  obtain ⟨n0, n1, n2, n3, n4, n5, n6, n7, n8, n9, n10, n11, n12, n13, n14⟩ :=
+    threeCycle5_quartetCF r s γ t₀ t₁ t₂ ℓ₁ ℓ₂ p
+  obtain ⟨k0, k1, k2, k3, k4, k5, k6, k7, k8, k9, k10, k11, k12, k13, k14⟩ :=
+    fiveTaxonTree_quartetCF r' s' (t₁ - log (1 - γ + γ * exp (-t₀))) t₂ p'
+  funext i
+  fin_cases i <;>
+    simp only [Net.cf15_0, Net.cf15_1, Net.cf15_2, Net.cf15_3, Net.cf15_4, Net.cf15_5, Net.cf15_6,
+      Net.cf15_7, Net.cf15_8, Net.cf15_9, Net.cf15_10, Net.cf15_11, Net.cf15_12, Net.cf15_13,
+      Net.cf15_14, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] <;>
+    simp only [n0, n1, n2, n3, n4, n5, n6, n7, n8, n9, n10, n11, n12, n13, n14, k0, k1, k2, k3, k4,
+      k5, k6, k7, k8, k9, k10, k11, k12, k13, k14, hu, hu'] <;>
+    ring
+
+/-- **A 5-taxon network with a 3-cycle that is not identifiable from the tree** (finding on
+`snaq:id5all`; S1 Text, §2.1). For all parameters of `threeCycle5` with `γ ∈ (0, 1)` and positive
+tree edges `t₀`, `t₁`, `t₂`, there are positive lengths `u₁`, `u₂` for which `fiveTaxonTree`, the tree
+obtained by removing either hybrid edge, has the same quartet CFs, whatever the placements of the
+roots. S1 Text concludes that every 5-taxon network with one hybridization and `k ≥ 3` is
+generically identifiable from the tree under these conditions. -/
+theorem threeCycle5_not_identifiable (γ t₀ t₁ t₂ : ℝ) (hγ₀ : 0 < γ) (hγ₁ : γ < 1) (ht₀ : 0 < t₀)
+    (ht₁ : 0 < t₁) (ht₂ : 0 < t₂) :
+    ∃ u₁ u₂ : ℝ, 0 < u₁ ∧ 0 < u₂ ∧ ∀ (r : RootCycle5) (r' : RootTree5) (s ℓ₁ ℓ₂ s' : ℝ)
+      (p p' : Fin 5 → ℝ),
+      (threeCycle5 r s γ t₀ t₁ t₂ ℓ₁ ℓ₂ p).cf15 = (fiveTaxonTree r' s' u₁ u₂ p').cf15 := by
+  refine ⟨t₁ - log (1 - γ + γ * exp (-t₀)), t₂, ?_, ht₂, fun r r' s ℓ₁ ℓ₂ s' p p' =>
+    threeCycle5_eq_fiveTaxonTree r r' s γ t₀ t₁ t₂ ℓ₁ ℓ₂ s' p p' hγ₀.le hγ₁⟩
+  have hX : 0 < 1 - γ + γ * exp (-t₀) := by positivity
+  have hX1 : 1 - γ + γ * exp (-t₀) < 1 := by
+    have : exp (-t₀) < 1 := exp_lt_one_iff.2 (by linarith)
+    nlinarith
+  have : log (1 - γ + γ * exp (-t₀)) < 0 := log_neg hX hX1
+  linarith
 
 end Snaq

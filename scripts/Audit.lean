@@ -1,0 +1,423 @@
+module
+
+public meta import Lean.Elab.Command
+public meta import Lean.DocString
+-- One `import all` line per module of the libraries, so that proofs are visible to the dependency
+-- traversal (the module system hides them from a plain `import`): every module of the libraries
+-- this repository requires (`Phylogenetics`, `PhyloNetwork`), every module of `Snaq/` and the
+-- Solution, but not the Challenge, which holds a copy of the paper's definitions under the
+-- library's names. Generate the lines with
+--   { (cd .lake/packages/Phylogenetics && echo Phylogenetics.lean && find Phylogenetics -name '*.lean');
+--     (cd .lake/packages/PhyloNetwork && echo PhyloNetwork.lean && find PhyloNetwork -name '*.lean');
+--     find Snaq -name '*.lean'; echo Snaq/Solution.lean; } |
+--     sed 's/\.lean$//; s#/#.#g; s/^/import all /' | sort -u
+import all Phylogenetics
+import all Phylogenetics.Coalescent.Absorption
+import all Phylogenetics.Coalescent.BinaryForest
+import all Phylogenetics.Coalescent.Defs
+import all Phylogenetics.Coalescent.Factorization
+import all Phylogenetics.Coalescent.Forest
+import all Phylogenetics.Coalescent.Lump
+import all Phylogenetics.Coalescent.Outcome
+import all Phylogenetics.Coalescent.PMF
+import all Phylogenetics.Coalescent.Relabel
+import all Phylogenetics.Coalescent.Tavare
+import all Phylogenetics.Coalescent.Trace
+import all Phylogenetics.Computation.Caterpillar5
+import all Phylogenetics.Computation.Codes
+import all Phylogenetics.Computation.Engine
+import all Phylogenetics.Computation.FiveTaxa
+import all Phylogenetics.Computation.FourTaxa
+import all Phylogenetics.Computation.ThreeTaxa
+import all Phylogenetics.Computation.Toolkit
+import all Phylogenetics.ForMathlib.Analysis.MatrixExponential
+import all Phylogenetics.ForMathlib.MeasureTheory.HaarPreimage
+import all Phylogenetics.Graph.Basic
+import all Phylogenetics.Graph.Blobs
+import all Phylogenetics.Graph.BridgeCutLaminar
+import all Phylogenetics.Graph.Connectivity
+import all Phylogenetics.Graph.CutUniqueness
+import all Phylogenetics.Graph.Defs
+import all Phylogenetics.Graph.Degree
+import all Phylogenetics.Graph.Tree
+import all Phylogenetics.Hierarchy.Basic
+import all Phylogenetics.Hierarchy.Counts
+import all Phylogenetics.Hierarchy.Defs
+import all Phylogenetics.Hierarchy.Quartets
+import all Phylogenetics.Hierarchy.RootLocation
+import all Phylogenetics.Hierarchy.SpeciesTree
+import all Phylogenetics.MSC.Basic
+import all Phylogenetics.MSC.Classify
+import all Phylogenetics.MSC.Contract
+import all Phylogenetics.MSC.Defs
+import all Phylogenetics.MSC.History
+import all Phylogenetics.MSC.Marginal
+import all Phylogenetics.MSC.MultiSample
+import all Phylogenetics.MSC.Relabel
+import all Phylogenetics.MSC.Shapes
+import all Phylogenetics.MSC.Small
+import all Phylogenetics.NMSC.Analytic
+import all Phylogenetics.NMSC.Basic
+import all Phylogenetics.NMSC.Defs
+import all Phylogenetics.NMSC.DisplayedTreeModel
+import all Phylogenetics.NMSC.Exchangeability
+import all Phylogenetics.NMSC.Factor
+import all Phylogenetics.NMSC.Glue
+import all Phylogenetics.NMSC.History
+import all Phylogenetics.NMSC.Induced
+import all Phylogenetics.NMSC.InducedAbove
+import all Phylogenetics.NMSC.InducedParams
+import all Phylogenetics.NMSC.InducedRestrict
+import all Phylogenetics.NMSC.InducedSuppress
+import all Phylogenetics.NMSC.Inheritance
+import all Phylogenetics.NMSC.Level1.Arms
+import all Phylogenetics.NMSC.Level1.Basic
+import all Phylogenetics.NMSC.Level1.Consistency
+import all Phylogenetics.NMSC.Level1.Context
+import all Phylogenetics.NMSC.Level1.Cycle
+import all Phylogenetics.NMSC.Level1.Defs
+import all Phylogenetics.NMSC.Level1.Displays
+import all Phylogenetics.NMSC.Level1.GeneTrees
+import all Phylogenetics.NMSC.Level1.General
+import all Phylogenetics.NMSC.Level1.MetricCycle.Basic
+import all Phylogenetics.NMSC.Level1.MetricCycle.Instance
+import all Phylogenetics.NMSC.Level1.MetricCycle.RationalLengths
+import all Phylogenetics.NMSC.Level1.MetricCycle.Realization
+import all Phylogenetics.NMSC.Level1.MetricCycle.Reflection
+import all Phylogenetics.NMSC.Level1.Process
+import all Phylogenetics.NMSC.Level1.Sampling
+import all Phylogenetics.NMSC.Level1.Symmetry
+import all Phylogenetics.NMSC.Marginal
+import all Phylogenetics.NMSC.SpeciesTree
+import all Phylogenetics.NMSC.Symmetry
+import all Phylogenetics.NMSC.TreeCF
+import all Phylogenetics.NMSC.Witness
+import all Phylogenetics.Network.AncestralRestriction
+import all Phylogenetics.Network.Basic
+import all Phylogenetics.Network.CutHierarchy
+import all Phylogenetics.Network.Cuts
+import all Phylogenetics.Network.Defs
+import all Phylogenetics.Network.DeletedArcs
+import all Phylogenetics.Network.Induced
+import all Phylogenetics.Network.InducedMetric
+import all Phylogenetics.Network.Level1.CyclicOrder
+import all Phylogenetics.Network.Level1.Defs
+import all Phylogenetics.Network.Level1.Digraph.Basic
+import all Phylogenetics.Network.Level1.Digraph.Complete
+import all Phylogenetics.Network.Level1.Digraph.CompleteCycle
+import all Phylogenetics.Network.Level1.Digraph.CompleteDesc
+import all Phylogenetics.Network.Level1.Digraph.CompleteEmbed
+import all Phylogenetics.Network.Level1.Digraph.Correspondence
+import all Phylogenetics.Network.Level1.Digraph.CycleHybrid
+import all Phylogenetics.Network.Level1.Digraph.Defs
+import all Phylogenetics.Network.Level1.Digraph.Invariance
+import all Phylogenetics.Network.Level1.Digraph.Invariant
+import all Phylogenetics.Network.Level1.Digraph.InvariantCycle
+import all Phylogenetics.Network.Level1.Digraph.InvariantSide
+import all Phylogenetics.Network.Level1.Digraph.InvariantTree
+import all Phylogenetics.Network.Level1.Digraph.OfNet
+import all Phylogenetics.Network.Level1.Digraph.Sound
+import all Phylogenetics.Network.Level1.LevelOne
+import all Phylogenetics.Network.Level1.ToRootedNetwork
+import all Phylogenetics.Network.OfHierarchy
+import all Phylogenetics.Network.PendantCuts
+import all Phylogenetics.Network.Quartets
+import all Phylogenetics.Network.TreeOfBlobs
+import all Phylogenetics.Tree.AstralDP
+import all Phylogenetics.Tree.Defs
+import all Phylogenetics.Tree.Detach
+import all Phylogenetics.Tree.FourPoint
+import all Phylogenetics.Tree.GeneTree.AnchorNode
+import all Phylogenetics.Tree.GeneTree.Annotate
+import all Phylogenetics.Tree.GeneTree.Basic
+import all Phylogenetics.Tree.Metric
+import all Phylogenetics.Tree.NeighborJoining
+import all Phylogenetics.Tree.Splice
+import all Phylogenetics.Tree.Splits
+import all Phylogenetics.Tree.SplitsEquivalence
+import all Phylogenetics.Tree.XTree
+import all PhyloNetwork
+import all Snaq.Defs
+import all Snaq.External.AllmanDegnanRhodes2011.Compute
+import all Snaq.External.AllmanDegnanRhodes2011.QuartetTrees
+import all Snaq.External.AllmanDegnanRhodes2011.Score
+import all Snaq.External.AllmanDegnanRhodes2011.Symmetry
+import all Snaq.FiveTaxa.BadDiamond5
+import all Snaq.FiveTaxa.FiveTaxonTree
+import all Snaq.FiveTaxa.GoodDiamond5
+import all Snaq.FiveTaxa.ThreeCycle5
+import all Snaq.Identifiability.FiveTaxa
+import all Snaq.Identifiability.FourTaxa
+import all Snaq.Model
+import all Snaq.Pseudolikelihood
+import all Snaq.Quartets.MainText
+import all Snaq.Quartets.Network1
+import all Snaq.Quartets.Network2
+import all Snaq.Quartets.Network3
+import all Snaq.Quartets.Network4
+import all Snaq.Quartets.Network5
+import all Snaq.Quartets.QuartetTree
+import all Snaq.Quartets.Relabel
+import all Snaq.Quartets.Subnetworks
+import all Snaq.Search
+import all Snaq.TriplesQuartets
+import all Snaq.TriplesQuartetsNumerics
+import all Snaq.Solution
+
+/-!
+# Axiom and dependency audit
+
+Run with `lake env lean scripts/Audit.lean` after `lake build`.
+
+For every numbered result of the paper, this prints the axioms it depends on and the results from
+prior work (`External/`) that it uses, whether proved there or, in a conditional formalization,
+assumed as hypotheses of its statement. It then checks every declaration of the library and the
+theorems that Palomar's comparator checks. The run fails if any of them depends on an axiom other
+than Lean's standard `propext`, `Classical.choice` and `Quot.sound` (a `sorry` shows up as the
+axiom `sorryAx`). Its table of results is the source of the report's dependency table.
+
+It also writes the *route* of every numbered result to `.lake/route_deps.tsv`: the other
+numbered results that its proof uses, found by following the proof through the library's helper
+lemmas and stopping at numbered results, together with the TeX label that the result's docstring
+names in backticks. `route_check.py` (in the skill's `scripts/`) compares these routes with the
+results that the paper's proofs cite.
+
+The library's modules are imported with `import all`, which makes the proofs of their theorems
+available: the module system does not export them otherwise. The traversal tests membership in a
+precomputed set of the library's constants; looking up each constant's module instead
+(`Environment.getModuleIdxFor?`) makes the interpreted script take minutes.
+
+The libraries are `Snaq` (but its Challenge) and the libraries this repository requires,
+`Phylogenetics` and `PhyloNetwork`: the audit reads their proofs as well as this project's, so that
+one run covers every axiom that a result depends on.
+Keep one `import all` line per module of the libraries, each on its own line: a module that is
+missing is still imported through the others, but without its proofs, and the audit then misses the
+axioms and the routes inside them. The CI template checks the list.
+-/
+
+open Lean Elab Command
+
+namespace Audit
+
+/-- The results from prior work, with a short label: the theorems proved in `External/` or, when
+general, in `Basic/`, and, in a conditional formalization, the propositions assumed as hypotheses.
+The traversal stops at them. -/
+meta def externalResults : List (String × Name) :=
+  [("Allman, Degnan, Rhodes 2011, Proposition 1: quartet CFs of species trees",
+    ``External.AllmanDegnanRhodes2011.proposition1)]
+
+/-- The numbered results of the paper, in the order of the paper. -/
+meta def paperResults : List (String × Name) :=
+  [("snaq:multinomial: the probability of the quartets of independent gene trees", ``Snaq.prob_quartets_eq),
+   ("snaq:treeCF: quartet CFs of a species tree", ``Snaq.quartetTree_quartetCF),
+   ("snaq:treeCF, for all real lengths", ``Snaq.quartetTree_quartetCF_all),
+   ("snaq:fig2CF: Fig. 2", ``Snaq.figure2_quartetCF),
+   ("snaq:fig3CF: Fig. 3", ``Snaq.figure3_quartetCF),
+   ("snaq:fig2tree: Fig. 2 and the tree", ``Snaq.figure2_eq_quartetTree),
+   ("snaq:undetect4: Network 2 is tree-like", ``Snaq.network2_treelike),
+   ("snaq:undetect4: Network 4 is tree-like", ``Snaq.network4_treelike),
+   ("snaq:undetect4: Network 5 is tree-like", ``Snaq.network5_treelike),
+   ("snaq:undetect4: Network 1, exactly when", ``Snaq.network1_treelike_iff),
+   ("snaq:undetect4: Network 1, a counterexample", ``Snaq.network1_not_treelike),
+   ("snaq:detect4: the 4-cycle is detectable", ``Snaq.network3_detectable),
+   ("snaq:diamond4: the CFs of the diamonds", ``Snaq.diamond4_cf),
+   ("snaq:diamond4: indistinguishable", ``Snaq.diamond4_indistinguishable),
+   ("snaq:diamond4: x identifiable", ``Snaq.diamond4_x_identifiable),
+   ("snaq:diamond4: (γ, t₁, t₂) not identifiable", ``Snaq.diamond4_not_identifiable),
+   ("snaq:direction: the good diamond on five taxa", ``Snaq.goodDiamond5_quartetCF),
+   ("snaq:direction: the direction is identifiable", ``Snaq.goodDiamond5_ne_badDiamond5),
+   ("snaq:init: the starting length", ``Snaq.initialLength),
+   ("snaq:init: the printed formula", ``Snaq.initialLength_printed),
+   ("snaq:hmono: more hybridizations", ``Snaq.maxPseudolikelihood_mono),
+   ("snaq:bucky: BUCKy's prior", ``Snaq.bucky_prior_one),
+   ("snaq:count4: C(n,4) ~ n⁴/24", ``Snaq.choose_four_tendsto),
+   ("snaq:net1: Network 1", ``Snaq.network1_quartetCF),
+   ("snaq:net2: Network 2", ``Snaq.network2_quartetCF),
+   ("snaq:net3: Network 3", ``Snaq.network3_quartetCF),
+   ("snaq:net4: Network 4", ``Snaq.network4_quartetCF),
+   ("snaq:net5: Network 5", ``Snaq.network5_quartetCF),
+   ("snaq:sub1: Subnetwork 1", ``Snaq.subnetwork1),
+   ("snaq:sub2: Subnetwork 2", ``Snaq.subnetwork2),
+   ("snaq:sub3: Subnetwork 3", ``Snaq.subnetwork3),
+   ("snaq:sub4: Subnetwork 4", ``Snaq.subnetwork4),
+   ("snaq:net5taxa: Table S1", ``Snaq.badDiamond5_quartetCF),
+   ("snaq:net5taxa: Table S2", ``Snaq.fiveTaxonTree_quartetCF),
+   ("snaq:id5: the network is identifiable from the tree", ``Snaq.badDiamond5_ne_fiveTaxonTree),
+   ("snaq:id5all: the CFs of a 3-cycle on five taxa", ``Snaq.threeCycle5_quartetCF),
+   ("snaq:id5all: a 3-cycle with the CFs of a tree", ``Snaq.threeCycle5_eq_fiveTaxonTree),
+   ("snaq:id5all: a 3-cycle not identifiable from the tree", ``Snaq.threeCycle5_not_identifiable),
+   ("snaq:inv: invariants of the tree", ``Snaq.fiveTaxonTree_invariants),
+   ("snaq:inv: invariants of the network", ``Snaq.badDiamond5_invariants),
+   ("snaq:par5: the reparametrization", ``Snaq.badDiamond5_reparam),
+   ("snaq:par5: (x, y, t₁₁) identifiable", ``Snaq.badDiamond5_reparam_identifiable),
+   ("snaq:par5: (γ, t₀, t₁, t₁₁) not identifiable", ``Snaq.badDiamond5_not_identifiable),
+   ("snaq:search: the limit for N = 8", ``Snaq.couponThreshold_eight),
+   ("snaq:search: n - 3 internal edges", ``Snaq.card_internal_sides),
+   ("snaq:yu: Ψ₁", ``Snaq.psiAlpha_quartetCF),
+   ("snaq:yu: Ψ₂", ``Snaq.psiBeta_quartetCF),
+   ("snaq:yu: the values", ``Snaq.psiAlpha_psiBeta_values)]
+
+/-- The theorems that Palomar's comparator checks (`theorem_names` of
+`palomar/Snaq/comparator.json`), as the Solution restates them. -/
+meta def solutionResults : List Name :=
+  [``SnaqChallenge.quartetTree_quartetCF_all,
+   ``SnaqChallenge.network1_quartetCF,
+   ``SnaqChallenge.network2_quartetCF,
+   ``SnaqChallenge.network3_quartetCF,
+   ``SnaqChallenge.network4_quartetCF,
+   ``SnaqChallenge.network5_quartetCF,
+   ``SnaqChallenge.subnetwork1,
+   ``SnaqChallenge.subnetwork2,
+   ``SnaqChallenge.subnetwork3,
+   ``SnaqChallenge.subnetwork4,
+   ``SnaqChallenge.network2_treelike,
+   ``SnaqChallenge.network4_treelike,
+   ``SnaqChallenge.network5_treelike,
+   ``SnaqChallenge.network1_treelike_iff,
+   ``SnaqChallenge.network1_not_treelike,
+   ``SnaqChallenge.network3_detectable,
+   ``SnaqChallenge.diamond4_indistinguishable,
+   ``SnaqChallenge.diamond4_x_identifiable,
+   ``SnaqChallenge.diamond4_not_identifiable,
+   ``SnaqChallenge.badDiamond5_ne_fiveTaxonTree,
+   ``SnaqChallenge.badDiamond5_reparam_identifiable,
+   ``SnaqChallenge.badDiamond5_not_identifiable,
+   ``SnaqChallenge.goodDiamond5_ne_badDiamond5,
+   ``SnaqChallenge.threeCycle5_not_identifiable]
+
+/-- Lean's standard axioms. -/
+meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+
+/-- Whether `m` is a module of the libraries: under the root `Snaq` (`External/`, the paper's
+library and the Solution), but not the Challenge, or a module of `Phylogenetics` or
+`PhyloNetwork`. -/
+meta def isLibraryModule (m : Name) : Bool :=
+  ((`Snaq).isPrefixOf m && m != `Snaq.Challenge) ||
+    (`Phylogenetics).isPrefixOf m || (`PhyloNetwork).isPrefixOf m
+
+/-- The constants declared in the library. -/
+meta def libraryConstants (env : Environment) : NameSet := Id.run do
+  let mut s : NameSet := {}
+  for m in env.header.moduleNames, d in env.header.moduleData do
+    if isLibraryModule m then
+      for c in d.constNames do
+        s := s.insert c
+  return s
+
+/-- The constants used by the type and the value of `c`. -/
+meta def usedConstants (env : Environment) (c : Name) : Array Name :=
+  match env.find? c with
+  | some (.thmInfo t) => t.type.getUsedConstants ++ t.value.getUsedConstants
+  | some (.defnInfo d) => d.type.getUsedConstants ++ d.value.getUsedConstants
+  | some (.opaqueInfo o) => o.type.getUsedConstants ++ o.value.getUsedConstants
+  | some (.inductInfo i) => i.type.getUsedConstants ++ i.ctors.toArray
+  | some ci => ci.type.getUsedConstants
+  | none => #[]
+
+/-- The external results reached from `root` through constants of the library, without looking
+inside the proofs of the external results themselves. `deps` caches the constants of the library
+that each constant uses, across calls. -/
+meta def externalUses (env : Environment) (library : NameSet) (deps : NameMap (Array Name))
+    (root : Name) :
+    List Name × NameMap (Array Name) := Id.run do
+  let externals := externalResults.map (·.2)
+  let mut deps := deps
+  let mut visited : NameSet := {}
+  let mut stack : List Name := [root]
+  let mut found : NameSet := {}
+  while true do
+    match stack with
+    | [] => break
+    | c :: rest =>
+      stack := rest
+      if visited.contains c then continue
+      visited := visited.insert c
+      if c != root && externals.contains c then
+        found := found.insert c
+        continue
+      let ds := match deps.find? c with
+        | some ds => ds
+        | none => (usedConstants env c).filter library.contains
+      deps := deps.insert c ds
+      for d in ds do
+        if !visited.contains d then stack := d :: stack
+  return (externalResults.filterMap fun (_, n) => if found.contains n then some n else none, deps)
+
+/-- Where `#audit` writes the routes, relative to the project root (`.lake/` is not committed). -/
+meta def routeFile : System.FilePath := ".lake/route_deps.tsv"
+
+/-- The numbered results that the proof of `root` uses: those reached from it through constants
+of the library, without looking inside the proofs of numbered results themselves. -/
+meta def resultUses (env : Environment) (library results : NameSet) (root : Name) :
+    Array Name := Id.run do
+  let mut visited : NameSet := {}
+  let mut stack : List Name := (usedConstants env root).toList
+  let mut found : Array Name := #[]
+  while true do
+    match stack with
+    | [] => break
+    | c :: rest =>
+      stack := rest
+      if visited.contains c || c == root then continue
+      visited := visited.insert c
+      if results.contains c then
+        found := found.push c
+        continue
+      if !library.contains c then continue
+      for d in usedConstants env c do
+        if !visited.contains d then stack := d :: stack
+  return found
+
+/-- The code spans of the docstring of `c` that contain no space or comma: the candidates for its
+TeX label. -/
+meta def docLabels (env : Environment) (c : Name) : IO (Array String) := do
+  let some doc ← findDocString? env c | return #[]
+  let mut out : Array String := #[]
+  let mut inside := false
+  for part in doc.splitOn "`" do
+    if inside && !part.isEmpty && !part.any (fun ch => ch.isWhitespace || ch == ',') then
+      out := out.push part
+    inside := !inside
+  return out
+
+elab "#audit" : command => do
+  let env ← getEnv
+  let mut bad : Array Name := #[]
+  let library := libraryConstants env
+  let mut deps : NameMap (Array Name) := {}
+  let mut rows : Array String := #["| Result | Lean | Results from prior work used | Axioms |",
+    "| --- | --- | --- | --- |"]
+  for (label, n) in paperResults do
+    let axs ← liftCoreM <| collectAxioms n
+    if axs.any (!standardAxioms.contains ·) then bad := bad.push n
+    let (uses, deps') := externalUses env library deps n
+    deps := deps'
+    let usesStr := if uses.isEmpty then "–" else ", ".intercalate (uses.map fun u => s!"`{u}`")
+    let axStr := ", ".intercalate (axs.toList.map toString)
+    rows := rows.push s!"| {label} | `{n}` | {usesStr} | {axStr} |"
+  for n in solutionResults ++ externalResults.map (·.2) do
+    let axs ← liftCoreM <| collectAxioms n
+    if axs.any (!standardAxioms.contains ·) then bad := bad.push n
+  -- Every declaration of the library, including private and auxiliary ones.
+  for c in library do
+    let axs ← liftCoreM <| collectAxioms c
+    if axs.any (!standardAxioms.contains ·) then bad := bad.push c
+  -- The routes: for each numbered result, its docstring's labels and the results it uses.
+  let results : NameSet := paperResults.foldl (fun s p => s.insert p.2) {}
+  let mut routes : Array String := #[]
+  for (label, n) in paperResults do
+    let labels ← docLabels env n
+    let uses := resultUses env library results n
+    routes := routes.push (s!"{label}\t{n}\t{",".intercalate labels.toList}\t" ++
+      ",".intercalate (uses.map toString).toList)
+  IO.FS.createDirAll ".lake"
+  IO.FS.writeFile routeFile ("\n".intercalate routes.toList ++ "\n")
+  logInfo ("\n".intercalate rows.toList ++
+    s!"\n\nChecked {library.size} declarations of the library: " ++
+    (if bad.isEmpty then "all use only the standard axioms." else "see the error."))
+  unless bad.isEmpty do
+    throwError m!"non-standard axioms used by: {bad}"
+
+end Audit
+
+#audit

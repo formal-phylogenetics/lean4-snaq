@@ -48,7 +48,7 @@ theorem subnetwork1 (r : Root1) (r' : RootTree) (s s' γ t₁ t₂ t₃ t₄ τ 
     (network1 r s γ t₁ t₂ t₃ t₄ p).quartetCF 0 3 1 2 =
       (quartetTree r' s' (t₁ + τ) p').quartetCF 0 3 1 2 := by
   obtain ⟨h1, h2, h3⟩ := network1_quartetCF r s γ t₁ t₂ t₃ t₄ p
-  obtain ⟨k1, k2, k3⟩ := quartetTree_quartetCF r' s' (t₁ + τ) p'
+  obtain ⟨k1, k2, k3⟩ := quartetTree_quartetCF_all r' s' (t₁ + τ) p'
   have e : exp (-(t₁ + τ)) = exp (-t₁) * exp (-τ) := by rw [← exp_add]; ring_nf
   have e2 : exp (-t₁ - t₂) = exp (-t₁) * exp (-t₂) := by rw [← exp_add]; ring_nf
   have e3 : exp (-t₁ - t₃) = exp (-t₁) * exp (-t₃) := by rw [← exp_add]; ring_nf
@@ -67,7 +67,7 @@ theorem subnetwork2 (r : Root2) (r' : RootTree) (s s' γ t₁ t₂ ℓ₁ ℓ₂
     (network2 r s γ t₁ t₂ ℓ₁ ℓ₂ p).quartetCF 0 3 1 2 =
       (quartetTree r' s' (t₁ + τ) p').quartetCF 0 3 1 2 := by
   obtain ⟨h1, h2, h3⟩ := network2_quartetCF r s γ t₁ t₂ ℓ₁ ℓ₂ p
-  obtain ⟨k1, k2, k3⟩ := quartetTree_quartetCF r' s' (t₁ + τ) p'
+  obtain ⟨k1, k2, k3⟩ := quartetTree_quartetCF_all r' s' (t₁ + τ) p'
   have e : exp (-(t₁ + τ)) = exp (-t₁) * exp (-τ) := by rw [← exp_add]; ring_nf
   have e2 : exp (-t₁ - t₂) = exp (-t₁) * exp (-t₂) := by rw [← exp_add]; ring_nf
   rw [h1, h2, h3, k1, k2, k3, e, ht, e2]
@@ -98,7 +98,7 @@ theorem subnetwork4 (r : Root4) (r' : RootTree) (s s' γ t₁ t₂ t₃ t₄ τ 
     (network4 r s γ t₁ t₂ t₃ t₄ p).quartetCF 0 3 1 2 =
       (quartetTree r' s' (t₁ + τ) p').quartetCF 0 3 1 2 := by
   obtain ⟨h1, h2, h3⟩ := network4_quartetCF r s γ t₁ t₂ t₃ t₄ p
-  obtain ⟨k1, k2, k3⟩ := quartetTree_quartetCF r' s' (t₁ + τ) p'
+  obtain ⟨k1, k2, k3⟩ := quartetTree_quartetCF_all r' s' (t₁ + τ) p'
   have e : exp (-(t₁ + τ)) = exp (-t₁) * exp (-τ) := by rw [← exp_add]; ring_nf
   have e2 : exp (-t₁ - t₂) = exp (-t₁) * exp (-t₂) := by rw [← exp_add]; ring_nf
   have e3 : exp (-t₁ - t₂ - t₃) = exp (-t₁) * exp (-t₂) * exp (-t₃) := by

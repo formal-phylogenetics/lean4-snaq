@@ -109,17 +109,12 @@ theorem network5_treelike (r : Root5) (r' : RootTree) (s s' γ t₁ a b e₁ e�
       (network5 r s γ t₁ a b e₁ e₂ p).quartetCF 0 3 1 2 =
         (quartetTree r' s' t₁ p').quartetCF 0 3 1 2 := by
   obtain ⟨h1, h2, h3⟩ := network5_quartetCF r s γ t₁ a b e₁ e₂ p
-  obtain ⟨k1, k2, k3⟩ := quartetTree_quartetCF r' s' t₁ p'
+  obtain ⟨k1, k2, k3⟩ := quartetTree_quartetCF_all r' s' t₁ p'
   exact ⟨h1.trans k1.symm, h2.trans k2.symm, h3.trans k3.symm⟩
 
 /-! ### Network 1: not always the CFs of a tree -/
 
-/-- The transformed length of S1 Text for Network 1: `e^{-t̃₁}` of `subnetwork1`. -/
-def network1Transform (γ t₂ t₃ t₄ : ℝ) : ℝ :=
-  1 + γ * (1 - exp (-t₃)) - γ ^ 2 * (1 - exp (-t₄)) - γ ^ 2 * (1 - exp (-t₃)) -
-    (1 - γ) ^ 2 * (1 - exp (-t₂))
-
-/-- **Network 1 is not always tree-like** (finding: the main text's "the same holds true for all
+/-- **Network 1 is not always tree-like** (`snaq:undetect4`, a finding: the main text's "the same holds true for all
 4-taxon networks with `k = 2` or `3`" and the "type 1" equivalence of Subnetwork 1 in S1 Text
 fail). With `γ = 1/2`, `t₁ = log(10/9)`, `t₃ = log 2` and hybrid edges of length `0` (A1 holds:
 the tree edges `t₁, t₃` are positive), Network 1 has the quartet CFs `13/40, 27/80, 27/80`, for
@@ -154,7 +149,7 @@ theorem network1_not_treelike (r : Root1) (s : ℝ) (p : Fin 4 → ℝ) :
   · rw [h2, a1, a2, a4]; norm_num
   · rw [h3, a1, a2, a4]; norm_num
   · intro r' s' t p' ht
-    rw [(quartetTree_quartetCF r' s' t p').2.1]
+    rw [(quartetTree_quartetCF_all r' s' t p').2.1]
     have : exp (-t) ≤ 1 := exp_le_one_iff.2 (by linarith)
     intro h
     linarith
@@ -172,7 +167,7 @@ theorem network1_not_treelike (r : Root1) (s : ℝ) (p : Fin 4 → ℝ) :
     have : log (10 / 9) < log (9 / 8) := log_lt_log (by norm_num) (by norm_num)
     linarith
 
-/-- **When Network 1 is tree-like.** For `γ ∈ [0, 1]` and `t₃ ≥ 0`, Network 1 has the quartet CFs of
+/-- **When Network 1 is tree-like** (`snaq:undetect4`, corrected). For `γ ∈ [0, 1]` and `t₃ ≥ 0`, Network 1 has the quartet CFs of
 the quartet tree `AB|CD` with some internal edge `t ≥ 0` if and only if
 `e^{-t₁} e^{-t̃₁} ≤ 1`, that is, `t₁ + t̃₁ ≥ 0` for the transformed length of S1 Text; then
 `t = t₁ + t̃₁`. -/
@@ -207,7 +202,7 @@ theorem network1_treelike_iff (r : Root1) (r' : RootTree) (s s' γ t₁ t₂ t�
     rw [e2, e4]; ring
   constructor
   · rintro ⟨t, ht, -, h2, -⟩
-    rw [hmin, (quartetTree_quartetCF r' s' t p').2.1] at h2
+    rw [hmin, (quartetTree_quartetCF_all r' s' t p').2.1] at h2
     have : exp (-t) ≤ 1 := exp_le_one_iff.2 (by linarith)
     linarith
   · intro h
@@ -241,8 +236,8 @@ theorem network3_detectable (r : Root3) (s γ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p 
   have q2 : 0 < γ * (1 - exp (-t₂)) := mul_pos hγ₀ (by linarith)
   simp only [Net.cfTriple, ne_eq, Prod.mk.injEq, not_and]
   refine ⟨fun _ hb hc => ?_, fun _ hb _ => ?_, fun ha hb _ => ?_⟩
-  · rw [(quartetTree_quartetCF r' s' t p').2.1, h2] at hb
-    rw [(quartetTree_quartetCF r' s' t p').2.2, h3] at hc
+  · rw [(quartetTree_quartetCF_all r' s' t p').2.1, h2] at hb
+    rw [(quartetTree_quartetCF_all r' s' t p').2.2, h3] at hc
     nlinarith
   · rw [(quartetTreeAC_quartetCF r' s' t p').2.1, h2] at hb
     nlinarith
@@ -251,19 +246,6 @@ theorem network3_detectable (r : Root3) (s γ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p 
     nlinarith
 
 /-! ### The diamonds of Fig. 4 on four taxa -/
-
-/-- **The good diamond of Fig. 4** on `A, B, C, D₁` (taxa `0, 1, 2, 3`, `D₁ = 3`): the 4-cycle
-whose hybrid node is the parent of `A`, with parents the node of `B` (hybrid edge of inheritance
-`γ₁`) and the node of `D₁` (inheritance `1 - γ₁`), the node of `C` joined to the node of `B` by
-`t₁` and to the node of `D₁` by `t₂`. It is Network 3 relabelled. -/
-def goodDiamond4 (r : Root3) (s γ₁ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p : Fin 4 → ℝ) : Net (Fin 4) :=
-  (network3 r s γ₁ t₂ t₁ ℓ₁ ℓ₂ p).relabel ![2, 1, 0, 3]
-
-/-- **The bad diamond I of Fig. 4** on `A, B, C, D₁`: the 4-cycle whose hybrid node is the parent of
-`B`, with parents the node of `A` (inheritance `γ₁`) and the node of `C` (inheritance `1 - γ₁`),
-the node of `D₁` joined to the node of `A` by `t₁` and to the node of `C` by `t₂`. -/
-def badDiamond4 (r : Root3) (s γ₁ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p : Fin 4 → ℝ) : Net (Fin 4) :=
-  (network3 r s γ₁ t₂ t₁ ℓ₁ ℓ₂ p).relabel ![3, 0, 1, 2]
 
 private theorem inj_good : Function.Injective (![2, 1, 0, 3] : Fin 4 → Fin 4) := by decide
 private theorem inj_bad : Function.Injective (![3, 0, 1, 2] : Fin 4 → Fin 4) := by decide
@@ -289,7 +271,7 @@ theorem diamond4_cf (r : Root3) (s γ₁ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p : Fin
   intro x₁ x₂
   set N := network3 r s γ₁ t₂ t₁ ℓ₁ ℓ₂ p with hN
   have hnd := network3_nodup r s γ₁ t₂ t₁ ℓ₁ ℓ₂ p
-  obtain ⟨n1, n2, n3⟩ := subnetwork3 r s γ₁ t₂ t₁ ℓ₁ ℓ₂ p
+  obtain ⟨n1, n2, n3⟩ := network3_quartetCF r s γ₁ t₂ t₁ ℓ₁ ℓ₂ p
   -- the good diamond: `σ = ![2, 1, 0, 3]`
   have g1 := Net.quartetCF_relabel _ inj_good N 2 1 0 3
   have g2 := Net.quartetCF_relabel _ inj_good N 2 0 1 3

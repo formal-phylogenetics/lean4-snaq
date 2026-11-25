@@ -1,6 +1,7 @@
 module
 
 public import Snaq.External.AllmanDegnanRhodes2011.Compute
+public import Snaq.TriplesQuartetsNumerics
 
 /-! # Identifiability from quartets versus triples (S1 Text, §5)
 
@@ -20,7 +21,10 @@ taxa `A = 0`, …, `E = 4`:
 The outgroup `E` joins `r` at the root of the whole network (edge `e₀`); `p` holds the pendant
 lengths. `psiAlpha_quartetCF` and `psiBeta_quartetCF` (`snaq:yu`) are the five formulas of S1 Text:
 those that S1 Text writes for `Ψ₂` are those of `psiAlpha`, and those it writes for `Ψ₁` are those
-of `psiBeta`, while its numbers follow the figure's names (a misprint in the names). -/
+of `psiBeta`, while its numbers follow the figure's names (a misprint in the names).
+`psiAlpha_psiBeta_values` (`snaq:yu`) compares the two at the parameters of S1 Text: the first four
+CFs agree to within `10⁻⁶` (S1 Text calls them identical; its parameters are rounded), and the
+fifth, `CF_{AB|CD}`, is below `0.93` for one and above `0.95` for the other. -/
 
 @[expose] public section
 
@@ -145,5 +149,35 @@ theorem psiBeta_quartetCF (β l₁ l₂ l₃ m₁ m₂ e₀ : ℝ) (p : Fin 5 �
       (1 - β) * (1 - 2 / 3 * Real.exp (-l₁)) + β * (1 - 2 / 3 * Real.exp (-l₃ - l₂ - l₁)) :=
   ⟨psiBeta_cf0 β l₁ l₂ l₃ m₁ m₂ e₀ p, psiBeta_cf1 β l₁ l₂ l₃ m₁ m₂ e₀ p, psiBeta_cf2 β l₁ l₂ l₃ m₁ m₂ e₀ p, psiBeta_cf3 β l₁ l₂ l₃ m₁ m₂ e₀ p,
     psiBeta_cf4 β l₁ l₂ l₃ m₁ m₂ e₀ p⟩
+
+/-- **The quartet CFs distinguish the two networks** (`snaq:yu`; S1 Text, §5). At the parameters of
+S1 Text (`α = 0.1`, `b₁ = b₂ = b₄ = 1`, `b₃ = 2`, `b₅ = 0`; `β = 0.663163`, `l₁ = 1.841435`,
+`l₂ = 1.951019`, `l₃ = 0.207841`), and for every length of the other edges, the CFs `CF_{BC|AE}`,
+`CF_{BA|CE}`, `CF_{BE|CD}` and `CF_{AE|CD}` of the two networks agree to within `10⁻⁶`, while
+`CF_{AB|CD}` is below `0.93` for `psiAlpha` and above `0.95` for `psiBeta`. S1 Text calls the first
+four "identical", with the common values `0.18584`, `0.69153`, `0.90743`, `0.914114`; they differ by
+about `2·10⁻⁷`, since the parameters are rounded. The values are bounded in
+`Snaq.TriplesQuartetsNumerics`. -/
+theorem psiAlpha_psiBeta_values (e₀ m₁ m₂ e₀' : ℝ) (p p' : Fin 5 → ℝ) :
+    |(psiAlpha (1 / 10) 1 1 2 1 0 e₀ p).quartetCF 1 2 0 4 -
+      (psiBeta 0.663163 1.841435 1.951019 0.207841 m₁ m₂ e₀' p').quartetCF 1 2 0 4| <
+        (10 : ℝ) ^ (-6 : ℤ) ∧
+    |(psiAlpha (1 / 10) 1 1 2 1 0 e₀ p).quartetCF 1 0 2 4 -
+      (psiBeta 0.663163 1.841435 1.951019 0.207841 m₁ m₂ e₀' p').quartetCF 1 0 2 4| <
+        (10 : ℝ) ^ (-6 : ℤ) ∧
+    |(psiAlpha (1 / 10) 1 1 2 1 0 e₀ p).quartetCF 1 4 2 3 -
+      (psiBeta 0.663163 1.841435 1.951019 0.207841 m₁ m₂ e₀' p').quartetCF 1 4 2 3| <
+        (10 : ℝ) ^ (-6 : ℤ) ∧
+    |(psiAlpha (1 / 10) 1 1 2 1 0 e₀ p).quartetCF 0 4 2 3 -
+      (psiBeta 0.663163 1.841435 1.951019 0.207841 m₁ m₂ e₀' p').quartetCF 0 4 2 3| <
+        (10 : ℝ) ^ (-6 : ℤ) ∧
+    (psiAlpha (1 / 10) 1 1 2 1 0 e₀ p).quartetCF 0 1 2 3 < 0.93 ∧
+    (0.95 : ℝ) < (psiBeta 0.663163 1.841435 1.951019 0.207841 m₁ m₂ e₀' p').quartetCF 0 1 2 3 := by
+  obtain ⟨a1, a2, a3, a4, a5⟩ := psiAlpha_quartetCF (1 / 10) 1 1 2 1 0 e₀ p
+  obtain ⟨b1, b2, b3, b4, b5⟩ := psiBeta_quartetCF 0.663163 1.841435 1.951019 0.207841 m₁ m₂ e₀' p'
+  rw [a1, a2, a3, a4, a5, b1, b2, b3, b4, b5]
+  exact ⟨psiAlpha_psiBeta_cf0_close, psiAlpha_psiBeta_cf1_close, psiAlpha_psiBeta_cf2_close,
+    psiAlpha_psiBeta_cf3_close, psiAlpha_cf4_lt_and_psiBeta_cf4_gt.1,
+    psiAlpha_cf4_lt_and_psiBeta_cf4_gt.2⟩
 
 end Snaq

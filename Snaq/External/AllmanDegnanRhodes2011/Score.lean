@@ -5,9 +5,8 @@ import all Phylogenetics.NMSC.Level1.Context
 
 /-! # Quartet CFs as expected scores, on network terms
 
-The supporting computation for Section 4.1 of Allman, Degnan and Rhodes (2011)
-(`External.AllmanDegnanRhodes2011.proposition1`), and for the paper's own quartet CFs of
-networks: before three of the four sampled lineages are together, only two can coalesce, along a
+The computation of the paper's quartet CFs of networks, which no library has: before three of the
+four sampled lineages are together, only two can coalesce, along a
 path of length `t` with probability `1 - e^{-t}`; once three are together and uncoalesced, the
 coalescent treats them alike and each of the three quartets has probability `1/3`
 (`Phylogenetics.NiceKernel.score`).
