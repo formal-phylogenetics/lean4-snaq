@@ -206,9 +206,12 @@ meta def externalResults : List (String × Name) :=
   [("Allman, Degnan, Rhodes 2011, Proposition 1: quartet CFs of species trees",
     ``External.AllmanDegnanRhodes2011.proposition1)]
 
-/-- The numbered results of the paper, in the order of the paper. -/
+/-- The numbered results of the paper, in the order of the paper, after the cited result that its
+proofs use (so that the route check sees where the tree CFs come from). -/
 meta def paperResults : List (String × Name) :=
-  [("snaq:multinomial: the probability of the quartets of independent gene trees", ``Snaq.prob_quartets_eq),
+  [("adr11:4taxa: Allman, Degnan, Rhodes 2011, Proposition 1",
+    ``External.AllmanDegnanRhodes2011.proposition1),
+   ("snaq:multinomial: the probability of the quartets of independent gene trees", ``Snaq.prob_quartets_eq),
    ("snaq:treeCF: quartet CFs of a species tree", ``Snaq.quartetTree_quartetCF),
    ("snaq:treeCF, for all real lengths", ``Snaq.quartetTree_quartetCF_all),
    ("snaq:fig2CF: Fig. 2", ``Snaq.figure2_quartetCF),
