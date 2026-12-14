@@ -10,7 +10,7 @@ public import Snaq.Quartets.Relabel
 The paper takes the quartet CFs of a species tree from Allman, Degnan and Rhodes (2011): for the
 unrooted species tree `ab|cd` with internal edge `t`, `(1 - (2/3)e^{-t}, (1/3)e^{-t}, (1/3)e^{-t})`,
 whatever the placement of the root. The rootings of `Snaq.quartetTree` are the rooted trees of
-their Proposition 1 (`External.AllmanDegnanRhodes2011.proposition1`), which holds for positive
+their Section 4.1 (`External.AllmanDegnanRhodes2011.section4_1`), which holds for positive
 lengths, as for the species trees of the source: `quartetTree_quartetCF`.
 
 The paper's identities between networks and trees with transformed lengths (S1 Text, §1.2) hold for
@@ -63,23 +63,23 @@ theorem quartetTree_quartetCF (r : RootTree) (s t : ℝ) (p : Fin 4 → ℝ) (ht
   cases r
   · rw [show (quartetTree .pendantA s t p).toPhylo = rootedQuartet .catA t (p 0 - s)
       (Function.update p 0 s) by simp [quartetTree, rootedQuartet, Net.toPhylo, Function.update]]
-    exact proposition1 _ t _ _ ht (by simp [RootTree.edgeLength] at hs'; linarith)
+    exact section4_1 _ t _ _ ht (by simp [RootTree.edgeLength] at hs'; linarith)
       (by intro h; cases h) (hupd 0)
   · rw [show (quartetTree .pendantB s t p).toPhylo = rootedQuartet .catB t (p 1 - s)
       (Function.update p 1 s) by simp [quartetTree, rootedQuartet, Net.toPhylo, Function.update]]
-    exact proposition1 _ t _ _ ht (by simp [RootTree.edgeLength] at hs'; linarith)
+    exact section4_1 _ t _ _ ht (by simp [RootTree.edgeLength] at hs'; linarith)
       (by intro h; cases h) (hupd 1)
   · rw [show (quartetTree .pendantC s t p).toPhylo = rootedQuartet .catC t (p 2 - s)
       (Function.update p 2 s) by simp [quartetTree, rootedQuartet, Net.toPhylo, Function.update]]
-    exact proposition1 _ t _ _ ht (by simp [RootTree.edgeLength] at hs'; linarith)
+    exact section4_1 _ t _ _ ht (by simp [RootTree.edgeLength] at hs'; linarith)
       (by intro h; cases h) (hupd 2)
   · rw [show (quartetTree .pendantD s t p).toPhylo = rootedQuartet .catD t (p 3 - s)
       (Function.update p 3 s) by simp [quartetTree, rootedQuartet, Net.toPhylo, Function.update]]
-    exact proposition1 _ t _ _ ht (by simp [RootTree.edgeLength] at hs'; linarith)
+    exact section4_1 _ t _ _ ht (by simp [RootTree.edgeLength] at hs'; linarith)
       (by intro h; cases h) (hupd 3)
   · rw [show (quartetTree .internal s t p).toPhylo = rootedQuartet .balanced t s p by
       simp [quartetTree, rootedQuartet, Net.toPhylo]]
-    exact proposition1 _ t s p ht hs (fun _ => by simpa [RootTree.edgeLength] using hs') hp
+    exact section4_1 _ t s p ht hs (fun _ => by simpa [RootTree.edgeLength] using hs') hp
 
 private theorem qt_pendantA_AB (s t : ℝ) (p : Fin 4 → ℝ) :
     (quartetTree .pendantA s t p).quartetCF 0 1 2 3 = 1 - 2 / 3 * Real.exp (-t) := by

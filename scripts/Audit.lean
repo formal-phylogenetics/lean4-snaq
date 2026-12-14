@@ -290,14 +290,14 @@ namespace Audit
 general, in `Basic/`, and, in a conditional formalization, the propositions assumed as hypotheses.
 The traversal stops at them. -/
 meta def externalResults : List (String × Name) :=
-  [("Allman, Degnan, Rhodes 2011, Proposition 1: quartet CFs of species trees",
-    ``External.AllmanDegnanRhodes2011.proposition1)]
+  [("Allman, Degnan, Rhodes 2011, Section 4.1: quartet CFs of species trees",
+    ``External.AllmanDegnanRhodes2011.section4_1)]
 
 /-- The numbered results of the paper, in the order of the paper, after the cited result that its
 proofs use (so that the route check sees where the tree CFs come from). -/
 meta def paperResults : List (String × Name) :=
-  [("adr11:4taxa: Allman, Degnan, Rhodes 2011, Proposition 1",
-    ``External.AllmanDegnanRhodes2011.proposition1),
+  [("adr11:4taxa: Allman, Degnan, Rhodes 2011, Section 4.1",
+    ``External.AllmanDegnanRhodes2011.section4_1),
    ("snaq:multinomial: the probability of the quartets of independent gene trees", ``Snaq.prob_quartets_eq),
    ("snaq:treeCF: quartet CFs of a species tree", ``Snaq.quartetTree_quartetCF),
    ("snaq:treeCF, for all real lengths", ``Snaq.quartetTree_quartetCF_all),

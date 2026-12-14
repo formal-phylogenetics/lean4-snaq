@@ -60,7 +60,7 @@ Status of the formalization:
 
 | Result | Where the paper uses it | Source | Theorem in `External/` | Argument |
 | --- | --- | --- | --- | --- |
-| The unrooted gene tree distribution of a 4-taxon species tree: `1 - (2/3)e^{-t}`, `(1/3)e^{-t}`, `(1/3)e^{-t}`, whatever the root | main text, "Pseudolikelihood on a network" (`snaq:treeCF`), and every CF formula of a network | Allman, Degnan, Rhodes 2011, §4.1 and Prop. 1 | `External.AllmanDegnanRhodes2011.proposition1` | the theorems of `lean4-allman2011` for the source's §4.1 (`Allman2011.fourTaxa_caterpillar`, `Allman2011.fourTaxa_sameDistribution`, `Allman2011.fourTaxa_balanced`, `Allman2011.unrootedDist_eq_zero_four`), through a bridge from network terms without cycles to the species trees of `lean4-phylogenetics` ([README](../../Snaq/External/AllmanDegnanRhodes2011/README.md)) |
+| The unrooted gene tree distribution of a 4-taxon species tree: `1 - (2/3)e^{-t}`, `(1/3)e^{-t}`, `(1/3)e^{-t}`, whatever the root | main text, "Pseudolikelihood on a network" (`snaq:treeCF`), and every CF formula of a network | Allman, Degnan, Rhodes 2011, §4.1 | `External.AllmanDegnanRhodes2011.section4_1` | the theorems of `lean4-allman2011` for the source's §4.1 (`Allman2011.fourTaxa_caterpillar`, `Allman2011.fourTaxa_sameDistribution`, `Allman2011.fourTaxa_balanced`, `Allman2011.unrootedDist_eq_zero_four`), through a bridge from network terms without cycles to the species trees of `lean4-phylogenetics` ([README](../../Snaq/External/AllmanDegnanRhodes2011/README.md)) |
 
 The paper uses this result as a statement. `Snaq.quartetTree_quartetCF` applies it to every rooting
 of the quartet tree with positive lengths. `Snaq.quartetTree_quartetCF_all` gives the same formulas

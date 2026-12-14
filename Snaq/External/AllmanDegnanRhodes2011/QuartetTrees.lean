@@ -9,20 +9,20 @@ public import Phylogenetics.NMSC.Level1.Displays
 
 E. S. Allman, J. H. Degnan, J. A. Rhodes, *Identifying the rooted species tree from the
 distribution of unrooted gene trees under the coalescent*, J. Math. Biol. 62 (2011) 833–862
-(arXiv:0912.4472v2, Section 4.1, "4-taxon trees", and Proposition 1).
+(arXiv:0912.4472v2, Section 4.1, "4-taxon trees").
 
 Section 4.1 computes the distribution of the unrooted gene tree of one lineage from each of the
 taxa `a, b, c, d` under the multispecies coalescent: for the balanced species tree
 `((a,b):x,(c,d):y)`, `P(AB|CD) = 1 - (2/3) e^{-(x+y)}` and
 `P(AC|BD) = P(AD|BC) = (1/3) e^{-(x+y)}`; for the caterpillar `(((a,b):x,c):y,d)`,
-`P(AB|CD) = 1 - (2/3) e^{-x}` and `P(AC|BD) = P(AD|BC) = (1/3) e^{-x}`. Proposition 1 observes
+`P(AB|CD) = 1 - (2/3) e^{-x}` and `P(AC|BD) = P(AD|BC) = (1/3) e^{-x}`. Section 4.1 observes
 that the five rooted species trees `(((a,b):x,c):y₁,d)`, `(((a,b):x,d):y₂,c)`,
 `(((c,d):x,a):y₃,b)`, `(((c,d):x,b):y₄,a)` and `((a,b):z,(c,d):x−z)`, the rootings of the
 unrooted species tree `ab|cd` with internal edge `x`, give the same distribution.
 
 Here the species trees are network terms of `Phylogenetics` without cycles, on the taxa `Fin 4`
 (`a = 0`, `b = 1`, `c = 2`, `d = 3`, as the source computes "for a single labeling"), with pendant
-edges `p`; the order of the two children of a node carries no meaning. `proposition1` gives the
+edges `p`; the order of the two children of a node carries no meaning. `section4_1` gives the
 distribution for each of the five rooted trees, with positive edge lengths.
 
 The source is formalized in the package `Allman2011` (lean4-allman2011), on the species trees of
@@ -33,7 +33,7 @@ Its theorems for Section 4.1 give the distribution of each of the five species t
 `(((a,b):x,c):y,d)`, `Allman2011.fourTaxa_sameDistribution` for the three other caterpillars,
 which have its distribution, `Allman2011.fourTaxa_balanced` for the balanced tree, and
 `Allman2011.unrootedDist_eq_zero_four` for the unrooted trees other than the three quartets.
-`proposition1` is proved from them, through a bridge from network terms to species trees:
+`section4_1` is proved from them, through a bridge from network terms to species trees:
 
 * `SubtreeAt H len A N`: the tree term `N` is the part below the cluster `A` of the species tree
   with clusters `H` and edge lengths `len`;
@@ -53,7 +53,7 @@ namespace External.AllmanDegnanRhodes2011
 
 open Phylogenetics Finset Matrix
 
-/-- The five rooted species trees of Proposition 1. -/
+/-- The five rooted species trees of Section 4.1. -/
 inductive RootedQuartet
   /-- `(((a,b):x,c):y₁,d)`: rooted on the pendant edge of `d` -/
   | catD
@@ -253,7 +253,7 @@ theorem quartetCF_of_subtreeAt {N : Net (Fin 4)} {σ : SpeciesTree (Fin 4)}
       ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_left (by decide), zero_add,
       zero_add]
 
-/-! ### The species trees of Proposition 1 -/
+/-! ### The species trees of Section 4.1 -/
 
 /-- The clusters of the rooted species tree `r`. -/
 def quartetClusters : RootedQuartet → Finset (Finset (Fin 4))
@@ -411,7 +411,7 @@ theorem unrootedDist_speciesTree (r : RootedQuartet) (x y : ℝ) (p : Fin 4 → 
     rw [hlB] at hB₁ hB₂ hB₃
     exact unrootedDist_eq_of_quartets _ hB₁ hB₂ hB₃ U
 
-/-- **Allman, Degnan, Rhodes 2011, Section 4.1 and Proposition 1** (`adr11:4taxa`). For each of
+/-- **Allman, Degnan, Rhodes 2011, Section 4.1** (`adr11:4taxa`). For each of
 the five rooted species trees whose unrooted tree is `ab|cd` with internal edge `x`, the unrooted
 gene tree of one lineage per taxon is `AB|CD` with probability `1 - (2/3) e^{-x}`, and `AC|BD`,
 `AD|BC` with probability `(1/3) e^{-x}` each: the distribution does not depend on the root. The
@@ -422,7 +422,7 @@ The proof is that of lean4-allman2011 for the species trees of `Phylogenetics`
 (`unrootedDist_speciesTree`, from `Allman2011.fourTaxa_caterpillar`,
 `Allman2011.fourTaxa_sameDistribution` and `Allman2011.fourTaxa_balanced`), through the bridge
 from network terms to species trees (`quartetCF_of_subtreeAt`). -/
-theorem proposition1 (r : RootedQuartet) (x y : ℝ) (p : Fin 4 → ℝ) (hx : 0 < x) (hy : 0 < y)
+theorem section4_1 (r : RootedQuartet) (x y : ℝ) (p : Fin 4 → ℝ) (hx : 0 < x) (hy : 0 < y)
     (hxy : r = .balanced → y < x) (hp : ∀ i, 0 < p i) :
     (rootedQuartet r x y p).quartetCF 0 1 2 3 = 1 - 2 / 3 * Real.exp (-x) ∧
     (rootedQuartet r x y p).quartetCF 0 2 1 3 = 1 / 3 * Real.exp (-x) ∧
