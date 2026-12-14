@@ -32,7 +32,10 @@ quartet CFs of species trees. This module follows that argument on the network t
   edge, consecutive edges merge, and the children of a node may be exchanged. The two rooted shapes
   of a quartet tree, a root on the internal edge or on a pendant edge, get their CFs from
   `Snaq.quartetTree_quartetCF_all` (`cfOf_balanced`, `cfOf_pendant`), and the tactic `tree_cf`
-  applies them to the displayed trees of an explicit network. -/
+  applies them to the displayed trees of an explicit network.
+* **The CFs of an explicit network.** The tactics `displayed_cf` (Fig 2) and `displayed₂_cf`
+  (Fig 3) prove a quartet CF of an explicit network term with one cycle from the CFs of its
+  displayed trees. -/
 
 @[expose] public noncomputable section
 
@@ -1123,6 +1126,50 @@ macro "tree_cf" : tactic => `(tactic|
 macro "displayed_trees" : tactic => `(tactic|
   simp only [Snaq.displayed, Snaq.displayed₂, Snaq.cherryTree, Snaq.graft, Snaq.prune, Snaq.joinL,
     Snaq.joinR, Bool.cond_true, Bool.cond_false, zero_add, add_zero])
+
+/-! ### The quartet CFs of explicit networks with one cycle -/
+
+/-- The leaves of an explicit network term are distinct. -/
+macro "leaves_nodup" : tactic => `(tactic|
+  (simp only [Phylogenetics.Net.leaves, Phylogenetics.Side.leaves, List.append_nil,
+    List.cons_append, List.nil_append]; decide))
+
+/-- The shape hypotheses `Snaq.OneCycle` and `Snaq.OneCycle₂`, and the membership of a taxon, for
+an explicit network term. -/
+macro "one_cycle" : tactic => `(tactic|
+  simp +decide [Snaq.OneCycle, Snaq.OneCycle₂, Snaq.NoCycle, Phylogenetics.Net.taxa,
+    Phylogenetics.Net.leaves, Phylogenetics.Side.leaves])
+
+/-- An identity between real expressions in the exponentials of edge lengths: `exp` of sums and
+differences as products and quotients, then `field_simp` and `ring`. -/
+macro "exp_ring" : tactic => `(tactic|
+  all_goals ((try simp only [neg_add, neg_sub, neg_neg, sub_eq_add_neg, Real.exp_add,
+    Real.exp_neg]) <;> (try field_simp) <;> ring))
+
+/-- **A quartet CF of an explicit network with one cycle, from its two displayed trees** (main
+text, Fig 2): at most one of the four sampled lineages lies below the hybrid node of the cycle, of
+inheritance `γ`. The CF is the weighted average of the CFs of the two displayed trees
+(`quartetCF_eq_displayed`), which are the CFs of the quartet tree (`tree_cf`, from
+`Snaq.quartetTree_quartetCF_all`); `exp_ring` compares the result with the given formula. -/
+macro "displayed_cf " γ:term:max : tactic => `(tactic|
+  (rw [Snaq.quartetCF_eq_displayed $γ (by leaves_nodup) (by one_cycle)]
+   displayed_trees
+   tree_cf
+   exp_ring))
+
+/-- **A quartet CF of an explicit network with one cycle above a cherry, from its four displayed
+trees** (main text, Fig 3): the hybrid node of the cycle, of inheritance `γ`, is the parent, by an
+edge of length `ℓ`, of the cherry of the taxa `x` and `y`, each sampled once. The lineages of `x`
+and `y` coalesce on that edge, or each takes a hybrid edge independently, and the CF is then the
+weighted average of the CFs of the four displayed trees (`quartetCF_eq_displayed₂`), which are the
+CFs of the quartet tree (`tree_cf`, from `Snaq.quartetTree_quartetCF_all`); `exp_ring` compares
+the result with the given formula. -/
+macro "displayed₂_cf " γ:term:max ℓ:term:max x:term:max y:term:max : tactic => `(tactic|
+  (rw [Snaq.quartetCF_eq_displayed₂ $γ $ℓ $x $y (by leaves_nodup) (by one_cycle) (by decide)
+     (by decide) (by decide) (by intro l; fin_cases l <;> one_cycle)]
+   displayed_trees
+   tree_cf
+   exp_ring))
 
 end TreeCF
 

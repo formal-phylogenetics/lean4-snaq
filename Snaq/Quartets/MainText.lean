@@ -2,6 +2,7 @@ module
 
 public import Snaq.External.AllmanDegnanRhodes2011.Compute
 public import Snaq.Quartets.QuartetTree
+public import Snaq.Quartets.Displayed
 
 /-! # The quartet CFs of the main text's examples (main text, "Quartet CF for a 4-taxon network
 under ILS")
@@ -16,7 +17,16 @@ under ILS")
   the internal edges with length `t₂`, `t₃`, `t₄`, or on the external edges to `C` or `D`".
 
 Fig 2 is Network 2 of S1 Text with `C` and `D` exchanged, and Fig 3 is Network 4 with the cherries
-`AB` and `CD` exchanged; the proofs are the same computation. -/
+`AB` and `CD` exchanged. The proofs are the main text's argument, for each rooting and each
+quartet: for Fig 2, the lineage of `C` takes one hybrid edge or the other, and each CF is the
+weighted average of the CFs of the two displayed trees (`Snaq.quartetCF_eq_displayed`, the tactic
+`displayed_cf`); for Fig 3, the lineages of `A` and `B` coalesce on the edge `t₁` or take the
+hybrid edges independently, which gives the four displayed trees of the figure
+(`Snaq.quartetCF_eq_displayed₂`, the tactic `displayed₂_cf`). The CFs of the displayed trees are
+those of the quartet tree (`Snaq.quartetTree_quartetCF_all`). `figure2_quartetCF_direct` and
+`figure3_quartetCF_direct` give the same CFs by the direct computation of the expected score of the
+four lineages (`External.AllmanDegnanRhodes2011.cf_prove`), a simpler argument that is not the
+paper's. -/
 
 @[expose] public section
 
@@ -87,6 +97,45 @@ def figure3 (r : RootFig3) (s γ t₁ t₂ t₃ t₄ : ℝ) (p : Fin 4 → ℝ) 
   | .minor => .cycle γ (.hyb s) (.node (t₄ - s) t₂ CD (.hyb t₃)) t₁ AB
   | .pendantC => .tree s (.leaf 2) (p 2 - s) (.tree (p 3) (.leaf 3) t₂ X₀)
   | .pendantD => .tree s (.leaf 3) (p 3 - s) (.tree (p 2) (.leaf 2) t₂ X₀)
+
+/-- **The network of Fig 2** (`snaq:fig2CF`; main text). For every placement of the root,
+`CF_{ab|cd} = (1-γ)(1 - ⅔e^{-t₁}) + γ(1 - ⅔e^{-t₁-t₂})` and the two other quartets have equal
+CFs, `CF_{ac|bd} = CF_{ad|bc} = (1-γ)⅓e^{-t₁} + γ⅓e^{-t₁-t₂}`. -/
+theorem figure2_quartetCF (r : RootFig2) (s γ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p : Fin 4 → ℝ) :
+    (figure2 r s γ t₁ t₂ ℓ₁ ℓ₂ p).quartetCF 0 1 2 3 =
+        (1 - γ) * (1 - 2 / 3 * Real.exp (-t₁)) + γ * (1 - 2 / 3 * Real.exp (-t₁ - t₂)) ∧
+    (figure2 r s γ t₁ t₂ ℓ₁ ℓ₂ p).quartetCF 0 2 1 3 =
+        (1 - γ) * (1 / 3) * Real.exp (-t₁) + γ * (1 / 3) * Real.exp (-t₁ - t₂) ∧
+    (figure2 r s γ t₁ t₂ ℓ₁ ℓ₂ p).quartetCF 0 3 1 2 =
+        (1 - γ) * (1 / 3) * Real.exp (-t₁) + γ * (1 / 3) * Real.exp (-t₁ - t₂) := by
+  cases r <;> simp only [Net.quartetCF_toPhylo, figure2, Net.toPhylo, Side.toPhylo] <;>
+    refine ⟨?_, ?_, ?_⟩ <;> displayed_cf γ
+
+/-- **The network of Fig 3** (`snaq:fig3CF`; main text). For every placement of the root,
+`CF_{AB|CD} = 1 - e^{-t₁} + e^{-t₁}((1-γ)²(1 - ⅔e^{-t₂-t₃}) + 2γ(1-γ)(1 - ⅔e^{-t₂}) +
+γ²(1 - ⅔e^{-t₄-t₂}))`. -/
+theorem figure3_quartetCF (r : RootFig3) (s γ t₁ t₂ t₃ t₄ : ℝ) (p : Fin 4 → ℝ) :
+    (figure3 r s γ t₁ t₂ t₃ t₄ p).quartetCF 0 1 2 3 =
+      1 - Real.exp (-t₁) + Real.exp (-t₁) * ((1 - γ) ^ 2 * (1 - 2 / 3 * Real.exp (-t₂ - t₃)) +
+        2 * γ * (1 - γ) * (1 - 2 / 3 * Real.exp (-t₂)) + γ ^ 2 * (1 - 2 / 3 * Real.exp (-t₄ - t₂))) := by
+  cases r <;> simp only [Net.quartetCF_toPhylo, figure3, Net.toPhylo, Side.toPhylo] <;>
+    displayed₂_cf γ t₁ 0 1
+
+/-- **The network of Fig 2 has the quartet CFs of a tree** (`snaq:fig2tree`; main text). If
+`e^{-t₃} = (1-γ)e^{-t₁} + γe^{-t₁-t₂}` (the main text's `t₃ = -log((1-γ)e^{-t₁} + γe^{-t₁-t₂})`),
+the network of Fig 2 and the quartet tree `ab|cd` with internal edge `t₃` have the same quartet
+CFs, for every placement of the root on either; in particular `(1/3)e^{-t₃} = CF_{ac|bd}`. -/
+theorem figure2_eq_quartetTree (r : RootFig2) (r' : RootTree) (s s' γ t₁ t₂ t₃ ℓ₁ ℓ₂ : ℝ)
+    (p p' : Fin 4 → ℝ) (ht₃ : Real.exp (-t₃) = (1 - γ) * Real.exp (-t₁) + γ * Real.exp (-t₁ - t₂)) :
+    (figure2 r s γ t₁ t₂ ℓ₁ ℓ₂ p).quartetCF 0 1 2 3 = (quartetTree r' s' t₃ p').quartetCF 0 1 2 3 ∧
+    (figure2 r s γ t₁ t₂ ℓ₁ ℓ₂ p).quartetCF 0 2 1 3 = (quartetTree r' s' t₃ p').quartetCF 0 2 1 3 ∧
+    (figure2 r s γ t₁ t₂ ℓ₁ ℓ₂ p).quartetCF 0 3 1 2 = (quartetTree r' s' t₃ p').quartetCF 0 3 1 2 := by
+  obtain ⟨h1, h2, h3⟩ := figure2_quartetCF r s γ t₁ t₂ ℓ₁ ℓ₂ p
+  obtain ⟨k1, k2, k3⟩ := quartetTree_quartetCF_all r' s' t₃ p'
+  rw [h1, h2, h3, k1, k2, k3, ht₃]
+  refine ⟨by ring, by ring, by ring⟩
+
+/-! ### The direct computation -/
 
 private theorem figure2_pendantA_AB (s γ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p : Fin 4 → ℝ) :
     (figure2 .pendantA s γ t₁ t₂ ℓ₁ ℓ₂ p).quartetCF 0 1 2 3 =
@@ -214,10 +263,12 @@ private theorem figure2_minor_AD (s γ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p : Fin 4
   simp only [Net.quartetCF_toPhylo, figure2, Net.toPhylo, Side.toPhylo]
   cf_prove
 
-/-- **The network of Fig 2** (`snaq:fig2CF`; main text). For every placement of the root,
-`CF_{ab|cd} = (1-γ)(1 - ⅔e^{-t₁}) + γ(1 - ⅔e^{-t₁-t₂})` and the two other quartets have equal
-CFs, `CF_{ac|bd} = CF_{ad|bc} = (1-γ)⅓e^{-t₁} + γ⅓e^{-t₁-t₂}`. -/
-theorem figure2_quartetCF (r : RootFig2) (s γ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p : Fin 4 → ℝ) :
+/-- **The network of Fig 2, by the direct computation.** The quartet CFs of `figure2_quartetCF`, by
+the direct computation of the expected score of the four lineages
+(`External.AllmanDegnanRhodes2011.cf_prove`). This argument is simpler than the paper's
+and is recorded in the report's list of simpler proofs; it is not the paper's argument,
+which goes through the displayed trees. -/
+theorem figure2_quartetCF_direct (r : RootFig2) (s γ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p : Fin 4 → ℝ) :
     (figure2 r s γ t₁ t₂ ℓ₁ ℓ₂ p).quartetCF 0 1 2 3 =
         (1 - γ) * (1 - 2 / 3 * Real.exp (-t₁)) + γ * (1 - 2 / 3 * Real.exp (-t₁ - t₂)) ∧
     (figure2 r s γ t₁ t₂ ℓ₁ ℓ₂ p).quartetCF 0 2 1 3 =
@@ -268,10 +319,12 @@ private theorem figure3_pendantD_AB (s γ t₁ t₂ t₃ t₄ : ℝ) (p : Fin 4 
   simp only [Net.quartetCF_toPhylo, figure3, Net.toPhylo, Side.toPhylo]
   cf_prove
 
-/-- **The network of Fig 3** (`snaq:fig3CF`; main text). For every placement of the root,
-`CF_{AB|CD} = 1 - e^{-t₁} + e^{-t₁}((1-γ)²(1 - ⅔e^{-t₂-t₃}) + 2γ(1-γ)(1 - ⅔e^{-t₂}) +
-γ²(1 - ⅔e^{-t₄-t₂}))`. -/
-theorem figure3_quartetCF (r : RootFig3) (s γ t₁ t₂ t₃ t₄ : ℝ) (p : Fin 4 → ℝ) :
+/-- **The network of Fig 3, by the direct computation.** The quartet CFs of `figure3_quartetCF`, by
+the direct computation of the expected score of the four lineages
+(`External.AllmanDegnanRhodes2011.cf_prove`). This argument is simpler than the paper's
+and is recorded in the report's list of simpler proofs; it is not the paper's argument,
+which goes through the displayed trees. -/
+theorem figure3_quartetCF_direct (r : RootFig3) (s γ t₁ t₂ t₃ t₄ : ℝ) (p : Fin 4 → ℝ) :
     (figure3 r s γ t₁ t₂ t₃ t₄ p).quartetCF 0 1 2 3 =
       1 - Real.exp (-t₁) + Real.exp (-t₁) * ((1 - γ) ^ 2 * (1 - 2 / 3 * Real.exp (-t₂ - t₃)) +
         2 * γ * (1 - γ) * (1 - 2 / 3 * Real.exp (-t₂)) + γ ^ 2 * (1 - 2 / 3 * Real.exp (-t₄ - t₂))) := by
@@ -281,19 +334,5 @@ theorem figure3_quartetCF (r : RootFig3) (s γ t₁ t₂ t₃ t₄ : ℝ) (p : F
   · exact figure3_minor_AB s γ t₁ t₂ t₃ t₄ p
   · exact figure3_pendantC_AB s γ t₁ t₂ t₃ t₄ p
   · exact figure3_pendantD_AB s γ t₁ t₂ t₃ t₄ p
-
-/-- **The network of Fig 2 has the quartet CFs of a tree** (`snaq:fig2tree`; main text). If
-`e^{-t₃} = (1-γ)e^{-t₁} + γe^{-t₁-t₂}` (the main text's `t₃ = -log((1-γ)e^{-t₁} + γe^{-t₁-t₂})`),
-the network of Fig 2 and the quartet tree `ab|cd` with internal edge `t₃` have the same quartet
-CFs, for every placement of the root on either; in particular `(1/3)e^{-t₃} = CF_{ac|bd}`. -/
-theorem figure2_eq_quartetTree (r : RootFig2) (r' : RootTree) (s s' γ t₁ t₂ t₃ ℓ₁ ℓ₂ : ℝ)
-    (p p' : Fin 4 → ℝ) (ht₃ : Real.exp (-t₃) = (1 - γ) * Real.exp (-t₁) + γ * Real.exp (-t₁ - t₂)) :
-    (figure2 r s γ t₁ t₂ ℓ₁ ℓ₂ p).quartetCF 0 1 2 3 = (quartetTree r' s' t₃ p').quartetCF 0 1 2 3 ∧
-    (figure2 r s γ t₁ t₂ ℓ₁ ℓ₂ p).quartetCF 0 2 1 3 = (quartetTree r' s' t₃ p').quartetCF 0 2 1 3 ∧
-    (figure2 r s γ t₁ t₂ ℓ₁ ℓ₂ p).quartetCF 0 3 1 2 = (quartetTree r' s' t₃ p').quartetCF 0 3 1 2 := by
-  obtain ⟨h1, h2, h3⟩ := figure2_quartetCF r s γ t₁ t₂ ℓ₁ ℓ₂ p
-  obtain ⟨k1, k2, k3⟩ := quartetTree_quartetCF_all r' s' t₃ p'
-  rw [h1, h2, h3, k1, k2, k3, ht₃]
-  refine ⟨by ring, by ring, by ring⟩
 
 end Snaq

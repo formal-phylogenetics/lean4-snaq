@@ -64,7 +64,10 @@ and could move to `lean4-phylogenetics`.
 
 [`Score.lean`](Score.lean) and [`Compute.lean`](Compute.lean) compute quartet CFs of network terms as expected scores: before
 three of the four lineages are together, only two can coalesce; once three are together, the three
-quartets are equally likely by symmetry (`Phylogenetics.NiceKernel.score`). The paper's own quartet
-CFs of networks, which no library has, are proved with them (`cf_prove`). [`Symmetry.lean`](Symmetry.lean) adds
+quartets are equally likely by symmetry (`Phylogenetics.NiceKernel.score`). The tactic `cf_prove`
+proves with them the quartet CFs of the quartet tree for all real lengths
+(`Snaq.quartetTree_quartetCF_all`), the 5-taxon CFs of S1 Text, and the direct computations of the
+CFs of the networks with one hybridization (the theorems with the suffix `_direct`), which the
+paper derives from displayed trees (`Snaq/Quartets/Displayed.lean`). [`Symmetry.lean`](Symmetry.lean) adds
 relabelling of the taxa and the symmetries of a quartet CF under the permutations that keep its
 split.
