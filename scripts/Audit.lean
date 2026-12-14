@@ -379,6 +379,8 @@ import all Snaq.Identifiability.Separation
 import all Snaq.Identifiability.Witness
 import all Snaq.Identifiability.WitnessAlgebra
 import all Snaq.Identifiability.WitnessDetection
+import all Snaq.Identifiability.WitnessDiamond
+import all Snaq.Identifiability.WitnessDiamondAlgebra
 import all Snaq.Identifiability.WitnessParameters
 import all Snaq.Identifiability.WitnessThree
 import all Snaq.Model

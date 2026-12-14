@@ -4,6 +4,7 @@ public import Snaq.Identifiability.Defs
 public import Snaq.Components.Pairs
 public import Snaq.Identifiability.WitnessParameters
 public import Snaq.Identifiability.WitnessThree
+public import Snaq.Identifiability.WitnessDiamond
 import Snaq.Identifiability.Inversion
 import Phylogenetics.ForMathlib.Analysis.AnalyticZeroSet
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -459,8 +460,8 @@ another inheritance probability. -/
 theorem fourCycle_not_identifiable_of_diamondD (N : PNet X) (Ω : N.Cycle) (hA : A1Pos N)
     (hk : Ω.size = 4) (h1 : #(Ω.component 1) = 1) (h3 : #(Ω.component 3) = 1)
     (hD : diamondD Ω.γ (Ω.edgeLen 0) (Ω.edgeLen 1) (Ω.edgeLen 2) (Ω.edgeLen 3) = 0) :
-    NotIdentifiable N Ω := by
-  sorry
+    NotIdentifiable N Ω :=
+  fourCycle_notIdentifiable_of_diamondD Ω hA hk h1 h3 hD
 
 /-! ### Bad diamond I -/
 
@@ -573,8 +574,8 @@ are needed around the hybridization and we found only 5 algebraically independen
 theorem badDiamond2_not_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1Pos N) (hk : Ω.size = 4)
     (h0 : 2 ≤ #(Ω.component 0)) (h1 : #(Ω.component 1) = 1) (h2 : #(Ω.component 2) = 1)
     (h3 : #(Ω.component 3) = 1) :
-    NotIdentifiable N Ω := by
-  sorry
+    NotIdentifiable N Ω :=
+  (fun _ : 2 ≤ #(Ω.component 0) => badDiamond2_notIdentifiable Ω hA hk h1 h2 h3) h0
 
 /-- **Bad diamond II with `t₁₃ = 0`: the other 5 parameters are identifiable**
 (`snaq:practical`; main text, "For bad diamonds II, we set `t₁₃ = 0` and kept the other 5
