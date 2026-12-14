@@ -4,6 +4,7 @@ public import Snaq.Identifiability.Defs
 public import Snaq.Components.Pairs
 public import Snaq.Identifiability.WitnessDetection
 public import Snaq.Identifiability.WitnessConcrete
+public import Snaq.Identifiability.WitnessInfinite
 import Snaq.Identifiability.Inversion
 import Phylogenetics.ForMathlib.Analysis.AnalyticZeroSet
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -461,6 +462,10 @@ theorem detect_infinite_branch :
       ∀ a b c e : Fin 5, [a, b, c, e].Nodup → Filter.Tendsto
         (fun t => (infiniteBranchNet t).quartetCF a b c e - (N₂ t).quartetCF a b c e)
         Filter.atTop (nhds 0) := by
-  sorry
+  refine ⟨fun t ht => ?_, ibNet₂, fun t ht => ⟨ibCycle₂ t, ibNet_sameShape t, ibNet₂_A1Without ht⟩,
+    fun a b c e hnd => ib_tendsto hnd⟩
+  obtain ⟨hA, hs, hbig, ht₀, hγ, hc₁, hc₂⟩ := ibCycle_spec ht
+  exact ⟨ibCycle t, hA, hs, threeCycle_detectable (ibNet t) (ibCycle t) (stochastic_of_A1 hA) hs
+    hbig ht₀ (by rw [hγ]; norm_num) (by rw [hγ]; norm_num) hc₁ hc₂⟩
 
 end Snaq

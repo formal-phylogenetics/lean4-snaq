@@ -382,6 +382,7 @@ import all Snaq.Identifiability.WitnessConcrete
 import all Snaq.Identifiability.WitnessDetection
 import all Snaq.Identifiability.WitnessDiamond
 import all Snaq.Identifiability.WitnessDiamondAlgebra
+import all Snaq.Identifiability.WitnessInfinite
 import all Snaq.Identifiability.WitnessParameters
 import all Snaq.Identifiability.WitnessThree
 import all Snaq.Model
