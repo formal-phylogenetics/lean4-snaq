@@ -133,6 +133,122 @@ def badDiamond2E (γ : ℝ) (x : ℕ → ℝ) (p₀ : ℝ) : Fin 5 → ℝ :=
     p₀ * (γ ^ 2 * x 0 + (1 - γ) ^ 2 * x 3 + γ * (1 - γ) * (3 - x 1 * x 2)),
     p₀ * (γ ^ 2 * x 0 * x 1 + (1 - γ) ^ 2 * x 3 + γ * (1 - γ) * (3 - x 2))]
 
+/-- The quartet CF of four lineages at the positions `pos` of a bad diamond II, at most one at each
+of the positions `1, 2, 3`, from the five quantities `E` (`Snaq.badDiamond2E`). With two lineages at
+position `0` and the others at `i < j`, the quantity is `e = E 2`, `E 3` or `E 4` for
+`(i, j) = (1, 2), (1, 3), (2, 3)` (the positions add up to `3`, `4` or `5`), and the CF is
+`1 - (2/3) e` if the split `01|23` keeps the pair together, `(1/3) e` otherwise. With one lineage at
+each position, the CF is `(1/3)(1 - E 0 - E 1)`, plus `E 0` if the split puts the positions `0` and
+`1` together, plus `E 1` if it puts `0` and `3` together. -/
+def reparamBadDiamond2CF (pos : Fin 4 → ℕ) (E : Fin 5 → ℝ) : ℝ :=
+  if #(univ.filter fun l => pos l = 0) = 2 then
+    let e := if pos 0 + pos 1 + pos 2 + pos 3 = 3 then E 2 else
+      if pos 0 + pos 1 + pos 2 + pos 3 = 4 then E 3 else E 4
+    if pos 0 = pos 1 ∨ pos 2 = pos 3 then 1 - 2 / 3 * e else 1 / 3 * e
+  else
+    1 / 3 * (1 - E 0 - E 1) +
+      if pos 0 + pos 1 = 1 ∨ pos 2 + pos 3 = 1 then E 0 else if pos 0 + pos 1 = 3 then E 1 else 0
+
+/-- `Snaq.pairCycleCF` with no position holding two lineages. -/
+private theorem reparam_pairCycleCF_of_pairs_eq_empty {d : ℕ} {γ : ℝ} {w p : ℕ → ℝ}
+    {pos : Fin 4 → ℕ}
+    (hQ : ((univ.image pos).filter fun i => #(univ.filter fun l => pos l = i) = 2) = ∅) :
+    pairCycleCF d γ w p pos = hybridSum d γ w pos := by
+  rw [pairCycleCF_def, hQ]
+  simp [hybridSum]
+
+/-- **The quartet CFs of a bad diamond II** are those of `Snaq.reparamBadDiamond2CF`: for four
+lineages at the positions of a 4-cycle, at most two at position `0` and at most one at each of the
+others, `Snaq.pairCycleCF` is a function of the quantities `Snaq.badDiamond2E`. -/
+theorem reparam_pairCycleCF_four (γ : ℝ) (w p : ℕ → ℝ) (pos : Fin 4 → ℕ) (hpos : ∀ l, pos l < 4)
+    (t0 : #(univ.filter fun l => pos l = 0) ≤ 2) (t1 : #(univ.filter fun l => pos l = 1) ≤ 1)
+    (t2 : #(univ.filter fun l => pos l = 2) ≤ 1) (t3 : #(univ.filter fun l => pos l = 3) ≤ 1) :
+    pairCycleCF 4 γ w p pos =
+      reparamBadDiamond2CF pos (badDiamond2E γ (fun m => exp (-w m)) (p 0)) := by
+  have hp : pos = ![pos 0, pos 1, pos 2, pos 3] := by
+    funext l
+    fin_cases l <;> rfl
+  have h0 := hpos 0
+  have h1 := hpos 1
+  have h2 := hpos 2
+  have h3 := hpos 3
+  rw [hp] at t0 t1 t2 t3 ⊢
+  generalize pos 0 = a at *
+  generalize pos 1 = b at *
+  generalize pos 2 = c at *
+  generalize pos 3 = e at *
+  interval_cases a <;> interval_cases b <;> interval_cases c <;> interval_cases e <;>
+  first
+  | (exfalso; revert t0 t1 t2 t3; decide)
+  | (first
+      | (rw [reparam_pairCycleCF_of_pairs_eq_empty]; rotate_right; decide)
+      | (rw [pairCycleCF_of_pairs_eq_singleton 0]; rotate_right; decide)
+     first
+      | (rw [hybridSum_single 0]; rotate_right; decide)
+      | (rw [hybridSum_single 1]; rotate_right; decide)
+      | (rw [hybridSum_single 2]; rotate_right; decide)
+      | (rw [hybridSum_single 3]; rotate_right; decide)
+      | (rw [hybridSum_pair 0 1 (by decide)]; rotate_right; decide)
+      | (rw [hybridSum_pair 0 2 (by decide)]; rotate_right; decide)
+      | (rw [hybridSum_pair 0 3 (by decide)]; rotate_right; decide)
+      | (rw [hybridSum_pair 1 2 (by decide)]; rotate_right; decide)
+      | (rw [hybridSum_pair 1 3 (by decide)]; rotate_right; decide)
+      | (rw [hybridSum_pair 2 3 (by decide)]; rotate_right; decide)
+     simp (config := {decide := true}) [posSplit, pathCF, pathLen, reparamBadDiamond2CF,
+       badDiamond2E, Finset.sum_Ico_eq_sum_range, Finset.sum_range_succ, Real.exp_add]
+     ring)
+
+/-- **A bad diamond II with two taxa or more below the hybrid node: the CFs are functions of five
+quantities.** Two networks with 4-cycles of the same components, one taxon in each of the
+components `1, 2, 3` and two or more in the component `0`, whose quantities `badDiamond2E` agree for
+every pair of distinct taxa of the component `0`, have the same CF on every set of four taxa with at
+most two in each component. -/
+theorem reparam_badDiamond2_of_two (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.Nodup)
+    (N₂ : PNet X) (Ω₂ : N₂.Cycle) (hN₂ : N₂.leaves.Nodup) (hk : Ω.size = 4)
+    (h0 : 2 ≤ #(Ω.component 0)) (h1 : #(Ω.component 1) = 1)
+    (h2 : #(Ω.component 2) = 1) (h3 : #(Ω.component 3) = 1)
+    (hc : Ω₂.components = Ω.components)
+    (hE : ∀ h ∈ Ω.component 0, ∀ h' ∈ Ω.component 0, h ≠ h' →
+      badDiamond2E Ω₂.γ (fun m => exp (-Ω₂.edgeLen m)) (cyclePairSep Ω₂ 0 h h') =
+        badDiamond2E Ω.γ (fun m => exp (-Ω.edgeLen m)) (cyclePairSep Ω 0 h h'))
+    (x : Fin 4 → X) (hx : Function.Injective x) (pos : Fin 4 → ℕ) (hpos : ∀ l, pos l < 4)
+    (hmem : ∀ l, x l ∈ Ω.component (pos l))
+    (htwo : ∀ i, #(univ.filter fun l => pos l = i) ≤ 2) :
+    N.quartetCF (x 0) (x 1) (x 2) (x 3) = N₂.quartetCF (x 0) (x 1) (x 2) (x 3) := by
+  -- the positions `1, 2, 3` hold one of the taxa at most
+  have hone : ∀ i, 1 ≤ i → #(univ.filter fun l => pos l = i) ≤ 1 := by
+    intro i hi
+    refine card_le_one.2 fun l hl l' hl' => hx ?_
+    have hl := (mem_filter.1 hl).2
+    have hl' := (mem_filter.1 hl').2
+    have hi4 : i < 4 := hl ▸ hpos l
+    have hc1 : #(Ω.component i) ≤ 1 := by
+      interval_cases i <;> omega
+    exact card_le_one.1 hc1 _ (hl ▸ hmem l) _ (hl' ▸ hmem l')
+  -- the pair `a, b` of the component `0`, that of `x` if there is one
+  obtain ⟨a, b, ha, hb, hab, hpair⟩ := reparam_exists_pair Ω x hx pos hmem htwo 0 h0
+  have hπ : ∀ (M : PNet X) (Θ : M.Cycle), ∀ l l', l < l' → pos l = pos l' →
+      (fun _ : ℕ => cyclePairSep Θ 0 a b) (pos l) = cyclePairSep Θ (pos l) (x l) (x l') := by
+    intro M Θ l l' hll hpp
+    have hl0 : pos l = 0 := by
+      by_contra hne
+      exact hll.ne (card_le_one.1 (hone (pos l) (Nat.one_le_iff_ne_zero.2 hne)) l
+        (mem_filter.2 ⟨mem_univ _, rfl⟩) l' (mem_filter.2 ⟨mem_univ _, hpp.symm⟩))
+    obtain ⟨e, e'⟩ := hpair l l' hll hl0 (hpp.symm.trans hl0)
+    show cyclePairSep Θ 0 a b = _
+    rw [hl0, e, e']
+  have hsz := reparam_size_eq hc
+  rw [quartetCF_eq_pairCycleCF N hN Ω x hx pos (fun l => hk ▸ hpos l) hmem htwo
+      (fun _ => cyclePairSep Ω 0 a b) (hπ N Ω),
+    quartetCF_eq_pairCycleCF N₂ hN₂ Ω₂ x hx pos (fun l => hsz ▸ hk ▸ hpos l)
+      (fun l => reparam_component_eq hc _ ▸ hmem l) htwo
+      (fun _ => cyclePairSep Ω₂ 0 a b) (hπ N₂ Ω₂), hsz, hk,
+    reparam_pairCycleCF_four _ _ _ _ hpos (htwo 0) (hone 1 le_rfl) (hone 2 (by norm_num))
+      (hone 3 (by norm_num)),
+    reparam_pairCycleCF_four _ _ _ _ hpos (htwo 0) (hone 1 le_rfl) (hone 2 (by norm_num))
+      (hone 3 (by norm_num))]
+  exact congrArg (reparamBadDiamond2CF pos) (hE a ha b hb hab).symm
+
 /-- **A bad diamond II: the CFs are functions of five quantities** (`snaq:parK`; S1 Text, §3.2, "6
 parameters are needed around the hybridization and we found only 5 algebraically independent
 equations"). Two bad diamonds II with cycles of the same components whose quantities
