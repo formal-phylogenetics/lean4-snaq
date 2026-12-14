@@ -231,6 +231,11 @@ import all Snaq.Components.Pendants
 import all Snaq.Components.Root
 import all Snaq.Components.Top
 import all Snaq.Defs
+import all Snaq.Discussion.Independence
+import all Snaq.Discussion.Independence.Counterexample
+import all Snaq.Discussion.Independence.Defs
+import all Snaq.Discussion.Independence.Graph
+import all Snaq.Discussion.Independence.Process
 import all Snaq.External.AllmanDegnanRhodes2011.Compute
 import all Snaq.External.AllmanDegnanRhodes2011.QuartetTrees
 import all Snaq.External.AllmanDegnanRhodes2011.Score
