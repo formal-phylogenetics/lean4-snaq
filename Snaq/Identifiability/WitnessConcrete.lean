@@ -217,4 +217,141 @@ theorem sample_spec :
   · simp only [he₂, hγ]
     simpa using sample_conditions.2
 
+/-! ### A tree edge of length `0` -/
+
+set_option maxHeartbeats 4000000 in
+/-- **A 4-cycle with the tree edge between the positions `1` and `2` of length `0`**: with the
+inheritance probability `0` and `x₂' = γ + (1-γ) x₂`, the closed form of four taxa in distinct
+components is unchanged. -/
+theorem pcf_zero (γ : ℝ) (x x' : ℕ → ℝ) (h1 : x 1 = 1) (h2 : x' 2 = γ + (1 - γ) * x 2) :
+    ∀ pos : Fin 4 → ℕ, (∀ l, pos l < 4) →
+      (#(univ.filter fun l => pos l = 0) ≤ 1 ∧ #(univ.filter fun l => pos l = 1) ≤ 1 ∧
+        #(univ.filter fun l => pos l = 2) ≤ 1 ∧ #(univ.filter fun l => pos l = 3) ≤ 1) →
+      ∀ ρ : ℕ → ℝ, pairCycleCFx 4 γ x ρ pos = pairCycleCFx 4 0 x' ρ pos := by
+  refine forall_pos _ _ fun p₀ h₀ p₁ h₁ p₂ h₂ p₃ h₃ hC ρ => ?_
+  interval_cases p₀ <;> interval_cases p₁ <;> interval_cases p₂ <;> interval_cases p₃ <;>
+    first
+    | exact absurd hC (by decide)
+    | (conv_lhs => pcf_eval); (conv_rhs => pcf_eval); rw [h1, h2]; ring
+
+/-- A 4-cycle at the root on four taxa, the hybrid node above `0`, with `γ = 1/2` and the tree edge
+of the cycle between the nodes of `1` and `2` (two edges at the root) of length `0`. -/
+def zeroNet : PNet (Fin 4) :=
+  .cycle (1 / 2) (.node 0 1 (.leaf 1) (.hyb 1)) (.node 0 1 (.leaf 2) (.node 1 1 (.leaf 3) (.hyb 1)))
+    1 (.leaf 0)
+
+/-- The cycle of `Snaq.zeroNet`. -/
+def zeroCycle : zeroNet.Cycle where
+  γ := 1 / 2
+  side₁ := .node 0 1 (.leaf 1) (.hyb 1)
+  side₂ := .node 0 1 (.leaf 2) (.node 1 1 (.leaf 3) (.hyb 1))
+  ℓ := 1
+  below := .leaf 0
+  mem := by simp [zeroNet, Phylogenetics.Net.subnets]
+
+/-- The length `-log ((1 + e^{-1})/2)` of the tree edge of the witness of `Snaq.zeroNet`. -/
+def zeroLen : ℝ := -log ((1 + exp (-1)) / 2)
+
+theorem zeroLen_pos : 0 < zeroLen := by
+  have h : exp (-1 : ℝ) < 1 := exp_lt_one_iff.2 (by norm_num)
+  exact neg_pos.2 (log_neg (by positivity) (by linarith))
+
+/-- The witness: the network of `Snaq.zeroNet` with `γ = 0`, the tree edges of the root of length
+`1` and the tree edge between the nodes of `2` and `3` of length `Snaq.zeroLen`. -/
+def zeroNet₂ : PNet (Fin 4) :=
+  .cycle 0 (.node 1 1 (.leaf 1) (.hyb 1)) (.node 1 1 (.leaf 2) (.node zeroLen 1 (.leaf 3) (.hyb 1)))
+    1 (.leaf 0)
+
+/-- The cycle of `Snaq.zeroNet₂`. -/
+def zeroCycle₂ : zeroNet₂.Cycle where
+  γ := 0
+  side₁ := .node 1 1 (.leaf 1) (.hyb 1)
+  side₂ := .node 1 1 (.leaf 2) (.node zeroLen 1 (.leaf 3) (.hyb 1))
+  ℓ := 1
+  below := .leaf 0
+  mem := by simp [zeroNet₂, Phylogenetics.Net.subnets]
+
+theorem zeroCycle_components : zeroCycle.components = [{0}, {1}, {2}, {3}] := by
+  simp only [Net.Cycle.components, show zeroCycle.top = zeroNet from rfl, ite_true]
+  decide
+
+theorem zeroCycle₂_components : zeroCycle₂.components = [{0}, {1}, {2}, {3}] := by
+  simp only [Net.Cycle.components, show zeroCycle₂.top = zeroNet₂ from rfl, ite_true]
+  decide
+
+theorem zeroCycle_edges : zeroCycle.edges = [1, 0, 1, 1] := by
+  simp only [Net.Cycle.edges, show zeroCycle.top = zeroNet from rfl, ite_true]
+  simp [zeroCycle, Phylogenetics.Side.nodes, Phylogenetics.Side.hybLen]
+
+theorem zeroCycle₂_edges : zeroCycle₂.edges = [1, 2, zeroLen, 1] := by
+  simp only [Net.Cycle.edges, show zeroCycle₂.top = zeroNet₂ from rfl, ite_true]
+  simp [zeroCycle₂, Phylogenetics.Side.nodes, Phylogenetics.Side.hybLen]
+  norm_num
+
+/-- The CF of four distinct taxa of a 4-cycle on four taxa, the taxon `i` at position `i`. -/
+theorem quartetCF_four {N : PNet (Fin 4)} (hN : N.leaves.Nodup) (Ω : N.Cycle)
+    (hc : Ω.components = [{0}, {1}, {2}, {3}]) (x : Fin 4 → Fin 4) (hx : Function.Injective x) :
+    N.quartetCF (x 0) (x 1) (x 2) (x 3) =
+      pairCycleCFx 4 Ω.γ (fun m => exp (-Ω.edgeLen m)) (fun _ => 0) fun l => (x l : ℕ) := by
+  have hs : Ω.size = 4 := by simp [Net.Cycle.size, hc]
+  have hmem : ∀ l, x l ∈ Ω.component (x l : ℕ) := fun l => by
+    simp only [Net.Cycle.component, hc]
+    generalize x l = z
+    fin_cases z <;> simp
+  have hinj : ∀ i, #(univ.filter fun l => (x l : ℕ) = i) ≤ 1 := fun i =>
+    card_le_one.2 fun a ha b hb => hx (Fin.ext ((mem_filter.1 ha).2.trans (mem_filter.1 hb).2.symm))
+  rw [quartetCF_eq_pairCycleCF N hN Ω x hx (fun l => (x l : ℕ)) (fun l => by rw [hs]; exact (x l).2)
+    hmem (fun i => (hinj i).trans (by norm_num)) (fun _ => 0)
+    (fun l l' hll hpp => absurd (hx (Fin.ext hpp)) hll.ne), hs, pairCycleCF_eq_x]
+
+/-- **The witness of `Snaq.detect_zero_branch`.** -/
+theorem zeroNet_spec :
+    ∃ (N : PNet (Fin 4)) (Ω : N.Cycle), Stochastic N ∧ Ω.size = 4 ∧ 0 < Ω.γ ∧ Ω.γ < 1 ∧
+      Ω.edgeLen 1 = 0 ∧ 0 < Ω.edgeLen 2 ∧ Undetectable N Ω := by
+  have he : ∀ m, zeroCycle.edgeLen m = [1, 0, 1, 1].getD m 0 := fun m => by
+    rw [Net.Cycle.edgeLen, zeroCycle_edges]
+  have he₂ : ∀ m, zeroCycle₂.edgeLen m = [1, 2, zeroLen, 1].getD m 0 := fun m => by
+    rw [Net.Cycle.edgeLen, zeroCycle₂_edges]
+  have hN : zeroNet.leaves.Nodup := by decide
+  have hN₂ : zeroNet₂.leaves.Nodup := by decide
+  have hS : Stochastic zeroNet := by
+    refine ⟨hN, fun γ a b ℓ B h => by simp [zeroNet] at h, ?_, ?_⟩
+    · simp only [zeroNet, Net.EdgesNonneg, Side.EdgesNonneg]; norm_num
+    · intro γ S₁ S₂ ℓ B h
+      simp [zeroNet, Phylogenetics.Net.subnets, Phylogenetics.Side.subnets] at h
+      obtain ⟨rfl, -⟩ := h
+      norm_num
+  refine ⟨zeroNet, zeroCycle, hS, by simp [Net.Cycle.size, zeroCycle_components],
+    by norm_num [zeroCycle], by norm_num [zeroCycle], by rw [he]; rfl, by rw [he]; norm_num,
+    zeroNet₂, zeroCycle₂, ?_, by rw [zeroCycle_components, zeroCycle₂_components], ?_, ?_⟩
+  · exact .cycle (.node (.leaf 1) (.hyb _ _)) (.node (.leaf 2) (.node (.leaf 3) (.hyb _ _)))
+      (.leaf 0)
+  · refine ⟨hN₂, fun γ a b ℓ B h => by simp [zeroNet₂] at h, ?_, Or.inl rfl, ?_⟩
+    · simp only [zeroNet₂, Net.EdgesA1, Side.EdgesA1]
+      exact ⟨one_pos, ⟨one_pos, one_pos, trivial, zero_le_one⟩,
+        ⟨one_pos, one_pos, trivial, zeroLen_pos, one_pos, trivial, zero_le_one⟩, trivial⟩
+    · intro γ S₁ S₂ ℓ B h hne
+      simp [zeroNet₂, Phylogenetics.Net.subnets, Phylogenetics.Side.subnets] at h
+      exact absurd (by rw [h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2]; rfl) hne
+  · refine ⟨by decide, fun a _ b _ c _ e _ hnd => ?_⟩
+    set x : Fin 4 → Fin 4 := ![a, b, c, e] with hx
+    have hxinj : Function.Injective x := by
+      simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
+        List.nodup_nil, and_true] at hnd
+      obtain ⟨⟨hab, hac, hae⟩, ⟨hbc, hbe⟩, hce⟩ := hnd
+      intro i j hij
+      fin_cases i <;> fin_cases j <;> simp_all [x, eq_comm]
+    show zeroNet.quartetCF (x 0) (x 1) (x 2) (x 3) = zeroNet₂.quartetCF (x 0) (x 1) (x 2) (x 3)
+    rw [quartetCF_four hN zeroCycle zeroCycle_components x hxinj,
+      quartetCF_four hN₂ zeroCycle₂ zeroCycle₂_components x hxinj]
+    have hinj : ∀ i, #(univ.filter fun l => (x l : ℕ) = i) ≤ 1 := fun i =>
+      card_le_one.2 fun a ha b hb => hxinj (Fin.ext ((mem_filter.1 ha).2.trans
+        (mem_filter.1 hb).2.symm))
+    refine pcf_zero (1 / 2) _ _ (by rw [he]; simp) ?_ _ (fun l => (x l).2)
+      ⟨hinj 0, hinj 1, hinj 2, hinj 3⟩ _
+    rw [he₂, he]
+    simp only [List.getD_cons_succ, List.getD_cons_zero, zeroLen, neg_neg]
+    rw [exp_log (by positivity)]
+    ring
+
 end Snaq

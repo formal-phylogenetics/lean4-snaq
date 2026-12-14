@@ -435,8 +435,8 @@ distinguishable when `t_b = 0` ... for some tree branches `b`, implying either a
 positive is not detectable. -/
 theorem detect_zero_branch :
     ∃ (N : PNet (Fin 4)) (Ω : N.Cycle), Stochastic N ∧ Ω.size = 4 ∧ 0 < Ω.γ ∧ Ω.γ < 1 ∧
-      Ω.edgeLen 1 = 0 ∧ 0 < Ω.edgeLen 2 ∧ Undetectable N Ω := by
-  sorry
+      Ω.edgeLen 1 = 0 ∧ 0 < Ω.edgeLen 2 ∧ Undetectable N Ω :=
+  zeroNet_spec
 
 /-- A 3-cycle on five taxa with the pendant edge `t` of a cherry next to the hybrid edge of `γ`: the
 hybrid node is the parent of `0`; the cherry `{1, 2}` hangs from the node of the hybrid edge of `γ`
