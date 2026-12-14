@@ -2,14 +2,15 @@
 
 [![Lean Action CI](https://github.com/formal-phylogenetics/lean4-snaq/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/formal-phylogenetics/lean4-snaq/actions/workflows/lean_action_ci.yml)
 
-C. Solís-Lemus and C. Ané, *Inferring Phylogenetic Networks with Maximum Pseudolikelihood under
-Incomplete Lineage Sorting*, PLoS Genet. 12(3) (2016) e1005896,
-<https://doi.org/10.1371/journal.pgen.1005896> (arXiv:1509.06075v3, with its S1 Text), estimate
-level-1 phylogenetic networks from the quartet concordance factors (CFs) of gene trees. They derive
-the CFs of 4-taxon networks under the network multispecies coalescent, and study which
-hybridizations and which parameters the CFs identify, on four, five and `n` taxa.
+A Lean 4 formalization of Claudia Solís-Lemus and Cécile Ané (2016), "Inferring Phylogenetic
+Networks with Maximum Pseudolikelihood under Incomplete Lineage Sorting",
+[PLoS Genet. 12(3) (2016), e1005896](https://doi.org/10.1371/journal.pgen.1005896)
+(arXiv:1509.06075v3), with its S1 Text. The paper estimates level-1 phylogenetic networks from the
+quartet concordance factors (CFs) of gene trees: it derives the CFs of 4-taxon networks under the
+network multispecies coalescent, and studies which hybridizations and which parameters the CFs
+identify, on four, five and `n` taxa.
 
-This repository formalizes, in Lean 4 with Mathlib, every mathematical claim of the paper: the CF
+The formalization proves, with Mathlib, every mathematical claim of the paper: the CF
 formulas of 4-taxon networks for every placement of the root, their reductions to trees, the
 detection of a hybridization and the identifiability of its parameters on four, five and `n` taxa,
 the independence of quartets, and the numbers of the method. The result the paper cites, the CFs of
