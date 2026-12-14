@@ -432,9 +432,9 @@ The argument (`Snaq.detectable_of_singles`): taxa `h, a, b, c` at the positions 
 `CF(ha|bc) - CF(hb|ac) = γ(1 - e^{-w₁})` and `CF(hc|ab) - CF(hb|ac) = (1-γ)(1 - e^{-w₂})`, both
 nonzero under A1, while `γ' = 0` makes the first vanish and `γ' = 1` the second.
 
-Departure from the paper: S1 Text, §2.2, rests the claim on sufficient conditions found with
-Macaulay2 for `k = 3, 4, 5`, which cover no `k ≥ 6` and, for `k = 4, 5`, assume inequalities that A1
-does not give; this argument holds for every `k ≥ 4` at every parameter of A1. -/
+S1 Text, §2.2, rests the claim on sufficient conditions for `k = 3, 4, 5` found with Macaulay2,
+without the computation; this argument is the formalization's own, and holds for every `k ≥ 4` at
+every parameter of A1. -/
 theorem cycle_detectable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : 4 ≤ Ω.size) :
     Detectable N Ω :=
   detectable_of_singles N Ω hA.1 hA.2.1 hk (gamma_mem_of_A1 Ω hA).1 (gamma_mem_of_A1 Ω hA).2

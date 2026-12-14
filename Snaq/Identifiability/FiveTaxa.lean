@@ -134,8 +134,9 @@ theorem badDiamond5_reparam_identifiable (r : RootBad5) (s γ t₀ t₁ t₁₁ 
 satisfying A1 there is another one satisfying A1, with a different `γ`, that gives the 5-taxon
 network the same quartet CFs.
 
-Departure from the paper: S1 Text counts equations and parameters with Macaulay2; the proof here
-moves `γ` keeping `x`, `y` and `t₁₁` (`Snaq.badDiamond5_reparam`). -/
+S1 Text concludes it from Macaulay2's count of independent invariants, without the computation;
+the proof here moves `γ` keeping `x`, `y` and `t₁₁`, the reparametrization that S1 Text states next
+(`Snaq.badDiamond5_reparam`). -/
 theorem badDiamond5_not_identifiable (γ t₀ t₁ t₁₁ : ℝ) (hγ₀ : 0 < γ) (hγ₁ : γ < 1) (ht₀ : 0 < t₀)
     (ht₁ : 0 < t₁) :
     ∃ γ' t₀' t₁', γ' ≠ γ ∧ 0 < γ' ∧ γ' < 1 ∧ 0 < t₀' ∧ 0 < t₁' ∧

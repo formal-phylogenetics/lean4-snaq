@@ -965,7 +965,7 @@ theorem goodTriangle_eventually_inv :
   rw [Pi.sub_apply, this, sub_self]
 
 
-/-! ### Not identifiable, and 2-to-1 -/
+/-! ### Not identifiable, and at most 2-to-1 -/
 
 /-- **E6: with `t₁₂ = 0` the six other parameters of a good triangle are not identifiable**
 (`snaq:practical`; refutes the main text's "we enforced `t₁₂ = 0` to make the other 6 parameters
@@ -973,7 +973,7 @@ identifiable" and the caption of Fig. 5, in the main text's sense of generic ide
 uniqueness off a set of measure zero, l. 612-615): on a nonempty open set of parameters, another
 parameter vector gives the same quartet CFs. S1 Text, §3.1, takes finitely many solutions to mean
 generic identifiability (E14); in that sense its "6 of them are identifiable if the remaining
-parameter is known" (§3.2) holds, the map being 2-to-1 (`Snaq.goodTriangle_two_to_one`). The paper
+parameter is known" (§3.2) holds, the map being at most 2-to-1 (`Snaq.goodTriangle_two_to_one`). The paper
 gives no argument for its claim, and the proof is this formalization's own: near
 `Snaq.goodTrianglePoint`, `Snaq.goodTriangleInv θ` is another parameter vector with the quartet CFs
 of `θ` (`Snaq.goodTriangle_eventually_inv`). -/
@@ -987,7 +987,7 @@ theorem goodTriangle_not_identifiable :
   filter_upwards [goodTriangle_eventually_inv] with θ ⟨hθ, hne, hθ', hs⟩
   exact ⟨hθ, goodTriangleInv θ, hne, hθ', hs⟩
 
-/-- **The good triangle with `t₁₂ = 0` is 2-to-1** (`snaq:practical`, the corrected statement;
+/-- **The good triangle with `t₁₂ = 0` is at most 2-to-1** (`snaq:practical`, the corrected statement;
 Allman, Baños, Garrote-López and Rhodes 2024, §6, "our computations (not shown) indicate that this
 parameterization of CFs is 2-to-1"): if two parameter vectors give the same quartet CFs, their
 inheritance probabilities are equal or related by `goodTriangleGamma` (where its denominator does
