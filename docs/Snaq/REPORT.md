@@ -498,6 +498,14 @@ Plans for follow-up papers are kept in `NEXT.md`, which is not published.
   (`Snaq.goodDiamond5_ne_badDiamond5`). The composite parameters `x` and `y` of the bad diamond I are
   the paper's, and Allman, Baños, Garrote-López and Rhodes (2024, App. A.1) credit it with the
   4-taxon differences of the same kind. Checked in Lean.
+- **Four taxa of a level-1 network by exchangeability.** The paper reduces a 4-taxon network cycle
+  by cycle to one with a single hybridization or none, with transformed lengths
+  (`Snaq.reduce4`, through `Snaq.cycle_or_typeOne`). A shorter argument gives the same result: a
+  subnetwork that holds exactly two of the four taxa sends them to its root apart or coalesced, the
+  rest of the network does not tell them apart (`Snaq.forestDist_swap_of_pair`), so the two splits
+  that separate them have equal CFs; if no subnetwork holds exactly two of the taxa, a cycle has
+  them in four distinct components (`Snaq.pair_or_cycle`). Checked in Lean as
+  `Snaq.reduce4_direct`, outside the chain of the paper's proofs.
 
 ### The formalization
 
