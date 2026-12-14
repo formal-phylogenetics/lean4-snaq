@@ -481,7 +481,12 @@ Plans for follow-up papers are kept in `NEXT.md`, which is not published.
   three splits are equally likely by symmetry (`Phylogenetics.quartetCF_eq_sum_top`; the tactic
   `External.AllmanDegnanRhodes2011.cf_prove`). It needs no list of displayed trees, no induced
   subnetworks and no transformed lengths. Checked in Lean, for every rooting of every network of the
-  paper.
+  paper. For the networks with one hybridization, the theorems with the suffix `_direct`
+  (`Snaq.network1_quartetCF_direct` to `Snaq.network5_quartetCF_direct`,
+  `Snaq.figure2_quartetCF_direct`, `Snaq.figure3_quartetCF_direct`,
+  `Snaq.psiAlpha_quartetCF_direct`, `Snaq.psiBeta_quartetCF_direct`) state the paper's CFs with this
+  proof, outside the chain of the paper's proofs, which goes through the displayed trees
+  (`Snaq.quartetCF_eq_displayed`, `Snaq.quartetCF_eq_displayed₂`).
 - **Identifiability on five taxa from single differences.** The paper decides the 5-taxon cases with
   Macaulay2. Single CFs decide them: the bad diamond I differs from the tree in
   `CF_{AD|BC} - CF_{AC|BD} = γ(1 - e^{-t₀})` (`Snaq.badDiamond5_ne_fiveTaxonTree`), and the good
