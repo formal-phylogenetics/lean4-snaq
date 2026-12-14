@@ -35,7 +35,8 @@ def subnetworkArcs (N : RootedNetwork V E X) (Y : Set X) : Set E :=
 /-- The subnetworks of `N` on `Y₁` and on `Y₂` share no internal edge of `N`: every arc on both
 enters a taxon. This is the rooted form: when the root of `N` has a taxon `x` as a child and `x`
 is common to `Y₁` and `Y₂`, the other arc leaving the root lies on both subnetworks and on the
-pendant edge of `x` in the semidirected network, and this definition does not allow it. -/
+pendant edge of `x` in the semidirected network, and this definition does not allow it, although
+numerically the quartets are independent in that case too. -/
 def ShareNoInternalArc (N : RootedNetwork V E X) (Y₁ Y₂ : Set X) : Prop :=
   ∀ e ∈ subnetworkArcs N Y₁, e ∈ subnetworkArcs N Y₂ → ∃ x, N.graph.target e = N.leaf x
 
