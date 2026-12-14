@@ -21,7 +21,8 @@ CFs:
   top node the new network sends the forest of `N` (`Snaq.reparam_forestDist_of_le_one`);
 * **`Snaq.reparam_sameCFs`**: if `Snaq.pairCycleCF` gives the same values with the old and the new
   parameters, for every placement of four lineages with at most two per component, the two
-  networks have the same quartet CFs. -/
+  networks have the same quartet CFs; `Snaq.reparam_sameCFs_of_pairs` asks the same CFs of the
+  quartets with at most two taxa per component instead. -/
 
 @[expose] public noncomputable section
 
@@ -390,17 +391,13 @@ section Master
 
 variable {N : PNet X} (Ω : N.Cycle) (P : CycleParams)
 
-/-- **The network with the new parameters has the quartet CFs of `N`** if the closed form
-`Snaq.pairCycleCF` gives the same values with the parameters of `Ω` and of the new cycle, for
-every placement of four lineages on the components, at most two per component (and no more than
-the component has taxa), and every value of the separations (multiplied by `P.lam` for the new
-cycle). The CFs of four taxa with three or more in one component are those of `N` in any case. -/
-theorem reparam_sameCFs (hN : N.leaves.Nodup) (hlam : ∀ i, 0 < P.lam i)
-    (hcf : ∀ (pos : Fin 4 → ℕ) (π : ℕ → ℝ), (∀ l, pos l < Ω.size) →
-      (∀ i, #(univ.filter fun l => pos l = i) ≤ 2) →
-      (∀ i, #(univ.filter fun l => pos l = i) ≤ #(Ω.component i)) →
-      pairCycleCF Ω.size Ω.γ Ω.edgeLen π pos =
-        pairCycleCF Ω.size P.γ (reparamCycle Ω P).edgeLen (fun i => P.lam i * π i) pos) :
+/-- **The network with the new parameters has the quartet CFs of `N`** if it has them on every four
+distinct taxa with at most two in each component of `Ω`: the CFs of four taxa with three or more
+in one component are those of `N` in any case. -/
+theorem reparam_sameCFs_of_pairs (hN : N.leaves.Nodup)
+    (hq : ∀ x : Fin 4 → X, Function.Injective x → ∀ pos : Fin 4 → ℕ, (∀ l, pos l < Ω.size) →
+      (∀ l, x l ∈ Ω.component (pos l)) → (∀ i, #(univ.filter fun l => pos l = i) ≤ 2) →
+      N.quartetCF (x 0) (x 1) (x 2) (x 3) = (reparamNet Ω P).quartetCF (x 0) (x 1) (x 2) (x 3)) :
     SameCFs N (reparamNet Ω P) := by
   have hN₂ : (reparamNet Ω P).leaves.Nodup := by rw [reparamNet_leaves]; exact hN
   refine ⟨reparamNet_taxa Ω P, fun a ha b hb c hc e he hnd => ?_⟩
@@ -462,28 +459,43 @@ theorem reparam_sameCFs (hN : N.leaves.Nodup) (hlam : ∀ i, 0 < P.lam i)
         exact mem_filter.2 ⟨mem_univ _, this⟩
       rw [quartetCF_eq_sum_subnet N hN M hM x hxN h3',
         quartetCF_eq_sum_subnet (reparamNet Ω P) hN₂ M hM₂ x hxN₂ h3']
-  · -- at most two taxa per component: the closed form
+  · -- at most two taxa per component
     push Not at h3
-    have htwo : ∀ i, #(univ.filter fun l => pos l = i) ≤ 2 := fun i => by
+    exact hq x hxinj pos hpos hmem fun i => by
       have := h3 i
       omega
-    have hle : ∀ i, #(univ.filter fun l => pos l = i) ≤ #(Ω.component i) := fun i => by
-      refine card_le_card_of_injOn x (fun l hl => ?_) (fun l _ l' _ h => hxinj h)
-      have hl' := (mem_filter.1 (Finset.mem_coe.1 hl)).2
-      exact hl' ▸ hmem l
-    obtain ⟨π, hπ⟩ := exists_pairFun pos htwo fun i l l' => cyclePairSep Ω i (x l) (x l')
-    have hπ₂ : ∀ l l', l < l' → pos l = pos l' →
-        P.lam (pos l) * π (pos l) = cyclePairSep (reparamCycle Ω P) (pos l) (x l) (x l') := by
-      intro l l' hll hpp
-      rw [hπ l l' hll hpp, reparam_cyclePairSep Ω P hN (hpos l) (hlam _) (hxinj.ne hll.ne)
-        (hmem l) (hpp ▸ hmem l')]
-    rw [quartetCF_eq_pairCycleCF N hN Ω x hxinj pos hpos hmem htwo π hπ,
-      quartetCF_eq_pairCycleCF (reparamNet Ω P) hN₂ (reparamCycle Ω P) x hxinj pos
-        (fun l => by rw [reparamCycle_size Ω P hN]; exact hpos l)
-        (fun l => by rw [reparamCycle_component Ω P hN]; exact hmem l) htwo
-        (fun i => P.lam i * π i) hπ₂,
-      reparamCycle_size Ω P hN, reparamCycle_γ]
-    exact hcf pos π hpos htwo hle
+
+/-- **The network with the new parameters has the quartet CFs of `N`** if the closed form
+`Snaq.pairCycleCF` gives the same values with the parameters of `Ω` and of the new cycle, for
+every placement of four lineages on the components, at most two per component (and no more than
+the component has taxa), and every value of the separations (multiplied by `P.lam` for the new
+cycle). The CFs of four taxa with three or more in one component are those of `N` in any case. -/
+theorem reparam_sameCFs (hN : N.leaves.Nodup) (hlam : ∀ i, 0 < P.lam i)
+    (hcf : ∀ (pos : Fin 4 → ℕ) (π : ℕ → ℝ), (∀ l, pos l < Ω.size) →
+      (∀ i, #(univ.filter fun l => pos l = i) ≤ 2) →
+      (∀ i, #(univ.filter fun l => pos l = i) ≤ #(Ω.component i)) →
+      pairCycleCF Ω.size Ω.γ Ω.edgeLen π pos =
+        pairCycleCF Ω.size P.γ (reparamCycle Ω P).edgeLen (fun i => P.lam i * π i) pos) :
+    SameCFs N (reparamNet Ω P) := by
+  have hN₂ : (reparamNet Ω P).leaves.Nodup := by rw [reparamNet_leaves]; exact hN
+  refine reparam_sameCFs_of_pairs Ω P hN fun x hxinj pos hpos hmem htwo => ?_
+  have hle : ∀ i, #(univ.filter fun l => pos l = i) ≤ #(Ω.component i) := fun i => by
+    refine card_le_card_of_injOn x (fun l hl => ?_) (fun l _ l' _ h => hxinj h)
+    have hl' := (mem_filter.1 (Finset.mem_coe.1 hl)).2
+    exact hl' ▸ hmem l
+  obtain ⟨π, hπ⟩ := exists_pairFun pos htwo fun i l l' => cyclePairSep Ω i (x l) (x l')
+  have hπ₂ : ∀ l l', l < l' → pos l = pos l' →
+      P.lam (pos l) * π (pos l) = cyclePairSep (reparamCycle Ω P) (pos l) (x l) (x l') := by
+    intro l l' hll hpp
+    rw [hπ l l' hll hpp, reparam_cyclePairSep Ω P hN (hpos l) (hlam _) (hxinj.ne hll.ne)
+      (hmem l) (hpp ▸ hmem l')]
+  rw [quartetCF_eq_pairCycleCF N hN Ω x hxinj pos hpos hmem htwo π hπ,
+    quartetCF_eq_pairCycleCF (reparamNet Ω P) hN₂ (reparamCycle Ω P) x hxinj pos
+      (fun l => by rw [reparamCycle_size Ω P hN]; exact hpos l)
+      (fun l => by rw [reparamCycle_component Ω P hN]; exact hmem l) htwo
+      (fun i => P.lam i * π i) hπ₂,
+    reparamCycle_size Ω P hN, reparamCycle_γ]
+  exact hcf pos π hpos htwo hle
 
 end Master
 

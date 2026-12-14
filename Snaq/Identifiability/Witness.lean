@@ -13,7 +13,8 @@ from target lengths `w'` of the edges of the cycle (`Snaq.targetEdge`: when the 
 top node of `Ω`, the two edges at the root share the target length of the edge they form, in the
 proportions of `Ω`), gathers what A1 says about the parameters of `Ω`, and concludes
 `Snaq.Undetectable` (`Snaq.undetectable_of_reparam`) or `Snaq.NotIdentifiable`
-(`Snaq.notIdentifiable_of_reparam`) from the agreement of the closed forms. -/
+(`Snaq.notIdentifiable_of_reparam`) from the agreement of the closed forms, or from the CFs of the
+quartets with at most two taxa per component (`Snaq.notIdentifiable_of_reparam_quartets`). -/
 
 @[expose] public noncomputable section
 
@@ -341,6 +342,35 @@ theorem notIdentifiable_of_reparam (hA : A1 N) (γ' : ℝ) (hγ' : 0 < γ' ∧ �
     reparam_sameCFs Ω P hN hlam fun pos π hpos htwo hle => ?_, hne⟩
   rw [pairCycleCF_eq_x, pairCycleCF_eq_x, hcf pos π hpos htwo hle]
   exact pairCycleCFx_congr _ _ (fun m hm => by rw [hw m hm]) hpos
+
+/-- **A witness of non-identifiability, from the quartets that see the cycle**: the network of
+`Snaq.notIdentifiable_of_reparam`, if every network whose cycle has the components of `Ω`, the
+inheritance probability `γ'`, the edge lengths `w'` and the separations of `Ω` multiplied by `lam`
+has the CF of `N` on four distinct taxa with at most two in each component. -/
+theorem notIdentifiable_of_reparam_quartets (hA : A1 N) (γ' : ℝ) (hγ' : 0 < γ' ∧ γ' < 1)
+    (hne : γ' ≠ Ω.γ) (w' lam : ℕ → ℝ)
+    (hw' : ∀ m < Ω.size, w' m = Ω.edgeLen m ∨ 0 < w' m) (hlam : ∀ i, 0 < lam i)
+    (hpend : ∀ i b M, (cyclePendants Ω).getD i none = some (b, M) → 0 < b - Real.log (lam i))
+    (hhole : Ω.top ≠ N → ∀ ℓ ∈ Net.holeLens (Net.punch Ω.top N),
+      0 < ℓ - Real.log (lam (Ω.side₁.nodes.length + 1)))
+    (hq : ∀ (N₂ : PNet X) (Ω₂ : N₂.Cycle), N₂.leaves.Nodup → Ω₂.components = Ω.components →
+      Ω₂.γ = γ' → (∀ m < Ω.size, Ω₂.edgeLen m = w' m) →
+      (∀ i < Ω.size, ∀ a ∈ Ω.component i, ∀ b ∈ Ω.component i, a ≠ b →
+        cyclePairSep Ω₂ i a b = lam i * cyclePairSep Ω i a b) →
+      ∀ x : Fin 4 → X, Function.Injective x → ∀ pos : Fin 4 → ℕ, (∀ l, pos l < Ω.size) →
+        (∀ l, x l ∈ Ω.component (pos l)) → (∀ i, #(univ.filter fun l => pos l = i) ≤ 2) →
+        N.quartetCF (x 0) (x 1) (x 2) (x 3) = N₂.quartetCF (x 0) (x 1) (x 2) (x 3)) :
+    NotIdentifiable N Ω := by
+  set P : CycleParams := ⟨γ', targetEdge Ω w', lam⟩
+  have hN := hA.1
+  have hw : ∀ m < Ω.size, (reparamCycle Ω P).edgeLen m = w' m := fun m hm =>
+    reparam_edgeLen_target Ω hN γ' w' lam (fun h => (edgeLen_root_pos Ω hA h).ne') hm
+  refine ⟨reparamNet Ω P, reparamCycle Ω P, sameShape_reparamNet Ω P,
+    reparam_A1 Ω P hA hγ' (targetEdge_A1 Ω hA w' hw') hpend hhole,
+    reparamCycle_components Ω P hN,
+    reparam_sameCFs_of_pairs Ω P hN (hq _ _ (by rw [reparamNet_leaves]; exact hN)
+      (reparamCycle_components Ω P hN) rfl hw fun i hi a ha b hb hab =>
+        reparam_cyclePairSep Ω P hN hi (hlam i) hab ha hb), hne⟩
 
 /-! ### Changing one edge -/
 
