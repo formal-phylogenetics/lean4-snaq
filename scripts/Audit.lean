@@ -237,6 +237,7 @@ import all Snaq.Identifiability.FourTaxa
 import all Snaq.Model
 import all Snaq.Pseudolikelihood
 import all Snaq.Quartets.Displayed
+import all Snaq.Quartets.Induced
 import all Snaq.Quartets.MainText
 import all Snaq.Quartets.Network1
 import all Snaq.Quartets.Network2

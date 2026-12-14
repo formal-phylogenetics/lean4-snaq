@@ -486,7 +486,11 @@ Plans for follow-up papers are kept in `NEXT.md`, which is not published.
   `Snaq.figure2_quartetCF_direct`, `Snaq.figure3_quartetCF_direct`,
   `Snaq.psiAlpha_quartetCF_direct`, `Snaq.psiBeta_quartetCF_direct`) state the paper's CFs with this
   proof, outside the chain of the paper's proofs, which goes through the displayed trees
-  (`Snaq.quartetCF_eq_displayed`, `Snaq.quartetCF_eq_displayed₂`).
+  (`Snaq.quartetCF_eq_displayed`, `Snaq.quartetCF_eq_displayed₂`). So do, for the 5-taxon networks,
+  `Snaq.badDiamond5_quartetCF_direct`, `Snaq.fiveTaxonTree_quartetCF_direct`,
+  `Snaq.threeCycle5_quartetCF_direct` and `Snaq.goodDiamond5_quartetCF_direct`, outside the chain
+  of the paper's proofs, which goes through the 4-taxon networks induced on the 4-taxon sets
+  (`Snaq.quartetCF_of_induced`).
 - **Identifiability on five taxa from single differences.** The paper decides the 5-taxon cases with
   Macaulay2. Single CFs decide them: the bad diamond I differs from the tree in
   `CF_{AD|BC} - CF_{AC|BD} = γ(1 - e^{-t₀})` (`Snaq.badDiamond5_ne_fiveTaxonTree`), and the good
