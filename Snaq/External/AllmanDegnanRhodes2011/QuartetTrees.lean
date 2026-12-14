@@ -1,5 +1,7 @@
 module
 
+public import Allman2011.FourTaxa.Formulas
+public import Allman2011.Rootings.Statements
 public import Phylogenetics.Computation.FourTaxa
 public import Phylogenetics.NMSC.Level1.Displays
 
@@ -23,13 +25,15 @@ Here the species trees are network terms of `Phylogenetics` without cycles, on t
 edges `p`; the order of the two children of a node carries no meaning. `proposition1` gives the
 distribution for each of the five rooted trees, with positive edge lengths.
 
-The library `Phylogenetics` has the computation of Section 4.1 for its own species trees
-(`Phylogenetics.SpeciesTree`, a hierarchy of clusters with the length of the edge above each
-cluster, and the multispecies coalescent `Phylogenetics.SpeciesTree.unrootedDist`):
-`Phylogenetics.Computation.unrootedDist_bal4` for the balanced tree and
-`Phylogenetics.Computation.unrootedDist_cat4_0123`, `_0132`, `_2301`, `_2310` for the four
-caterpillars. `proposition1` is proved from these theorems, through a bridge from network terms
-to species trees:
+The source is formalized in the package `Allman2011` (lean4-allman2011), on the species trees of
+`Phylogenetics` (`Phylogenetics.SpeciesTree`, a hierarchy of clusters with the length of the edge
+above each cluster, and the multispecies coalescent `Phylogenetics.SpeciesTree.unrootedDist`).
+Its theorems for Section 4.1 give the distribution of each of the five species trees
+(`unrootedDist_speciesTree`): `Allman2011.fourTaxa_caterpillar` for the caterpillar
+`(((a,b):x,c):y,d)`, `Allman2011.fourTaxa_sameDistribution` for the three other caterpillars,
+which have its distribution, `Allman2011.fourTaxa_balanced` for the balanced tree, and
+`Allman2011.unrootedDist_eq_zero_four` for the unrooted trees other than the three quartets.
+`proposition1` is proved from them, through a bridge from network terms to species trees:
 
 * `SubtreeAt H len A N`: the tree term `N` is the part below the cluster `A` of the species tree
   with clusters `H` and edge lengths `len`;
@@ -344,9 +348,29 @@ theorem subtreeAt_rootedQuartet (r : RootedQuartet) (x y : ℝ) (p : Fin 4 → �
       (.tree (B := {2}) (C := {3}) (by decide) (by decide) (by decide) (by decide) (hl 2) (hl 3)
         (.leaf 2) (.leaf 3))
 
-/-- The unrooted gene tree distribution of each of the five species trees, from
-`Phylogenetics.Computation.unrootedDist_cat4_0123`, `_0132`, `_2301`, `_2310` and
-`Phylogenetics.Computation.unrootedDist_bal4`. -/
+/-- The unrooted gene tree distribution of a species tree on `Fin 4` from the probabilities of
+the three quartets `AB|CD`, `AC|BD`, `AD|BC`: every other unrooted tree has probability `0`
+(`Allman2011.unrootedDist_eq_zero_four`). -/
+theorem unrootedDist_eq_of_quartets (σ : SpeciesTree (Fin 4)) {v₁ v₂ v₃ : ℝ}
+    (h₁ : σ.unrootedDist id (treeOfClusters {{0, 1}}) = v₁)
+    (h₂ : σ.unrootedDist id (treeOfClusters {{0, 2}}) = v₂)
+    (h₃ : σ.unrootedDist id (treeOfClusters {{0, 3}}) = v₃) (U : Finset (Finset (Fin 4))) :
+    σ.unrootedDist id U =
+      if U = treeOfClusters {{0, 1}} then v₁ else if U = treeOfClusters {{0, 2}} then v₂
+      else if U = treeOfClusters {{0, 3}} then v₃ else 0 := by
+  split_ifs with e₁ e₂ e₃
+  · rw [e₁, h₁]
+  · rw [e₂, h₂]
+  · rw [e₃, h₃]
+  · exact Allman2011.unrootedDist_eq_zero_four σ U ⟨e₁, e₂, e₃⟩
+
+/-- The unrooted gene tree distribution of each of the five species trees, by Section 4.1 of the
+source: the formula for the caterpillar `(((a,b):x,c):y,d)` (`Allman2011.fourTaxa_caterpillar`);
+the three other caterpillars have its distribution (`Allman2011.fourTaxa_sameDistribution`, whose
+list of five rooted trees takes here, besides the four caterpillars, the balanced tree
+`((a,b):x/2,(c,d):x/2)`); the formula for the balanced tree `((a,b):y,(c,d):x−y)`, whose two root
+edges add up to `x` (`Allman2011.fourTaxa_balanced`); and the other unrooted trees have
+probability `0` (`unrootedDist_eq_of_quartets`). -/
 theorem unrootedDist_speciesTree (r : RootedQuartet) (x y : ℝ) (p : Fin 4 → ℝ) (hx : 0 < x)
     (hy : 0 < y) (hxy : r = .balanced → y < x) (hp : ∀ i, 0 < p i)
     (U : Finset (Finset (Fin 4))) :
@@ -355,28 +379,37 @@ theorem unrootedDist_speciesTree (r : RootedQuartet) (x y : ℝ) (p : Fin 4 → 
       else if U = treeOfClusters {{0, 2}} then 1 / 3 * Real.exp (-x)
       else if U = treeOfClusters {{0, 3}} then 1 / 3 * Real.exp (-x) else 0 := by
   have h23 : ({2, 3} : Finset (Fin 4)) ≠ {0, 1} := by decide
+  -- the caterpillar `(((a,b):x,c):y,d)`
+  obtain ⟨hD₁, hD₂, hD₃⟩ :=
+    Allman2011.fourTaxa_caterpillar (speciesTree .catD x y p hx hy nofun hp) rfl
+  have hlD : (speciesTree .catD x y p hx hy nofun hp).length {0, 1} = x := by
+    simp [speciesTree, quartetLength]
+  rw [hlD] at hD₁ hD₂ hD₃
+  -- the four caterpillars with internal edge `x` and the balanced tree `((a,b):x/2,(c,d):x/2)`
+  -- have one distribution
+  have hS := Allman2011.fourTaxa_sameDistribution (speciesTree .catD x y p hx hy nofun hp)
+    (speciesTree .catC x y p hx hy nofun hp) (speciesTree .catB x y p hx hy nofun hp)
+    (speciesTree .catA x y p hx hy nofun hp)
+    (speciesTree .balanced x (x / 2) p hx (half_pos hx) (fun _ => half_lt_self hx) hp)
+    rfl rfl rfl rfl rfl (by simp [speciesTree, quartetLength])
+    (by simp [speciesTree, quartetLength]) (by simp [speciesTree, quartetLength])
+    (by simp [speciesTree, quartetLength, h23])
   cases r
-  · rw [Computation.unrootedDist_cat4_0123 _ rfl U]
-    have h : (speciesTree .catD x y p hx hy hxy hp).length {0, 1} = x := by
-      simp [speciesTree, quartetLength]
-    rw [h]
-  · rw [Computation.unrootedDist_cat4_0132 _ rfl U]
-    have h : (speciesTree .catC x y p hx hy hxy hp).length {0, 1} = x := by
-      simp [speciesTree, quartetLength]
-    rw [h]
-  · rw [Computation.unrootedDist_cat4_2301 _ rfl U]
-    have h : (speciesTree .catB x y p hx hy hxy hp).length {2, 3} = x := by
-      simp [speciesTree, quartetLength]
-    rw [h]
-  · rw [Computation.unrootedDist_cat4_2310 _ rfl U]
-    have h : (speciesTree .catA x y p hx hy hxy hp).length {2, 3} = x := by
-      simp [speciesTree, quartetLength]
-    rw [h]
-  · rw [Computation.unrootedDist_bal4 _ rfl U]
-    have h : (speciesTree .balanced x y p hx hy hxy hp).length {0, 1} +
+  · exact unrootedDist_eq_of_quartets _ hD₁ hD₂ hD₃ U
+  · rw [hS.1]
+    exact unrootedDist_eq_of_quartets _ hD₁ hD₂ hD₃ U
+  · rw [hS.2.1]
+    exact unrootedDist_eq_of_quartets _ hD₁ hD₂ hD₃ U
+  · rw [hS.2.2.1]
+    exact unrootedDist_eq_of_quartets _ hD₁ hD₂ hD₃ U
+  · -- the balanced tree `((a,b):y,(c,d):x−y)`
+    obtain ⟨hB₁, hB₂, hB₃⟩ :=
+      Allman2011.fourTaxa_balanced (speciesTree .balanced x y p hx hy hxy hp) rfl
+    have hlB : (speciesTree .balanced x y p hx hy hxy hp).length {0, 1} +
         (speciesTree .balanced x y p hx hy hxy hp).length {2, 3} = x := by
       simp [speciesTree, quartetLength, h23]
-    rw [h]
+    rw [hlB] at hB₁ hB₂ hB₃
+    exact unrootedDist_eq_of_quartets _ hB₁ hB₂ hB₃ U
 
 /-- **Allman, Degnan, Rhodes 2011, Section 4.1 and Proposition 1** (`adr11:4taxa`). For each of
 the five rooted species trees whose unrooted tree is `ab|cd` with internal edge `x`, the unrooted
@@ -385,10 +418,10 @@ gene tree of one lineage per taxon is `AB|CD` with probability `1 - (2/3) e^{-x}
 edge lengths are positive: the internal edge `x`, the root edge `y` (and, in the balanced tree,
 the other root edge `x - y`), and the pendant edges `p`.
 
-The proof is that of the library for its species trees,
-`Phylogenetics.Computation.unrootedDist_cat4_0123`, `_0132`, `_2301`, `_2310` and
-`Phylogenetics.Computation.unrootedDist_bal4`, through the bridge from network terms to species
-trees (`quartetCF_of_subtreeAt`). -/
+The proof is that of lean4-allman2011 for the species trees of `Phylogenetics`
+(`unrootedDist_speciesTree`, from `Allman2011.fourTaxa_caterpillar`,
+`Allman2011.fourTaxa_sameDistribution` and `Allman2011.fourTaxa_balanced`), through the bridge
+from network terms to species trees (`quartetCF_of_subtreeAt`). -/
 theorem proposition1 (r : RootedQuartet) (x y : ℝ) (p : Fin 4 → ℝ) (hx : 0 < x) (hy : 0 < y)
     (hxy : r = .balanced → y < x) (hp : ∀ i, 0 < p i) :
     (rootedQuartet r x y p).quartetCF 0 1 2 3 = 1 - 2 / 3 * Real.exp (-x) ∧
