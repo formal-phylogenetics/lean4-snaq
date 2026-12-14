@@ -44,7 +44,7 @@ theorem Net.twoCycle_not_detectable {X : Type*} [DecidableEq X] (N : Net X) (Ω 
 /-- **A 3-cycle whose hybrid node is above one taxon, next to a component of one taxon, is never
 detectable** (`snaq:detectN`; main text, "If any two of the three subtrees defined by the
 hybridization cycle have only one taxon, then the hybridization is not detectable", in this case).
-On five taxa it refutes S1 Text, §2.1 (E9): such a network is not identifiable from the tree. -/
+On five taxa it refutes S1 Text, §2.1 (E11): such a network is not identifiable from the tree. -/
 theorem Net.threeCycle_hybridSingle_not_detectable {X : Type*} [DecidableEq X] (N : Net X)
     (Ω : N.Cycle) (hA : N.A1) (hk : Ω.size = 3) (h0 : (Ω.component 0).card = 1)
     (h12 : (Ω.component 1).card = 1 ∨ (Ω.component 2).card = 1) : N.Undetectable Ω :=
@@ -53,7 +53,7 @@ theorem Net.threeCycle_hybridSingle_not_detectable {X : Type*} [DecidableEq X] (
     (by rwa [Net.Cycle.component_toPhylo]) (by rwa [Net.Cycle.component_toPhylo,
       Net.Cycle.component_toPhylo])
 
-/-- **E4: a 3-cycle whose hybrid node is above the large subtree can be detected**
+/-- **E5: a 3-cycle whose hybrid node is above the large subtree can be detected**
 (`snaq:detectN`; refutes the main text's "If any two of the three subtrees defined by the
 hybridization cycle have only one taxon, then the hybridization is not detectable" in this case).
 If the hybrid component has two taxa `h, h'` whose lineages reach the hybrid node apart with
@@ -76,7 +76,7 @@ theorem Net.threeCycle_hybridLarge_detectable {X : Type*} [DecidableEq X] (N : N
       Net.Cycle.edgeLen_toPhylo] using hY)
 
 /-- **The sufficient conditions for `k = 3`** (`snaq:idnK`; S1 Text, §2.2), with the hypothesis that
-at least two of the three subtrees have two taxa or more (E10: without it the printed conditions do
+at least two of the three subtrees have two taxa or more (E13: without it the printed conditions do
 not suffice; the main text, "It is, if instead at least two subtrees contain more than one taxon"),
 for any parameters of the model that satisfy the paper's conditions in place of A1: `t₀ > 0`,
 `γ ∈ (0, 1)`, `(1-γ)(1 - e^{-t₁}) ≠ γ((1 - e^{-t₂}) + (1 - e^{-t₀}))` and
@@ -107,7 +107,7 @@ theorem Net.cycle_detectable {X : Type*} [DecidableEq X] (N : Net X) (Ω : N.Cyc
 
 /-! ### Identifiability -/
 
-/-- **For `k ≥ 5` all the parameters are identifiable** (`snaq:paramsN`, `snaq:parK`; main text,
+/-- **For `k ≥ 5` all the parameters are identifiable** (`snaq:parK`, `snaq:paramsN`; main text,
 "If `k ≥ 5`, all the parameters are identifiable"; S1 Text, §3.2-3.3): two networks under A1 with
 cycles of the same components and the same quartet CFs have the same inheritance probability, the
 same lengths of the tree edges of the cycle, the same lengths of the hybrid edges if the hybrid
@@ -128,7 +128,7 @@ theorem Net.cycle_identifiable {X : Type*} [DecidableEq X] (N : Net X) (Ω : N.C
       ((Net.sameCFs_toPhylo N N₂).2 h)
 
 /-- **A good diamond with a large component next to a hybrid edge is identifiable**
-(`snaq:paramsN`, `snaq:parK`; main text, "If `k = 4`, parameters are identifiable if either
+(`snaq:parK`, `snaq:paramsN`; main text, "If `k = 4`, parameters are identifiable if either
 `n₀ ≥ 2` (or `n₂`, symmetrically)"; S1 Text, §3.2): for `k = 4`, if the component at position `1`
 or `3`, next to a hybrid edge, has two taxa or more, the parameters are identifiable as for
 `k ≥ 5`, for every parameter under A1. -/
@@ -150,7 +150,7 @@ theorem Net.fourCycle_identifiable {X : Type*} [DecidableEq X] (N : Net X) (Ω :
       ((Net.sameCFs_toPhylo N N₂).2 h)
 
 /-- **A good diamond with large opposite components is identifiable off a null set**
-(`snaq:paramsN`, `snaq:parK`; main text, "If `k = 4`, parameters are identifiable if ... or if both
+(`snaq:parK`, `snaq:paramsN`; main text, "If `k = 4`, parameters are identifiable if ... or if both
 `n₁` and `n₃ ≥ 2`"; S1 Text, §3.2): for `k = 4`, if the hybrid component and the component
 opposite the hybrid node (positions `0` and `2`, the paper's `n₃` and `n₁`) have two taxa or more,
 the inheritance probability, the edges of the cycle and the separations are identifiable wherever
@@ -182,7 +182,19 @@ theorem Net.diamondD_null :
     MeasureTheory.volume {v : Fin 5 → ℝ | Net.diamondD (v 0) (v 1) (v 2) (v 3) (v 4) = 0} = 0 :=
   Snaq.diamondD_null
 
-/-- **For `k = 3` the parameters are not identifiable** (`snaq:paramsN`, `snaq:parK`; main text,
+/-- **On the zero set of `Net.diamondD` a diamond with one taxon next to each hybrid edge is not
+identifiable** (`snaq:parK`): the paper's claim for large opposite components holds off it only. -/
+theorem Net.fourCycle_not_identifiable_of_diamondD {X : Type*} [DecidableEq X] (N : Net X)
+    (Ω : N.Cycle) (hA : N.A1Pos) (hk : Ω.size = 4) (h1 : (Ω.component 1).card = 1)
+    (h3 : (Ω.component 3).card = 1)
+    (hD : Net.diamondD Ω.γ (Ω.edgeLen 0) (Ω.edgeLen 1) (Ω.edgeLen 2) (Ω.edgeLen 3) = 0) :
+    N.NotIdentifiable Ω :=
+  (Net.notIdentifiable_toPhylo N Ω).1 <| Snaq.fourCycle_not_identifiable_of_diamondD N.toPhylo
+    Ω.toPhylo ((Net.a1Pos_toPhylo N).2 hA) (by rwa [Net.Cycle.size_toPhylo])
+    (by rwa [Net.Cycle.component_toPhylo]) (by rwa [Net.Cycle.component_toPhylo])
+    (by simp only [Net.Cycle.γ_toPhylo, Net.Cycle.edgeLen_toPhylo] at hD ⊢; exact hD)
+
+/-- **For `k = 3` the parameters are not identifiable** (`snaq:parK`, `snaq:paramsN`; main text,
 "If `k ≤ 3`, parameters are not identifiable"; S1 Text, §3.2), whatever the sizes of the
 components: for every network under A1 with edges of positive length, a network with the same
 topology under A1, whose cycle has the same components and another inheritance probability, has
@@ -195,7 +207,7 @@ theorem Net.threeCycle_not_identifiable {X : Type*} [DecidableEq X] (N : Net X) 
   (Net.notIdentifiable_toPhylo N Ω).1 <| Snaq.threeCycle_not_identifiable N.toPhylo Ω.toPhylo
     ((Net.a1Pos_toPhylo N).2 hA) (by rwa [Net.Cycle.size_toPhylo])
 
-/-- **Bad diamond I: `(γ, t₀, t₁)` is not identifiable** (`snaq:paramsN`, `snaq:parK`; main text,
+/-- **Bad diamond I: `(γ, t₀, t₁)` is not identifiable** (`snaq:parK`, `snaq:paramsN`; main text,
 "Parameters are not all identifiable in the remaining 2 cases, which we call bad diamonds I and
 II"): for `k = 4`, with two taxa or more in the component opposite the hybrid node (position `2`)
 and one taxon in each other component, every network under A1 has the quartet CFs of a network of
@@ -209,7 +221,7 @@ theorem Net.badDiamond1_not_identifiable {X : Type*} [DecidableEq X] (N : Net X)
     (by rwa [Net.Cycle.component_toPhylo]) (by rwa [Net.Cycle.component_toPhylo])
     (by rwa [Net.Cycle.component_toPhylo]) (by rwa [Net.Cycle.component_toPhylo])
 
-/-- **Bad diamond II: not identifiable** (`snaq:paramsN`, `snaq:parK`; S1 Text, §3.2: "6
+/-- **Bad diamond II: not identifiable** (`snaq:parK`, `snaq:paramsN`; S1 Text, §3.2: "6
 parameters are needed around the hybridization and we found only 5 algebraically independent
 equations"): for `k = 4`, with two taxa or more in the hybrid component and one taxon in each other
 component, every network under A1 with edges of positive length has the quartet CFs of a network
@@ -226,7 +238,7 @@ theorem Net.badDiamond2_not_identifiable {X : Type*} [DecidableEq X] (N : Net X)
     (by rwa [Net.Cycle.component_toPhylo]) (by rwa [Net.Cycle.component_toPhylo])
     (by rwa [Net.Cycle.component_toPhylo]) (by rwa [Net.Cycle.component_toPhylo])
 
-/-- **E5: with `t₁₂ = 0` the six other parameters of a good triangle are not identifiable**
+/-- **E6: with `t₁₂ = 0` the six other parameters of a good triangle are not identifiable**
 (`snaq:practical`; refutes the main text's "we enforced `t₁₂ = 0` to make the other 6 parameters
 identifiable", in its sense of generic identifiability, uniqueness off a set of measure zero): on a
 nonempty open set of parameters `θ` (`γ = θ 0 ∈ (0, 1)` and positive lengths), another parameter
@@ -287,7 +299,7 @@ theorem Net.rootPairSep_cherry {X : Type*} [DecidableEq X] (p p' b c : ℝ) (C :
   rw [← Net.rootPairSep_toPhylo]
   exact Snaq.rootPairSep_cherry p p' b c C.toPhylo (by rwa [← Net.leaves_toPhylo] at hN)
 
-/-- **E4: a 3-cycle above a cherry, next to two taxa, that is detectable** (`snaq:detectN`;
+/-- **E5: a 3-cycle above a cherry, next to two taxa, that is detectable** (`snaq:detectN`;
 refutes the main text's "If any two of the three subtrees defined by the hybridization cycle have
 only one taxon, then the hybridization is not detectable"). The network below satisfies A1, with
 every edge positive: `γ = 1/2`, hybrid edges and the edge above the cherry `{0, 1}` of length

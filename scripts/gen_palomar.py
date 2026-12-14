@@ -32,6 +32,7 @@ THEOREMS = [
     ('Snaq/Bridge/Statements.lean', 'Net.fourCycle_identifiable'),
     ('Snaq/Bridge/Statements.lean', 'Net.fourCycle_identifiable_of_opposite'),
     ('Snaq/Bridge/Statements.lean', 'Net.diamondD_null'),
+    ('Snaq/Bridge/Statements.lean', 'Net.fourCycle_not_identifiable_of_diamondD'),
     ('Snaq/Bridge/Statements.lean', 'Net.threeCycle_not_identifiable'),
     ('Snaq/Bridge/Statements.lean', 'Net.badDiamond1_identifiable'),
     ('Snaq/Bridge/Statements.lean', 'Net.badDiamond1_not_identifiable'),

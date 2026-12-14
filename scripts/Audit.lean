@@ -596,6 +596,7 @@ meta def solutionResults : List Name :=
    ``SnaqChallenge.fourCycle_identifiable,
    ``SnaqChallenge.fourCycle_identifiable_of_opposite,
    ``SnaqChallenge.diamondD_null,
+   ``SnaqChallenge.fourCycle_not_identifiable_of_diamondD,
    ``SnaqChallenge.threeCycle_not_identifiable,
    ``SnaqChallenge.badDiamond1_identifiable,
    ``SnaqChallenge.badDiamond1_not_identifiable,
