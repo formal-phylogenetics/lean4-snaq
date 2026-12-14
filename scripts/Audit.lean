@@ -245,6 +245,7 @@ import all Snaq.Identifiability.FiveTaxa
 import all Snaq.Identifiability.FourTaxa
 import all Snaq.Identifiability.Parameters
 import all Snaq.Identifiability.Reduction
+import all Snaq.Identifiability.Reparametrization
 import all Snaq.Model
 import all Snaq.Pseudolikelihood
 import all Snaq.Quartets.Count
