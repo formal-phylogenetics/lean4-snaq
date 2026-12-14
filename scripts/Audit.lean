@@ -352,6 +352,13 @@ import all Snaq.Components.Top
 import all Snaq.Components.Transformed
 import all Snaq.Components.TypeOne
 import all Snaq.Defs
+import all Snaq.Discussion.Independence
+import all Snaq.Discussion.Independence.Bounds
+import all Snaq.Discussion.Independence.Counterexample
+import all Snaq.Discussion.Independence.Defs
+import all Snaq.Discussion.Independence.Graph
+import all Snaq.Discussion.Independence.Process
+import all Snaq.Discussion.Independence.Quarnet
 import all Snaq.External.AllmanDegnanRhodes2011.Compute
 import all Snaq.External.AllmanDegnanRhodes2011.QuartetTrees
 import all Snaq.External.AllmanDegnanRhodes2011.Score
