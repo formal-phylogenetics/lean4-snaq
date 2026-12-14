@@ -6,6 +6,8 @@ public import Snaq.Components.Pairs
 public import Snaq.Components.Cover
 public import Snaq.Components.Swap
 public import Snaq.Components.Transformed
+public import Snaq.Components.TypeOne
+public import Snaq.Defs
 import all Phylogenetics.NMSC.Level1.Context
 
 /-! # Reductions to fewer hybridizations (main text; S1 Text, §1.3, §2.2, §3.3)
@@ -30,18 +32,24 @@ the separation can exceed `1`: no transformed length `≥ 0` gives its CFs (E12;
 `Snaq.rootPairSep_gt_one`, with the network `Snaq.rootSepNet`), as for Subnetwork 1 on four taxa
 (E3).
 
-Four taxa of a level-1 network under A1 are either in four distinct components of a cycle, or two
-of them are the only ones in some subnetwork (`Snaq.pair_or_cycle`); such a subnetwork makes the two
-splits that separate them equally likely (`Snaq.splitProb_swap_of_pair`), so the CFs are those of a
-quartet tree (`Snaq.reduce4`). The cycles of Fig. S1 have at most three components, so its networks
-have the CFs of a quartet tree (`Snaq.figureS1Left_treelike`, `Snaq.figureS1Right_treelike`). Their
-CFs are those of Network 1 whose cherry is at the top of an edge of the transformed length of S1
-Text, §1.3 (`Snaq.figureS1Left_quartetCF`, `Snaq.figureS1Right_quartetCF`, by the subnetwork
-equivalence `Snaq.quartetCF_replace_cherry`). With inheritance probabilities `1/2`, hybrid edges
-of length `0`, short tree edges between the cherry and the top hybrid node, and a long edge between
-the two parents of that hybrid node, the CF of the cherry's split is below `1/3`, and no quartet
-tree with an edge of length `≥ 0` has these CFs (`Snaq.figureS1Left_not_treelike`,
-`Snaq.figureS1Right_not_treelike`). -/
+Four taxa of a level-1 network under A1 reduce to a network with one hybridization or none
+(`Snaq.reduce4`, `Snaq.cycle_or_typeOne`). Let `C` be the lowest subnetwork with three of the taxa
+(`Snaq.exists_lowest_three`). The cycles above `C` have its three or four taxa in one component
+and do not affect the CFs; the cycles inside the subnetworks attached to `C` are replaced by the
+transformed lengths of their pairs; the cycle at `C`, if it does not separate the four taxa into
+four components, is of type 1 relative to them and is replaced by an edge of transformed length
+(`Snaq.cycle_typeOne`, through Subnetworks 1, 2 and 4 of S1 Text on a cycle of any size); a tree
+node at `C` gives the quartet tree (`Snaq.tree_typeZero`). The same result follows from the
+exchangeability of two taxa alone in a subnetwork (`Snaq.reduce4_direct`), a simpler argument than
+the paper's. The networks of Fig. S1 have the CFs of Network 1 whose cherry is at the top of an edge
+of the transformed length of S1 Text, §1.3 (`Snaq.figureS1Left_quartetCF`,
+`Snaq.figureS1Right_quartetCF`, by the subnetwork equivalence `Snaq.quartetCF_replace_cherry`),
+hence those of a quartet tree (Subnetwork 1, `Snaq.net1_treeCFs`; `Snaq.figureS1Left_treelike`,
+`Snaq.figureS1Right_treelike`). With inheritance probabilities
+`1/2`, hybrid edges of length `0`, short tree edges between the cherry and the top hybrid node, and
+a long edge between the two parents of that hybrid node, the CF of the cherry's split is below
+`1/3`, and no quartet tree with an edge of length `≥ 0` has these CFs
+(`Snaq.figureS1Left_not_treelike`, `Snaq.figureS1Right_not_treelike`). -/
 
 @[expose] public noncomputable section
 
@@ -119,6 +127,21 @@ private theorem cherryNet_0123_c (r₁ r₂ p p' γ e b h₁ h₂ t : ℝ) :
     (cherryNet 0 1 2 3 r₁ r₂ p p' γ e b h₁ h₂ t).quartetCF 0 3 1 2 = net1Minor γ e h₁ h₂ t := by
   unfold cherryNet net1Minor
   cf_prove
+
+/-- **Subnetwork 1 with a cherry** (`snaq:sub1`; S1 Text, §1.2, Subnetwork 1 used inside a larger
+network): the CFs of Network 1 whose cherry is at the top of an edge of length `t` are those of the
+quartet tree whose internal edge has `e^{-T} = e^{-t} e^{-t̃₁}`, with `e^{-t̃₁}` the transformed
+length `Snaq.network1Transform` of S1 Text. In the parametrization of `Snaq.cherryNet` the side of
+the node of `C` has the inheritance probability `γ`, the other one `1 - γ`. -/
+theorem net1_treeCFs (γ e h₁ h₂ t : ℝ) :
+    net1Major γ e h₁ h₂ t = 1 - 2 / 3 * (exp (-t) * network1Transform (1 - γ) h₁ e h₂) ∧
+    net1Minor γ e h₁ h₂ t = 1 / 3 * (exp (-t) * network1Transform (1 - γ) h₁ e h₂) := by
+  unfold net1Major net1Minor network1Transform
+  have hs : ∀ u : ℝ, exp (-t - u) = exp (-t) * exp (-u) := fun u => by
+    rw [← exp_add]
+    ring_nf
+  rw [hs e, hs h₁, hs h₂]
+  constructor <;> ring
 
 /-- The quartet CFs of `cherryNet` with the cherry `{0, 1}`, `C = 2`, `D = 3`. -/
 theorem cherryNet_0123 (r₁ r₂ p p' γ e b h₁ h₂ t : ℝ) :
@@ -386,6 +409,315 @@ theorem splitProb_splitRep (T : Finset (Fin 4)) (μ : Finset (Finset (Fin 4)) �
   · rfl
   · exact (splitProb_compl T μ).symm
 
+/-- **The lowest subnetwork with three of the four taxa**: a subnetwork `C` of `N` with at least
+three of the taxa, whose subnetworks with fewer subnetworks (those below it, among others) hold at
+most two. -/
+theorem exists_lowest_three (N : PNet X) (x : Fin 4 → X) (hxN : ∀ l, x l ∈ N.taxa) :
+    ∃ C ∈ N.subnets, 3 ≤ #(univ.filter fun i => x i ∈ C.taxa) ∧
+      ∀ C' ∈ N.subnets, C'.subnets.length < C.subnets.length →
+        #(univ.filter fun i => x i ∈ C'.taxa) ≤ 2 := by
+  classical
+  have hex : ∃ n, ∃ C ∈ N.subnets, 3 ≤ #(univ.filter fun i => x i ∈ C.taxa) ∧
+      C.subnets.length = n :=
+    ⟨_, N, Net.self_mem_subnets N, by rw [filter_true_of_mem fun l _ => hxN l]; simp, rfl⟩
+  obtain ⟨C, hC, h3, hlen⟩ := Nat.find_spec hex
+  refine ⟨C, hC, h3, fun C' hC' hlt => ?_⟩
+  by_contra h
+  exact Nat.find_min hex (hlen ▸ hlt) ⟨C', hC', by omega, rfl⟩
+
+/-- The quartet CF of four distinct lineages `a, b, c, e` of `x`, as the probability of the split
+`{a, b} | {c, e}` of the gene trees of `x`. -/
+theorem quartetCF_eq_splitProb_distinct (N : PNet X) (x : Fin 4 → X) {a b c e : Fin 4}
+    (hab : a ≠ b) (hac : a ≠ c) (hae : a ≠ e) (hbc : b ≠ c) (hbe : b ≠ e) (hce : c ≠ e) :
+    N.quartetCF (x a) (x b) (x c) (x e) = splitProb {a, b} (N.forestDist x) := by
+  set τ : Equiv.Perm (Fin 4) := Equiv.ofBijective _
+    (Finite.injective_iff_bijective.1 (injective_four hab hac hae hbc hbe hce)) with hτ
+  have h := quartetCF_perm N x τ
+  have hm : ({0, 1} : Finset (Fin 4)).map τ.toEmbedding = {a, b} := by
+    simp [hτ]
+  rw [hm] at h
+  exact h
+
+/-- The two splits other than `{a, b} | {c, e}`, as two of `{0, 1}`, `{0, 2}`, `{0, 3}`. -/
+theorem split_cases : ∀ a b c e : Fin 4, a ≠ b → a ≠ c → a ≠ e → b ≠ c → b ≠ e → c ≠ e →
+    (splitRep {a, c} = {0, 2} ∧ splitRep {a, e} = {0, 3}) ∨
+    (splitRep {a, c} = {0, 3} ∧ splitRep {a, e} = {0, 2}) ∨
+    (splitRep {a, c} = {0, 1} ∧ splitRep {a, e} = {0, 3}) ∨
+    (splitRep {a, c} = {0, 3} ∧ splitRep {a, e} = {0, 1}) ∨
+    (splitRep {a, c} = {0, 1} ∧ splitRep {a, e} = {0, 2}) ∨
+    (splitRep {a, c} = {0, 2} ∧ splitRep {a, e} = {0, 1}) := by
+  decide
+
+/-- **Two equal minor CFs make a quartet tree** under A1: if the two splits that separate the taxa
+`x a` and `x b` have the same CF, the CFs of the four taxa are those of a quartet tree, since the
+CFs are positive (`Snaq.splitProb_pos_of_A1`) and sum to `1` (`Snaq.splitProb_three`). -/
+theorem exists_treeCFs_of_eq (N : PNet X) (hA : A1 N) (x : Fin 4 → X) (hxN : ∀ l, x l ∈ N.taxa)
+    {a b c e : Fin 4} (hab : a ≠ b) (hac : a ≠ c) (hae : a ≠ e) (hbc : b ≠ c) (hbe : b ≠ e)
+    (hce : c ≠ e)
+    (heq : N.quartetCF (x a) (x c) (x b) (x e) = N.quartetCF (x a) (x e) (x b) (x c)) :
+    ∃ t : ℝ, TreeCFs N (x 0) (x 1) (x 2) (x 3) t ∨ TreeCFs N (x 0) (x 2) (x 1) (x 3) t ∨
+      TreeCFs N (x 0) (x 3) (x 1) (x 2) t := by
+  set μ := N.forestDist x with hμ
+  obtain ⟨hsupp, hsum⟩ := forestDist_supp_four hA.1 x hxN
+  have h3 := splitProb_three hsupp hsum
+  have p01 := splitProb_pos_of_A1 hA x hxN (S := {0, 1}) (Or.inl rfl)
+  have p02 := splitProb_pos_of_A1 hA x hxN (S := {0, 2}) (Or.inr (Or.inl rfl))
+  have c0123 : N.quartetCF (x 0) (x 1) (x 2) (x 3) = splitProb {0, 1} μ :=
+    quartetCF_eq_splitProb N x
+  have c0213 : N.quartetCF (x 0) (x 2) (x 1) (x 3) = splitProb {0, 2} μ :=
+    quartetCF_eq_splitProb_distinct N x (by decide) (by decide) (by decide) (by decide)
+      (by decide) (by decide)
+  have c0312 : N.quartetCF (x 0) (x 3) (x 1) (x 2) = splitProb {0, 3} μ :=
+    quartetCF_eq_splitProb_distinct N x (by decide) (by decide) (by decide) (by decide)
+      (by decide) (by decide)
+  have c0321 : N.quartetCF (x 0) (x 3) (x 2) (x 1) = splitProb {0, 3} μ :=
+    quartetCF_eq_splitProb_distinct N x (by decide) (by decide) (by decide) (by decide)
+      (by decide) (by decide)
+  have c0132 : N.quartetCF (x 0) (x 1) (x 3) (x 2) = splitProb {0, 1} μ :=
+    quartetCF_eq_splitProb_distinct N x (by decide) (by decide) (by decide) (by decide)
+      (by decide) (by decide)
+  have c0231 : N.quartetCF (x 0) (x 2) (x 3) (x 1) = splitProb {0, 2} μ :=
+    quartetCF_eq_splitProb_distinct N x (by decide) (by decide) (by decide) (by decide)
+      (by decide) (by decide)
+  have m01 : splitProb {0, 2} μ = splitProb {0, 3} μ → ∃ t : ℝ,
+      TreeCFs N (x 0) (x 1) (x 2) (x 3) t ∨ TreeCFs N (x 0) (x 2) (x 1) (x 3) t ∨
+        TreeCFs N (x 0) (x 3) (x 1) (x 2) t := fun h => by
+    obtain ⟨t, ht⟩ := treeCFs_of N (x 0) (x 1) (x 2) (x 3) (by rw [c0213, c0312, h])
+      (by rw [c0213]; exact p02) (by rw [c0123, c0213, c0312]; exact h3)
+    exact ⟨t, Or.inl ht⟩
+  have m02 : splitProb {0, 1} μ = splitProb {0, 3} μ → ∃ t : ℝ,
+      TreeCFs N (x 0) (x 1) (x 2) (x 3) t ∨ TreeCFs N (x 0) (x 2) (x 1) (x 3) t ∨
+        TreeCFs N (x 0) (x 3) (x 1) (x 2) t := fun h => by
+    obtain ⟨t, ht⟩ := treeCFs_of N (x 0) (x 2) (x 1) (x 3) (by rw [c0123, c0321, h])
+      (by rw [c0123]; exact p01) (by rw [c0123, c0213, c0321]; linarith)
+    exact ⟨t, Or.inr (Or.inl ht)⟩
+  have m03 : splitProb {0, 1} μ = splitProb {0, 2} μ → ∃ t : ℝ,
+      TreeCFs N (x 0) (x 1) (x 2) (x 3) t ∨ TreeCFs N (x 0) (x 2) (x 1) (x 3) t ∨
+        TreeCFs N (x 0) (x 3) (x 1) (x 2) t := fun h => by
+    obtain ⟨t, ht⟩ := treeCFs_of N (x 0) (x 3) (x 1) (x 2) (by rw [c0132, c0231, h])
+      (by rw [c0132]; exact p01) (by rw [c0312, c0132, c0231]; linarith)
+    exact ⟨t, Or.inr (Or.inr ht)⟩
+  rw [quartetCF_eq_splitProb_distinct N x hac hab hae (Ne.symm hbc) hce hbe,
+    quartetCF_eq_splitProb_distinct N x hae hab hac (Ne.symm hbe) (Ne.symm hce) hbc,
+    splitProb_splitRep {a, c}, splitProb_splitRep {a, e}] at heq
+  rcases split_cases a b c e hab hac hae hbc hbe hce with
+    ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rw [h1, h2] at heq
+  · exact m01 heq
+  · exact m01 heq.symm
+  · exact m02 heq
+  · exact m02 heq.symm
+  · exact m03 heq
+  · exact m03 heq.symm
+
+open Matrix in
+/-- **The reduction to one hybridization or none** (main text; S1 Text, §1.2-1.3). Let `C` be the
+lowest subnetwork of `N` with three of the four taxa (`Snaq.exists_lowest_three`). The cycles above
+`C`, or outside it, have the three or four taxa of `C` in one component: they do not affect the CFs
+(S1 Text, §2.2, `Snaq.quartetCF_eq_sum_subnet`). The cycles inside the subnetworks attached to `C`,
+which hold at most two of the taxa each, are replaced by the transformed lengths of their pairs
+(the subnetwork equivalence, `Snaq.forestDist_vecMul_pair`). What remains is a network with
+`h = 0` or `1`:
+
+* `C` is a tree node: the quartet tree (`Snaq.tree_typeZero`);
+* `C` is the top node of a cycle with the four taxa in four components: the 4-cycle (the first
+  case);
+* `C` is the top node of a cycle of type 1 relative to the four taxa: its CFs are those of the
+  network with the cycle replaced by an edge of transformed length (`Snaq.cycle_typeOne`, through
+  Subnetworks 1, 2 and 4 of S1 Text on a cycle of any size).
+
+In the last two cases with a pair `{x a, x b}`, the two splits that separate it have the same CF. -/
+theorem cycle_or_typeOne (N : PNet X) (hN : N.leaves.Nodup) (x : Fin 4 → X)
+    (hx : Function.Injective x) (hxN : ∀ l, x l ∈ N.taxa) :
+    (∃ (Ω : N.Cycle) (pos : Fin 4 → ℕ), Function.Injective pos ∧ (∀ l, pos l < Ω.size) ∧
+      ∀ l, x l ∈ Ω.component (pos l)) ∨
+    ∃ a b c e : Fin 4, a ≠ b ∧ a ≠ c ∧ a ≠ e ∧ b ≠ c ∧ b ≠ e ∧ c ≠ e ∧
+      N.quartetCF (x a) (x c) (x b) (x e) = N.quartetCF (x a) (x e) (x b) (x c) := by
+  classical
+  obtain ⟨C, hC, h3, hmin⟩ := exists_lowest_three N x hxN
+  have hfourth : ∀ l l' k : Fin 4, ∃ k' : Fin 4, k' ≠ l ∧ k' ≠ l' ∧ k' ≠ k := by decide
+  have hcompl : ∀ l l' : Fin 4, l ≠ l' → ∃ k k' : Fin 4, k ≠ k' ∧ k ≠ l ∧ k ≠ l' ∧ k' ≠ l ∧
+      k' ≠ l' := by decide
+  have hinj4 : ∀ (a b c e : Fin 4), a ≠ b → a ≠ c → a ≠ e → b ≠ c → b ≠ e → c ≠ e →
+      Function.Injective ![x a, x b, x c, x e] := fun a b c e hab hac hae hbc hbe hce => by
+    have : ![x a, x b, x c, x e] = x ∘ ![a, b, c, e] := by
+      funext l
+      fin_cases l <;> rfl
+    rw [this]
+    exact hx.comp (injective_four hab hac hae hbc hbe hce)
+  match C, hC, h3, hmin with
+  | .leaf z, _, h3, _ =>
+      exfalso
+      have : #(univ.filter fun i => x i ∈ (Phylogenetics.Net.leaf z).taxa) ≤ 1 :=
+        card_le_one.2 fun a ha b hb => hx (by
+          simp only [mem_filter, mem_univ, true_and, Phylogenetics.Net.taxa,
+            Phylogenetics.Net.leaves, List.toFinset_cons, List.toFinset_nil, insert_empty,
+            mem_singleton] at ha hb
+          rw [ha, hb])
+      omega
+  | .tree ℓ₁ C₁ ℓ₂ C₂, hC, h3, hmin =>
+      right
+      have hsub₁ : C₁ ∈ N.subnets := Net.mem_subnets_trans hC (by
+        simp [Phylogenetics.Net.subnets, Net.self_mem_subnets])
+      have hsub₂ : C₂ ∈ N.subnets := Net.mem_subnets_trans hC (by
+        simp [Phylogenetics.Net.subnets, Net.self_mem_subnets])
+      have hc₁ := hmin C₁ hsub₁ (by simp [Phylogenetics.Net.subnets])
+      have hc₂ := hmin C₂ hsub₂
+        (by simp only [Phylogenetics.Net.subnets, List.length_cons, List.length_append]; omega)
+      have hnd : (C₁.leaves ++ C₂.leaves).Nodup :=
+        (Net.leaves_sublist_of_mem_subnets hC).nodup hN
+      have hdisj : ∀ z, z ∈ C₁.taxa → z ∉ C₂.taxa := fun z h1 h2 => by
+        simp only [Phylogenetics.Net.taxa, List.mem_toFinset] at h1 h2
+        exact (List.nodup_append.1 hnd).2.2 z h1 z h2 rfl
+      have htaxa : ∀ z, z ∈ (Phylogenetics.Net.tree ℓ₁ C₁ ℓ₂ C₂).taxa ↔
+          z ∈ C₁.taxa ∨ z ∈ C₂.taxa := fun z => by
+        simp [Phylogenetics.Net.taxa, Phylogenetics.Net.leaves]
+      have hcount : #(univ.filter fun i => x i ∈ (Phylogenetics.Net.tree ℓ₁ C₁ ℓ₂ C₂).taxa) ≤
+          #(univ.filter fun i => x i ∈ C₁.taxa) + #(univ.filter fun i => x i ∈ C₂.taxa) := by
+        refine (card_le_card fun i hi => ?_).trans (card_union_le _ _)
+        rw [mem_filter, htaxa] at hi
+        rcases hi.2 with h | h
+        · exact mem_union_left _ (mem_filter.2 ⟨mem_univ _, h⟩)
+        · exact mem_union_right _ (mem_filter.2 ⟨mem_univ _, h⟩)
+      -- the child `M` with a pair, the other child `M'` with at least one taxon
+      have key : ∀ (M M' : PNet X) (b b' : ℝ), M ∈ N.subnets → M' ∈ N.subnets →
+          (∀ s : Fin 4 → X, (Phylogenetics.Net.tree ℓ₁ C₁ ℓ₂ C₂).forestDist s =
+            forestUnion (M.forestDist s ᵥ* kingmanTransition b)
+              (M'.forestDist s ᵥ* kingmanTransition b')) →
+          (∀ z, z ∈ M.taxa ∨ z ∈ M'.taxa → z ∈ (Phylogenetics.Net.tree ℓ₁ C₁ ℓ₂ C₂).taxa) →
+          (∀ z, z ∈ M.taxa → z ∉ M'.taxa) → #(univ.filter fun i => x i ∈ M.taxa) = 2 →
+          1 ≤ #(univ.filter fun i => x i ∈ M'.taxa) →
+          ∃ a b c e : Fin 4, a ≠ b ∧ a ≠ c ∧ a ≠ e ∧ b ≠ c ∧ b ≠ e ∧ c ≠ e ∧
+            N.quartetCF (x a) (x c) (x b) (x e) = N.quartetCF (x a) (x e) (x b) (x c) := by
+        intro M M' b b' hM hM' hfd ht hd h2 h1
+        obtain ⟨l, l', hll, hT⟩ := card_eq_two.1 h2
+        have hinM : ∀ i, x i ∈ M.taxa ↔ i = l ∨ i = l' := fun i => by
+          have := congrArg (i ∈ ·) hT
+          simpa using this
+        obtain ⟨k, hk⟩ := card_pos.1 h1
+        have hkM' : x k ∈ M'.taxa := (mem_filter.1 hk).2
+        have hkl : k ≠ l := fun h => hd _ ((hinM k).2 (Or.inl h)) hkM'
+        have hkl' : k ≠ l' := fun h => hd _ ((hinM k).2 (Or.inr h)) hkM'
+        obtain ⟨k', hk'l, hk'l', hk'k⟩ := hfourth l l' k
+        have hkM : x k ∉ M.taxa := fun h => hd _ h hkM'
+        have hk'M : x k' ∉ M.taxa := fun h => by
+          rcases (hinM k').1 h with h | h
+          · exact hk'l h
+          · exact hk'l' h
+        have hres := tree_typeZero N hN hC hM hM' hfd ht ![x l, x l', x k, x k']
+          (fun i => by fin_cases i <;> exact hxN _)
+          (by
+            ext i
+            fin_cases i
+            · simp [(hinM l).2 (Or.inl rfl)]
+            · simp [(hinM l').2 (Or.inr rfl)]
+            · simp [hkM]
+            · simp [hk'M])
+          (by
+            by_cases h3 : x k' ∈ M'.taxa
+            · right
+              ext i
+              fin_cases i
+              · simp [hd _ ((hinM l).2 (Or.inl rfl))]
+              · simp [hd _ ((hinM l').2 (Or.inr rfl))]
+              · simp [hkM']
+              · simp [h3]
+            · left
+              ext i
+              fin_cases i
+              · simp [hd _ ((hinM l).2 (Or.inl rfl))]
+              · simp [hd _ ((hinM l').2 (Or.inr rfl))]
+              · simp [hkM']
+              · simp [h3])
+        exact ⟨l, l', k, k', hll, Ne.symm hkl, Ne.symm hk'l, Ne.symm hkl', Ne.symm hk'l',
+          Ne.symm hk'k, hres⟩
+      by_cases h2 : #(univ.filter fun i => x i ∈ C₁.taxa) = 2
+      · exact key C₁ C₂ ℓ₁ ℓ₂ hsub₁ hsub₂ (fun s => rfl)
+          (fun z hz => (htaxa z).2 hz) hdisj h2 (by omega)
+      · exact key C₂ C₁ ℓ₂ ℓ₁ hsub₂ hsub₁
+          (fun s => by
+            simp only [Phylogenetics.Net.forestDist]
+            exact forestUnion_comm _ _)
+          (fun z hz => (htaxa z).2 hz.symm) (fun z h2 h1 => hdisj z h1 h2) (by omega) (by omega)
+  | .cycle γ S₁ S₂ ℓ B, hC, h3, hmin =>
+      set Ω : N.Cycle := ⟨γ, S₁, S₂, ℓ, B, hC⟩ with hΩ
+      have htop : Ω.top = Phylogenetics.Net.cycle γ S₁ S₂ ℓ B := rfl
+      choose pos hpos hmem using fun l => exists_mem_component Ω (hxN l)
+      -- at most two taxa at a position, at most one at the position of the root
+      have hbound : ∀ p, (Ω.top = N ∨ p ≠ Ω.side₁.nodes.length + 1) →
+          #(univ.filter fun l => pos l = p) ≤ 2 := by
+        intro p hp
+        by_cases hps : p < Ω.size
+        · obtain ⟨b, M, hM⟩ := exists_cyclePendants Ω hps hp
+          have hc := component_eq_of_cyclePendants Ω hps hM
+          obtain ⟨hMt, hMlt⟩ := cyclePendants_mem_subnets Ω hM
+          refine (card_le_card fun l hl => ?_).trans
+            (hmin M (Net.mem_subnets_trans hC hMt) hMlt)
+          have hl' := (mem_filter.1 hl).2
+          exact mem_filter.2 ⟨mem_univ _, hc ▸ hl' ▸ hmem l⟩
+        · rw [filter_false_of_mem fun l _ (h : pos l = p) => hps (h ▸ hpos l)]
+          simp
+      have hroot : Ω.top ≠ N → #(univ.filter fun l => pos l = Ω.side₁.nodes.length + 1) ≤ 1 := by
+        intro hne
+        have hc := Net.Cycle.component_root Ω hne
+        have hout : (univ.filter fun l => pos l = Ω.side₁.nodes.length + 1) ⊆
+            univ.filter fun l => ¬ x l ∈ Ω.top.taxa := fun l hl => by
+          have hl' := (mem_filter.1 hl).2
+          have := hmem l
+          rw [hl', hc] at this
+          exact mem_filter.2 ⟨mem_univ _, (mem_sdiff.1 this).2⟩
+        have hsplit := card_filter_add_card_filter_not (s := (univ : Finset (Fin 4)))
+          (fun l => x l ∈ Ω.top.taxa)
+        rw [card_univ, Fintype.card_fin] at hsplit
+        rw [htop] at hsplit hout
+        have := card_le_card hout
+        omega
+      have htwo : ∀ p, #(univ.filter fun l => pos l = p) ≤ 2 := fun p => by
+        by_cases hp : Ω.top = N ∨ p ≠ Ω.side₁.nodes.length + 1
+        · exact hbound p hp
+        · push Not at hp
+          rw [hp.2]
+          exact (hroot hp.1).trans (by norm_num)
+      by_cases hinj : Function.Injective pos
+      · exact Or.inl ⟨Ω, pos, hinj, hpos, hmem⟩
+      right
+      obtain ⟨l, l', hpp, hll⟩ : ∃ l l', pos l = pos l' ∧ l ≠ l' := by
+        unfold Function.Injective at hinj
+        push Not at hinj
+        exact hinj
+      obtain ⟨k, k', hkk, hkl, hkl', hk'l, hk'l'⟩ := hcompl l l' hll
+      have hthree : ∀ k, k ≠ l → k ≠ l' → pos k ≠ pos l := fun k h1 h2 h => by
+        have hsub : ({l, l', k} : Finset (Fin 4)) ⊆ univ.filter fun i => pos i = pos l := by
+          intro i hi
+          simp only [mem_insert, mem_singleton] at hi
+          rcases hi with rfl | rfl | rfl
+          · simp
+          · simp [hpp]
+          · simp [h]
+        have := (card_le_card hsub).trans (htwo (pos l))
+        rw [card_insert_of_notMem (by simp [hll, Ne.symm h1]),
+          card_pair (Ne.symm h2)] at this
+        omega
+      have hpend : pos k = pos k' → Ω.top = N ∨ pos k ≠ Ω.side₁.nodes.length + 1 := by
+        intro h
+        by_contra hc
+        push Not at hc
+        have hsub : ({k, k'} : Finset (Fin 4)) ⊆
+            univ.filter fun i => pos i = Ω.side₁.nodes.length + 1 := by
+          intro i hi
+          simp only [mem_insert, mem_singleton] at hi
+          rcases hi with rfl | rfl
+          · simp [hc.2]
+          · simp [← h, hc.2]
+        have := (card_le_card hsub).trans (hroot hc.1)
+        rw [card_pair hkk] at this
+        omega
+      have hres := cycle_typeOne N hN Ω ![x l, x l', x k, x k']
+        (hinj4 _ _ _ _ hll (Ne.symm hkl) (Ne.symm hk'l) (Ne.symm hkl') (Ne.symm hk'l') hkk)
+        ![pos l, pos l', pos k, pos k'] (fun i => by fin_cases i <;> exact hpos _)
+        (fun i => by fin_cases i <;> exact hmem _) hpp.symm (hthree k hkl hkl')
+        (hthree k' hk'l hk'l') hpend
+      exact ⟨l, l', k, k', hll, Ne.symm hkl, Ne.symm hk'l, Ne.symm hkl', Ne.symm hk'l', hkk, hres⟩
+
 /-- **A 4-taxon network reduces to one hybridization or none** (`snaq:reduce4`; main text, "by
 reducing each network to an equivalent network with `h = 0` or `1` and transformed branch lengths").
 For four taxa of a level-1 network under A1, either a cycle has them in four distinct components
@@ -393,14 +725,30 @@ For four taxa of a level-1 network under A1, either a cycle has them in four dis
 or their CFs are those of a quartet tree with a transformed internal length `t ∈ ℝ`, for one of the
 three splits.
 
-The paper reduces the network cycle by cycle, replacing a subnetwork that holds two of the four
-taxa by a cherry with a transformed edge. The proof uses what makes that replacement possible:
-such a subnetwork sends the two lineages to its root apart or coalesced, and the rest of the
-network does not tell them apart (`Snaq.forestDist_swap_of_pair`), so the two splits that separate
-them have equal CFs, positive under A1 (`Snaq.splitProb_pos_of_A1`), and the CFs are those of a
-quartet tree. If no subnetwork holds exactly two of the taxa, a cycle has them in four distinct
-components (`Snaq.pair_or_cycle`). -/
+The reduction is `Snaq.cycle_or_typeOne`: every cycle that does not separate the four taxa into four
+components is of type 1 relative to them and is replaced by an edge of transformed length, which
+leaves a network with no hybridization (a quartet tree) or with the one cycle that separates them.
+The quartet tree has two equal minor CFs, positive under A1 (`Snaq.splitProb_pos_of_A1`), and the
+CFs sum to `1` (`Snaq.exists_treeCFs_of_eq`). -/
 theorem reduce4 (N : PNet X) (hA : A1 N) (x : Fin 4 → X) (hx : Function.Injective x)
+    (hxN : ∀ l, x l ∈ N.taxa) :
+    (∃ (Ω : N.Cycle) (pos : Fin 4 → ℕ), Function.Injective pos ∧ (∀ l, pos l < Ω.size) ∧
+      ∀ l, x l ∈ Ω.component (pos l)) ∨
+    ∃ t : ℝ, TreeCFs N (x 0) (x 1) (x 2) (x 3) t ∨ TreeCFs N (x 0) (x 2) (x 1) (x 3) t ∨
+      TreeCFs N (x 0) (x 3) (x 1) (x 2) t := by
+  rcases cycle_or_typeOne N hA.1 x hx hxN with h | ⟨a, b, c, e, hab, hac, hae, hbc, hbe, hce, heq⟩
+  · exact Or.inl h
+  · exact Or.inr (exists_treeCFs_of_eq N hA x hxN hab hac hae hbc hbe hce heq)
+
+/-- **A 4-taxon network reduces to one hybridization or none, by exchangeability**: the same result
+as `Snaq.reduce4`, by a simpler argument than the paper's, recorded among the simpler proofs and not
+used in place of the paper's. A subnetwork that holds exactly two of the four taxa sends them to its
+root apart or coalesced, and the rest of the network does not tell them apart
+(`Snaq.forestDist_swap_of_pair`), so the two splits that separate them have equal CFs, positive
+under A1 (`Snaq.splitProb_pos_of_A1`), and the CFs are those of a quartet tree. If no subnetwork
+holds exactly two of the taxa, a cycle has them in four distinct components
+(`Snaq.pair_or_cycle`). -/
+theorem reduce4_direct (N : PNet X) (hA : A1 N) (x : Fin 4 → X) (hx : Function.Injective x)
     (hxN : ∀ l, x l ∈ N.taxa) :
     (∃ (Ω : N.Cycle) (pos : Fin 4 → ℕ), Function.Injective pos ∧ (∀ l, pos l < Ω.size) ∧
       ∀ l, x l ∈ Ω.component (pos l)) ∨
@@ -416,15 +764,20 @@ theorem reduce4 (N : PNet X) (hA : A1 N) (x : Fin 4 → X) (hx : Function.Inject
     have c0123 : N.quartetCF (x 0) (x 1) (x 2) (x 3) = splitProb {0, 1} μ :=
       quartetCF_eq_splitProb N x
     have c0213 : N.quartetCF (x 0) (x 2) (x 1) (x 3) = splitProb {0, 2} μ :=
-      quartetCF_eq_of_perm N x (Equiv.swap 1 2) (by decide) (by decide) (by decide) (by decide) (by decide)
+      quartetCF_eq_of_perm N x (Equiv.swap 1 2) (by decide)
+        (by decide) (by decide) (by decide) (by decide)
     have c0312 : N.quartetCF (x 0) (x 3) (x 1) (x 2) = splitProb {0, 3} μ :=
-      quartetCF_eq_of_perm N x (Equiv.swap 1 3 * Equiv.swap 2 3) (by decide) (by decide) (by decide) (by decide) (by decide)
+      quartetCF_eq_of_perm N x (Equiv.swap 1 3 * Equiv.swap 2 3) (by decide)
+        (by decide) (by decide) (by decide) (by decide)
     have c0321 : N.quartetCF (x 0) (x 3) (x 2) (x 1) = splitProb {0, 3} μ :=
-      quartetCF_eq_of_perm N x (Equiv.swap 1 3) (by decide) (by decide) (by decide) (by decide) (by decide)
+      quartetCF_eq_of_perm N x (Equiv.swap 1 3) (by decide)
+        (by decide) (by decide) (by decide) (by decide)
     have c0132 : N.quartetCF (x 0) (x 1) (x 3) (x 2) = splitProb {0, 1} μ :=
-      quartetCF_eq_of_perm N x (Equiv.swap 2 3) (by decide) (by decide) (by decide) (by decide) (by decide)
+      quartetCF_eq_of_perm N x (Equiv.swap 2 3) (by decide)
+        (by decide) (by decide) (by decide) (by decide)
     have c0231 : N.quartetCF (x 0) (x 2) (x 3) (x 1) = splitProb {0, 2} μ :=
-      quartetCF_eq_of_perm N x (Equiv.swap 2 3 * Equiv.swap 1 3) (by decide) (by decide) (by decide) (by decide) (by decide)
+      quartetCF_eq_of_perm N x (Equiv.swap 2 3 * Equiv.swap 1 3) (by decide)
+        (by decide) (by decide) (by decide) (by decide)
     have m01 : splitProb {0, 2} μ = splitProb {0, 3} μ → ∃ t : ℝ,
         TreeCFs N (x 0) (x 1) (x 2) (x 3) t ∨ TreeCFs N (x 0) (x 2) (x 1) (x 3) t ∨
           TreeCFs N (x 0) (x 3) (x 1) (x 2) t := fun h => by
@@ -481,45 +834,6 @@ def figureS1Right (γ : Fin 2 → ℝ) (ℓ : Fin 11 → ℝ) (s : ℝ) : PNet (
     .cycle (γ 1) (.node (ℓ 0) (ℓ 1) (.leaf 2) (.hyb (ℓ 2))) (.hyb (ℓ 3)) (ℓ 4) (.leaf 1)
   .tree s (.leaf 0) (ℓ 5 - s)
     (.cycle (γ 0) (.node (ℓ 6) (ℓ 7) (.leaf 3) (.hyb (ℓ 8))) (.hyb (ℓ 9)) (ℓ 10) R)
-
-/-! ### The cycles of Fig. S1 -/
-
-omit [DecidableEq X] in
-/-- A cycle has at most two components more than the nodes of its sides. -/
-theorem Net.Cycle.size_le_sides [DecidableEq X] {N : PNet X} (Ω : N.Cycle) :
-    Ω.size ≤ Ω.side₁.nodes.length + Ω.side₂.nodes.length + 2 := by
-  by_cases h : Ω.top = N
-  · rw [Net.Cycle.size_of_top_eq Ω h]
-    omega
-  · rw [Net.Cycle.size_of_top_ne Ω h]
-
-/-- Four taxa in four distinct components need a cycle with at least four components. -/
-theorem not_four_components {N : PNet X} (Ω : N.Cycle) (hs : Ω.size ≤ 3) {pos : Fin 4 → ℕ}
-    (hinj : Function.Injective pos) (hlt : ∀ l, pos l < Ω.size) : False := by
-  have := Fintype.card_le_of_injective (fun l => (⟨pos l, (hlt l).trans_le hs⟩ : Fin 3))
-    fun a b h => hinj (by simpa using congrArg Fin.val h)
-  simp at this
-
-/-- The cycles of `figureS1Left` have at most three components. -/
-theorem figureS1Left_size (γ : Fin 4 → ℝ) (ℓ : Fin 17 → ℝ) (s : ℝ)
-    (Ω : (figureS1Left γ ℓ s).Cycle) : Ω.size ≤ 3 := by
-  refine (Net.Cycle.size_le_sides Ω).trans ?_
-  have : Ω.side₁.nodes.length + Ω.side₂.nodes.length ≤ 1 := by
-    obtain ⟨γ', S₁, S₂, ℓ', B, hm⟩ := Ω
-    simp [figureS1Left, Phylogenetics.Net.subnets, Phylogenetics.Side.subnets] at hm
-    rcases hm with ⟨-, rfl, rfl, -, -⟩ | ⟨-, rfl, rfl, -, -⟩ | ⟨-, rfl, rfl, -, -⟩ |
-      ⟨-, rfl, rfl, -, -⟩ <;> simp [Phylogenetics.Side.nodes]
-  omega
-
-/-- The cycles of `figureS1Right` have at most three components. -/
-theorem figureS1Right_size (γ : Fin 2 → ℝ) (ℓ : Fin 11 → ℝ) (s : ℝ)
-    (Ω : (figureS1Right γ ℓ s).Cycle) : Ω.size ≤ 3 := by
-  refine (Net.Cycle.size_le_sides Ω).trans ?_
-  have : Ω.side₁.nodes.length + Ω.side₂.nodes.length ≤ 1 := by
-    obtain ⟨γ', S₁, S₂, ℓ', B, hm⟩ := Ω
-    simp [figureS1Right, Phylogenetics.Net.subnets, Phylogenetics.Side.subnets] at hm
-    rcases hm with ⟨-, rfl, rfl, -, -⟩ | ⟨-, rfl, rfl, -, -⟩ <;> simp [Phylogenetics.Side.nodes]
-  omega
 
 /-- The subnetwork of `figureS1Left` below the hybrid node of its top cycle, which holds `A` and
 `B`: the 2-cycles `L₂`, `L₁` above the 3-cycle `J₁` on the pendant edges of `A` and `B`. -/
@@ -650,18 +964,61 @@ theorem figureS1Right_quartetCF (γ : Fin 2 → ℝ) (ℓ : Fin 11 → ℝ) (s t
     exact c3
 
 /-- **Fig. S1, left: equivalent to a tree with a transformed length** (`snaq:morehyb`): for all
-parameters under A1, the CFs are those of a quartet tree with a real internal length. -/
+parameters under A1, the CFs are those of a quartet tree with a real internal length.
+
+S1 Text, §1.3, "the subnetwork equivalence just described": the 3-cycle `J₁` (Subnetwork 2) and
+the 2-cycles `L₁`, `L₂` (Subnetwork 4) give the cherry `AB` a transformed length
+(`Snaq.pairSep_figureS1LeftBelow`), positive under A1, and the CFs are those of Network 1 with that
+cherry (`Snaq.figureS1Left_quartetCF`), which are those of a quartet tree (Subnetwork 1,
+`Snaq.net1_treeCFs`). -/
 theorem figureS1Left_treelike (γ : Fin 4 → ℝ) (ℓ : Fin 17 → ℝ) (s : ℝ)
     (hA : A1 (figureS1Left γ ℓ s)) :
     ∃ t : ℝ, TreeCFs (figureS1Left γ ℓ s) 0 1 2 3 t ∨ TreeCFs (figureS1Left γ ℓ s) 0 2 1 3 t ∨
       TreeCFs (figureS1Left γ ℓ s) 0 3 1 2 t := by
+  -- the inheritance probabilities of `J₁`, `L₁`, `L₂`
+  have hJ := hA.2.2.2 (γ 0) (.node (ℓ 0) (ℓ 1) (.leaf 1) (.hyb (ℓ 2))) (.hyb (ℓ 3)) (ℓ 4)
+    (.leaf 0) (by simp [figureS1Left, Phylogenetics.Net.subnets, Phylogenetics.Side.subnets])
+  have hL₁ := hA.2.2.2 (γ 1) (.hyb (ℓ 5)) (.hyb (ℓ 6)) (ℓ 7)
+    (.cycle (γ 0) (.node (ℓ 0) (ℓ 1) (.leaf 1) (.hyb (ℓ 2))) (.hyb (ℓ 3)) (ℓ 4) (.leaf 0))
+    (by simp [figureS1Left, Phylogenetics.Net.subnets, Phylogenetics.Side.subnets])
+  have hL₂ := hA.2.2.2 (γ 2) (.hyb (ℓ 8)) (.hyb (ℓ 9)) (ℓ 10)
+    (.cycle (γ 1) (.hyb (ℓ 5)) (.hyb (ℓ 6)) (ℓ 7)
+      (.cycle (γ 0) (.node (ℓ 0) (ℓ 1) (.leaf 1) (.hyb (ℓ 2))) (.hyb (ℓ 3)) (ℓ 4) (.leaf 0)))
+    (by simp [figureS1Left, Phylogenetics.Net.subnets, Phylogenetics.Side.subnets])
+  have hc : ∀ g a b : ℝ, 0 < g → g < 1 →
+      0 < g ^ 2 * exp a + 2 * g * (1 - g) + (1 - g) ^ 2 * exp b := fun g a b h0 h1 => by
+    have := mul_pos (pow_pos h0 2) (exp_pos a)
+    have := mul_pos (pow_pos (sub_pos.2 h1) 2) (exp_pos b)
+    nlinarith [mul_pos h0 (sub_pos.2 h1)]
+  -- the transformed length of the subnetwork of `A` and `B`
+  set p := pairSep (figureS1LeftBelow γ ℓ) (ℓ 16) 0 1 with hp
+  have hp0 : 0 < p := by
+    rw [hp, pairSep_figureS1LeftBelow]
+    have h0 : 0 < (1 - γ 0) + γ 0 * exp (-ℓ 0) := by
+      nlinarith [hJ.1, hJ.2, mul_pos hJ.1 (exp_pos (-ℓ 0))]
+    exact mul_pos (mul_pos (mul_pos (mul_pos (mul_pos h0 (exp_pos _))
+      (hc _ _ _ hL₁.1 hL₁.2)) (exp_pos _)) (hc _ _ _ hL₂.1 hL₂.2)) (exp_pos _)
+  obtain ⟨c1, c2, c3⟩ :=
+    figureS1Left_quartetCF γ ℓ s (-log p) (by rw [neg_neg, exp_log hp0])
+  -- two equal minor CFs, positive under A1, and the three CFs sum to `1`
   have hxN : ∀ l : Fin 4, (fun l => l) l ∈ (figureS1Left γ ℓ s).taxa := by
     intro l
     fin_cases l <;> simp [figureS1Left, Phylogenetics.Net.taxa, Phylogenetics.Net.leaves,
       Phylogenetics.Side.leaves]
-  rcases reduce4 _ hA (fun l => l) (fun a b h => h) hxN with ⟨Ω, pos, hinj, hlt, -⟩ | h
-  · exact (not_four_components Ω (figureS1Left_size γ ℓ s Ω) hinj hlt).elim
-  · exact h
+  have hpos : 0 < (figureS1Left γ ℓ s).quartetCF 0 2 1 3 := by
+    have h := splitProb_pos_of_A1 hA (fun l => l) hxN (S := {0, 2}) (Or.inr (Or.inl rfl))
+    rwa [← quartetCF_eq_splitProb_distinct _ (fun l => l) (a := 0) (b := 2) (c := 1) (e := 3)
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)] at h
+  -- Subnetwork 1: the quartet tree with the transformed internal length
+  obtain ⟨m1, m2⟩ := net1_treeCFs (γ 3) (ℓ 12) (ℓ 14) (ℓ 15) (-log p)
+  set E := exp (-(-log p)) * network1Transform (1 - γ 3) (ℓ 14) (ℓ 12) (ℓ 15) with hE
+  have hE0 : 0 < E := by
+    rw [c2, m2] at hpos
+    linarith
+  refine ⟨-log E, Or.inl ⟨?_, ?_, ?_⟩⟩ <;> rw [neg_neg, exp_log hE0]
+  · rw [c1, m1]
+  · rw [c2, m2]
+  · rw [c3, m2]
 
 /-- **Fig. S1, left: not always equivalent to a tree with lengths `≥ 0`** (`snaq:morehyb`, E3): for
 some parameters under A1 its CFs are those of no quartet tree with an internal edge of length
@@ -733,18 +1090,50 @@ theorem figureS1Left_not_treelike :
     have e2 : N.quartetCF 0 2 3 1 = N.quartetCF 0 2 1 3 := (quartetCF_swap_last N 0 2 1 3).symm
     linarith [h.2.1, h.2.2]
 
-/-- **Fig. S1, right: equivalent to a tree with a transformed length** (`snaq:morehyb`). -/
+/-- **Fig. S1, right: equivalent to a tree with a transformed length** (`snaq:morehyb`).
+
+S1 Text, §1.3: the 3-cycle above `2` (Subnetwork 2) gives the cherry `{2, 4}` a transformed length
+(`Snaq.pairSep_figureS1RightBelow`), positive under A1, and the CFs are those of Network 1 with that
+cherry (`Snaq.figureS1Right_quartetCF`), which are those of a quartet tree (Subnetwork 1,
+`Snaq.net1_treeCFs`). -/
 theorem figureS1Right_treelike (γ : Fin 2 → ℝ) (ℓ : Fin 11 → ℝ) (s : ℝ)
     (hA : A1 (figureS1Right γ ℓ s)) :
     ∃ t : ℝ, TreeCFs (figureS1Right γ ℓ s) 0 1 2 3 t ∨ TreeCFs (figureS1Right γ ℓ s) 0 2 1 3 t ∨
       TreeCFs (figureS1Right γ ℓ s) 0 3 1 2 t := by
+  -- the inheritance probability of the 3-cycle above `2` and `4`
+  have hγ := hA.2.2.2 (γ 1) (.node (ℓ 0) (ℓ 1) (.leaf 2) (.hyb (ℓ 2))) (.hyb (ℓ 3)) (ℓ 4)
+    (.leaf 1) (by simp [figureS1Right, Phylogenetics.Net.subnets, Phylogenetics.Side.subnets])
+  -- the transformed length of the subnetwork of `2` and `4`
+  set p := pairSep (figureS1RightBelow γ ℓ) (ℓ 10) 1 2 with hp
+  have hp0 : 0 < p := by
+    rw [hp, pairSep_figureS1RightBelow]
+    have h0 : 0 < (1 - γ 1) + γ 1 * exp (-ℓ 0) := by
+      nlinarith [hγ.1, hγ.2, mul_pos hγ.1 (exp_pos (-ℓ 0))]
+    exact mul_pos h0 (exp_pos _)
+  obtain ⟨c1, c2, c3⟩ :=
+    figureS1Right_quartetCF γ ℓ s (-log p) (by rw [neg_neg, exp_log hp0])
+  -- two equal minor CFs, positive under A1, and the three CFs sum to `1`
   have hxN : ∀ l : Fin 4, (fun l => l) l ∈ (figureS1Right γ ℓ s).taxa := by
     intro l
     fin_cases l <;> simp [figureS1Right, Phylogenetics.Net.taxa, Phylogenetics.Net.leaves,
       Phylogenetics.Side.leaves]
-  rcases reduce4 _ hA (fun l => l) (fun a b h => h) hxN with ⟨Ω, pos, hinj, hlt, -⟩ | h
-  · exact (not_four_components Ω (figureS1Right_size γ ℓ s Ω) hinj hlt).elim
-  · exact h
+  have e1 := quartetCF_swap_last (figureS1Right γ ℓ s) 0 1 2 3
+  have e2 := quartetCF_swap_last (figureS1Right γ ℓ s) 0 2 1 3
+  have hpos : 0 < (figureS1Right γ ℓ s).quartetCF 0 1 3 2 := by
+    have h := splitProb_pos_of_A1 hA (fun l => l) hxN (S := {0, 1}) (Or.inl rfl)
+    rw [← quartetCF_eq_splitProb (figureS1Right γ ℓ s) (fun l => l)] at h
+    rw [← e1]
+    exact h
+  -- Subnetwork 1: the quartet tree with the transformed internal length
+  obtain ⟨m1, m2⟩ := net1_treeCFs (γ 0) (ℓ 6) (ℓ 8) (ℓ 9) (-log p)
+  set E := exp (-(-log p)) * network1Transform (1 - γ 0) (ℓ 8) (ℓ 6) (ℓ 9) with hE
+  have hE0 : 0 < E := by
+    rw [← e1, c2, m2] at hpos
+    linarith
+  refine ⟨-log E, Or.inr (Or.inr ⟨?_, ?_, ?_⟩)⟩ <;> rw [neg_neg, exp_log hE0]
+  · rw [c1, m1]
+  · rw [← e1, c2, m2]
+  · rw [← e2, c3, m2]
 
 /-- **Fig. S1, right: not always equivalent to a tree with lengths `≥ 0`** (`snaq:morehyb`, E3):
 the 3-cycle whose hybrid node is above the cherry `{2, 4}` is Subnetwork 1 of S1 Text.

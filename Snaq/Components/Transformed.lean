@@ -48,7 +48,8 @@ coalesced otherwise. -/
 theorem forestDist_pair_eq (M : PNet X) (hM : M.leaves.Nodup) {a a' : X} (ha : a ∈ M.taxa)
     (ha' : a' ∈ M.taxa) (hne : a ≠ a') (b : ℝ) :
     M.forestDist ![a, a'] ᵥ* kingmanTransition b =
-      pairSep M b a a' • Pi.single pairApart 1 + (1 - pairSep M b a a') • Pi.single pairMerged 1 := by
+      pairSep M b a a' • Pi.single pairApart 1 +
+        (1 - pairSep M b a a') • Pi.single pairMerged 1 := by
   set μ := M.forestDist ![a, a'] with hμ
   have hsupp : ∀ F, μ F ≠ 0 → IsGoodForest F ∧ pairApart ⊆ F := by
     intro F hF
@@ -129,7 +130,8 @@ theorem pairSep_cherry (p p' : ℝ) {a a' : X} (hne : a ≠ a') (t : ℝ) :
     single_kT_of_le_one, forestUnion_single_single, Finset.singleton_union, Pi.single_apply,
     ite_true, one_mul]
 
-/-- **A 2-cycle above two taxa** (Subnetwork 4 of S1 Text): the two lineages that arrive apart at
+/-- **A 2-cycle above two taxa** (`snaq:sub4`; S1 Text, §1.2, Subnetwork 4 used inside a larger
+network): the two lineages that arrive apart at
 the hybrid node stay apart if they take different hybrid edges, and otherwise with probability
 `e^{-h}` along the hybrid edge `h` that they take. -/
 theorem pairSep_twoCycle (γ h₁ h₂ ℓ : ℝ) (B : PNet X) (hB : B.leaves.Nodup) {a a' : X}
@@ -140,13 +142,15 @@ theorem pairSep_twoCycle (γ h₁ h₂ ℓ : ℝ) (B : PNet X) (hB : B.leaves.No
   rw [kingmanTransition_zero, vecMul_one, forestDist_cycle,
     forestDist_pair_eq B hB ha ha' hne ℓ]
   simp +decide (disch := decide) only [pairApart, pairMerged, cycleStep_add, cycleStep_smul,
-    cycleStep_single, hybStep_of_one, hybStep_pair, sideForestDist_hyb, forestUnion_add_left, forestUnion_add_right', forestUnion_smul_left,
+    cycleStep_single, hybStep_of_one, hybStep_pair, sideForestDist_hyb, forestUnion_add_left,
+    forestUnion_add_right', forestUnion_smul_left,
     forestUnion_smul_right', forestUnion_single_single, single_kT_of_le_one, single_kT_of_two,
     Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply, ite_true, ite_false,
     Finset.union_empty, Finset.empty_union]
   ring
 
-/-- **A 3-cycle whose hybrid node is the parent of a taxon** (Subnetwork 2 of S1 Text): the
+/-- **A 3-cycle whose hybrid node is the parent of a taxon** (`snaq:sub2`; S1 Text, §1.2,
+Subnetwork 2 used inside a larger network): the
 lineage of `a` takes the hybrid edge `h₁` to the node of `a'` with probability `γ`, and then
 the two lineages stay apart along the edge `e` to the top node with probability `e^{-e}`; it
 takes the other hybrid edge, to the top node, with probability `1 - γ`. -/
