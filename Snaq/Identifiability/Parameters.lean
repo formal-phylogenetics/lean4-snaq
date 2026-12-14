@@ -33,7 +33,7 @@ hybridizations; the positions and lengths are as in `Snaq.Identifiability.Detect
 `t₁₂ = 0` is in `Snaq.Identifiability.GoodTriangle`.
 
 The paper establishes the identifiability results by counting algebraically independent equations
-with Macaulay2 (S1 Text, §3.1), which gives finitely many solutions, not uniqueness (E11). The proofs
+with Macaulay2 (S1 Text, §3.1), which gives finitely many solutions, not uniqueness (E14). The proofs
 here identify the parameters from explicit quartet CFs. -/
 
 @[expose] public noncomputable section
@@ -56,7 +56,8 @@ CFs have the same inheritance probability, the same lengths of the tree edges of
 same lengths of the hybrid edges if the hybrid component has two taxa or more, and the same
 separation of every pair of taxa of a component.
 
-The paper counts algebraically independent equations with Macaulay2 (S1 Text, §3.1-3.2); the
+Departure from the paper: S1 Text counts algebraically independent equations with Macaulay2
+(§3.1-3.2), which gives finitely many solutions, not identifiability (E14 of the report); the
 argument here inverts explicit CFs, one taxon `tᵢ` of each component at position `i`, following the
 steps of S1 Text for `k = 5`. (1) The tree edges `w_m`, `2 ≤ m ≤ d - 3`: the quartet of the
 components at `m - 1, m, m + 1, m + 2` has CF `1 - (2/3) x_m` (`Snaq.pcf_tree`). (2) `γ` and `w₁`:
@@ -809,5 +810,39 @@ theorem stem_eq_of_cyclePairSep {N N₂ : PNet X} (Ω : N.Cycle) (Ω₂ : N₂.C
   simp only [cyclePairSep, hp, hp₂] at h
   rw [pairSep_tree ℓ₁' ℓ₂' b₂ M₁' M₂' hN₂ ha₂ ha₂', pairSep_tree ℓ₁ ℓ₂ b M₁ M₂ hN ha ha'] at h
   exact neg_injective (exp_injective h)
+
+/-- **On level-1 networks the results apply to the untransformed length of the edge to a
+subnetwork** (`snaq:parLevel1`; S1 Text, §3.3, "If there is at least one pair of taxa from
+subnetwork `i` such that the equivalent subnetwork reduced to this pair is separated from the cycle
+by a branch of untransformed length `t₁ᵢ`, then the results stated in the previous section apply
+directly"): for `k ≥ 5`, two networks under A1, with any other cycles, whose cycles have the same
+components and which have the same quartet CFs, and whose subnetworks at position `i` have a tree
+node as root with the taxa `a` and `a'` on its two sides, attach them by edges of the same length.
+Without such a pair, `Snaq.cycle_identifiable` identifies the separations, the transformed lengths
+of S1 Text. -/
+theorem cycle_stem_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : 5 ≤ Ω.size)
+    (N₂ : PNet X) (Ω₂ : N₂.Cycle) (hA₂ : A1 N₂) (hc : Ω₂.components = Ω.components)
+    (h : SameCFs N N₂) {i : ℕ} (hi : i < Ω.size) {b b₂ ℓ₁ ℓ₂ ℓ₁' ℓ₂' : ℝ}
+    {M₁ M₂ M₁' M₂' : PNet X}
+    (hp : (cyclePendants Ω).getD i none = some (b, .tree ℓ₁ M₁ ℓ₂ M₂))
+    (hp₂ : (cyclePendants Ω₂).getD i none = some (b₂, .tree ℓ₁' M₁' ℓ₂' M₂'))
+    {a a' : X} (ha : a ∈ M₁.taxa) (ha' : a' ∈ M₂.taxa) (ha₂ : a ∈ M₁'.taxa)
+    (ha₂' : a' ∈ M₂'.taxa) : b₂ = b := by
+  have hnd : (Phylogenetics.Net.tree ℓ₁ M₁ ℓ₂ M₂).leaves.Nodup :=
+    (Phylogenetics.Net.leaves_sublist_of_mem_subnets (cyclePendants_subnet Ω hp)).nodup hA.1
+  have hnd₂ : (Phylogenetics.Net.tree ℓ₁' M₁' ℓ₂' M₂').leaves.Nodup :=
+    (Phylogenetics.Net.leaves_sublist_of_mem_subnets (cyclePendants_subnet Ω₂ hp₂)).nodup hA₂.1
+  have hl : a ∈ M₁.leaves := List.mem_toFinset.1 ha
+  have hl' : a' ∈ M₂.leaves := List.mem_toFinset.1 ha'
+  have hne : a ≠ a' := fun e =>
+    List.disjoint_of_nodup_append (show (M₁.leaves ++ M₂.leaves).Nodup from hnd) hl (e ▸ hl')
+  have hC : Ω.component i = (Phylogenetics.Net.tree ℓ₁ M₁ ℓ₂ M₂).taxa := by
+    rw [component_eq_cyclePendants Ω hi, hp]; rfl
+  have haC : a ∈ Ω.component i := by
+    rw [hC]; exact List.mem_toFinset.2 (List.mem_append_left _ hl)
+  have ha'C : a' ∈ Ω.component i := by
+    rw [hC]; exact List.mem_toFinset.2 (List.mem_append_right _ hl')
+  exact stem_eq_of_cyclePairSep Ω Ω₂ i hp hp₂ hnd hnd₂ ha ha' ha₂ ha₂'
+    ((cycle_identifiable N Ω hA hk N₂ Ω₂ hA₂ hc h).2.2.2 i hi a haC a' ha'C hne)
 
 end Snaq

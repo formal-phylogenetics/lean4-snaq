@@ -116,7 +116,11 @@ theorem badDiamond5_reparam (r : RootBad5) (s γ t₀ t₁ t₁₁ ℓ₁ ℓ₂
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> first | trivial | ring
 
 /-- **`x`, `y` and `t₁₁` are identifiable** (`snaq:par5`): the quartet CFs of the 5-taxon network
-determine `x = γ(1 - e^{-t₀})`, `y = (1 - γ)(1 - e^{-t₁})` and `e^{-t₁₁}`. -/
+determine `x = γ(1 - e^{-t₀})`, `y = (1 - γ)(1 - e^{-t₁})` and `e^{-t₁₁}`.
+
+Departure from the paper: S1 Text, §3.1, counts algebraically independent equations with Macaulay2,
+which gives finitely many solutions, not identifiability; the CF differences here determine the
+three quantities. -/
 theorem badDiamond5_reparam_identifiable (r : RootBad5) (s γ t₀ t₁ t₁₁ ℓ₁ ℓ₂ : ℝ)
     (p : Fin 5 → ℝ) :
     let c := (badDiamond5 r s γ t₀ t₁ t₁₁ ℓ₁ ℓ₂ p).quartetCF
@@ -128,7 +132,10 @@ theorem badDiamond5_reparam_identifiable (r : RootBad5) (s γ t₀ t₁ t₁₁ 
 
 /-- **`(γ, t₀, t₁, t₁₁)` is not identifiable** (`snaq:par5`; S1 Text, §3.1): for every parameter
 satisfying A1 there is another one satisfying A1, with a different `γ`, that gives the 5-taxon
-network the same quartet CFs. -/
+network the same quartet CFs.
+
+Departure from the paper: S1 Text counts equations and parameters with Macaulay2; the proof here
+moves `γ` keeping `x`, `y` and `t₁₁` (`Snaq.badDiamond5_reparam`). -/
 theorem badDiamond5_not_identifiable (γ t₀ t₁ t₁₁ : ℝ) (hγ₀ : 0 < γ) (hγ₁ : γ < 1) (ht₀ : 0 < t₀)
     (ht₁ : 0 < t₁) :
     ∃ γ' t₀' t₁', γ' ≠ γ ∧ 0 < γ' ∧ γ' < 1 ∧ 0 < t₀' ∧ 0 < t₁' ∧

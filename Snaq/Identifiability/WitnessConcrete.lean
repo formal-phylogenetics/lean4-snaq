@@ -105,7 +105,7 @@ theorem sample_conditions :
   have h : exp (-2 : ℝ) < 1 := exp_lt_one_iff.2 (by norm_num)
   constructor <;> intro e <;> linarith
 
-/-- **E10**: the network of `Snaq.threeCycle_detectable_printed_false`, `Snaq.sampleNet₁`. -/
+/-- **E13**: the network of `Snaq.threeCycle_detectable_printed_false`, `Snaq.sampleNet₁`. -/
 theorem sampleNet₁_printed :
     ∃ (N : PNet (Fin 5)) (Ω : N.Cycle), A1 N ∧ Ω.size = 3 ∧ 0 < Ω.edgeLen 1 ∧ 0 < Ω.γ ∧
       Ω.γ < 1 ∧

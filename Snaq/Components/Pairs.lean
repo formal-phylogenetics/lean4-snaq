@@ -42,7 +42,13 @@ labels, of size `d`, and `x` four distinct taxa, `x l` in the component at posit
 most two per component. If `π i` is the separation of the two taxa of each component that holds
 two (`Snaq.cyclePairSep`), then `CF(x₀ x₁ | x₂ x₃) = pairCycleCF d γ w π pos`, with the
 inheritance probability `γ = Ω.γ` and the edge lengths `w = Ω.edgeLen` of the cycle. The identity
-holds for all real parameters. -/
+holds for all real parameters.
+
+Departure from the paper: S1 Text removes the hybridizations of a subnetwork that holds two of the
+taxa as cycles of type 1 (Subnetworks 1, 2 and 4), with a transformed length of the edge to the
+subnetwork. For the component of the root no transformed length `≥ 0` exists
+(`Snaq.rootPairSep_gt_one`), so that step fails there; the formalization replaces every subnetwork,
+the root's component included, by the separation of its pair. -/
 theorem quartetCF_eq_pairCycleCF (N : PNet X) (hN : N.leaves.Nodup) (Ω : N.Cycle)
     (x : Fin 4 → X) (hx : Function.Injective x) (pos : Fin 4 → ℕ)
     (hpos : ∀ l, pos l < Ω.size) (hmem : ∀ l, x l ∈ Ω.component (pos l))

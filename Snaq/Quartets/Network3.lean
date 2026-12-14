@@ -29,7 +29,7 @@ parent the node of `B`, are
 `CF_{AB|CD} = (1-γ)(1 - ⅔e^{-t₁}) + γ⅓e^{-t₂}`, `CF_{AC|BD} = (1-γ)⅓e^{-t₁} + γ⅓e^{-t₂}` and
 `CF_{AD|BC} = (1-γ)⅓e^{-t₁} + γ(1 - ⅔e^{-t₂})`.
 
-Correction of a misprint (E7): S1 Text gives the formulas of `CF_{AC|BD}` and `CF_{AD|BC}` the other
+Correction of a misprint (E9): S1 Text gives the formulas of `CF_{AC|BD}` and `CF_{AD|BC}` the other
 way round. In its figure, the minor parent of the hybrid node lies on the pendant edge of `B`, so
 the displayed tree of the minor hybrid edge has `B` and `C` as sisters, and its split `AD|BC` gets
 `γ(1 - ⅔e^{-t₂})`. -/

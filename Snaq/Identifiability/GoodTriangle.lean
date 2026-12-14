@@ -967,12 +967,12 @@ theorem goodTriangle_eventually_inv :
 
 /-! ### Not identifiable, and 2-to-1 -/
 
-/-- **E5: with `t₁₂ = 0` the six other parameters of a good triangle are not identifiable**
+/-- **E6: with `t₁₂ = 0` the six other parameters of a good triangle are not identifiable**
 (`snaq:practical`; refutes the main text's "we enforced `t₁₂ = 0` to make the other 6 parameters
 identifiable" and the caption of Fig. 5, in the main text's sense of generic identifiability,
 uniqueness off a set of measure zero, l. 612-615): on a nonempty open set of parameters, another
 parameter vector gives the same quartet CFs. S1 Text, §3.1, takes finitely many solutions to mean
-generic identifiability (E11); in that sense its "6 of them are identifiable if the remaining
+generic identifiability (E14); in that sense its "6 of them are identifiable if the remaining
 parameter is known" (§3.2) holds, the map being 2-to-1 (`Snaq.goodTriangle_two_to_one`). The paper
 gives no argument for its claim, and the proof is this formalization's own: near
 `Snaq.goodTrianglePoint`, `Snaq.goodTriangleInv θ` is another parameter vector with the quartet CFs

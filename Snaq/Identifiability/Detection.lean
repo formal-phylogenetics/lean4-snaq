@@ -76,7 +76,7 @@ theorem threeCycle_hybridSingle_not_detectable (N : PNet X) (Ω : N.Cycle) (hA :
     Undetectable N Ω :=
   threeCycle_hybridSingle_undetectable Ω hA hk h0 h12
 
-/-- **E4: a 3-cycle whose hybrid node is above the large subtree can be detected**
+/-- **E5: a 3-cycle whose hybrid node is above the large subtree can be detected**
 (`snaq:detectN`; refutes the main text's "If any two of the three subtrees ... have only one taxon,
 then the hybridization is not detectable" in this case). If the hybrid component has two taxa
 `h, h'` whose lineages reach the hybrid node apart with probability `π` and `π · Y > 1`, the CF of
@@ -120,7 +120,7 @@ theorem threeCycle_hybridLarge_detectable (N : PNet X) (Ω : N.Cycle) (hA : A1 N
     nlinarith [mul_le_mul hπ₁ hx0 hx0' zero_le_one]
 
 /-- **A 3-cycle whose hybrid node is above the large subtree is not detectable for other
-parameters** (`snaq:detectN`, E4): if `Y < e^{ℓ}`, `ℓ` the length of the child edge of the hybrid
+parameters** (`snaq:detectN`, E5): if `Y < e^{ℓ}`, `ℓ` the length of the child edge of the hybrid
 node, a network with the parameters of `N'` has the same quartet CFs. With
 `Snaq.threeCycle_hybridLarge_detectable` the hybridization is detectable on an open set of
 parameters and not detectable on another (`Snaq.network1_not_treelike`, `Snaq.network1_treelike_iff`
@@ -134,7 +134,7 @@ theorem threeCycle_hybridLarge_not_detectable (N : PNet X) (Ω : N.Cycle) (hA : 
   threeCycle_hybridLarge_undetectable Ω hA hk h1 h2 hY
 
 /-- **The sufficient conditions for `k = 3`** (`snaq:idnK`; S1 Text, §2.2), with the hypothesis that
-at least two of the three subtrees have two taxa or more (E10; the main text, "It is, if instead at
+at least two of the three subtrees have two taxa or more (E13; the main text, "It is, if instead at
 least two subtrees contain more than one taxon"), for any parameters of the model that satisfy
 the paper's conditions in place of A1 (`Snaq.Stochastic`; lengths are real numbers, so
 `t₁₀, t₁₁, t₁₂ < ∞` always holds). The paper's conditions `t₁₀, t₁₁, t₁₂ < ∞`,
@@ -323,10 +323,10 @@ theorem threeCycle_detectable (N : PNet X) (Ω : N.Cycle) (hS : Stochastic N) (h
       exact this.ne'
     exact absurd key (mul_ne_zero this hne)
 
-/-- **E10: the sufficient conditions for `k = 3` as printed do not suffice** (`snaq:idnK`), nor does
+/-- **E13: the sufficient conditions for `k = 3` as printed do not suffice** (`snaq:idnK`), nor does
 A1 (S1 Text, §2.2, "we found the same sufficient conditions as with `n = 5` for generic
 identifiability of the topology: `t ∈ (0, ∞)` for all tree branch lengths and `γ ∈ (0, 1)`"; for
-`n = 5` see E9): there is a network with a 3-cycle, under A1, that satisfies the printed
+`n = 5` see E11): there is a network with a 3-cycle, under A1, that satisfies the printed
 conditions and whose hybridization is not detectable (its hybrid node is above one taxon, next to a
 component of one taxon). The network is `Snaq.sampleNet₁`. -/
 theorem threeCycle_detectable_printed_false :
@@ -373,7 +373,7 @@ theorem threeCycle_conditions_null :
     simp only [ne_eq, mul_eq_zero, not_or]
     exact ⟨by simpa using this, fun h => this (by linarith)⟩
 
-/-- **E15: adding a taxon can make a hybridization detectable without enlarging its cycle**
+/-- **E4: adding a taxon can make a hybridization detectable without enlarging its cycle**
 (`snaq:detectN`; the main text's "Increasing taxon sampling helps detect a hybridization only if the
 added taxa increase the size of the reticulation cycle" fails for `k = 3`, by its own statement that
 a 3-cycle with two subtrees of more than one taxon is detectable). A network on four of the taxa
@@ -430,7 +430,11 @@ theorem fiveCycle_detectable (N : PNet X) (Ω : N.Cycle) (hS : Stochastic N) (hk
 hybridizations with `k ≥ 4` can be detected if `n ≥ 5`"): under A1 alone, for every parameter.
 The argument (`Snaq.detectable_of_singles`): taxa `h, a, b, c` at the positions `0, 1, 2, 3` give
 `CF(ha|bc) - CF(hb|ac) = γ(1 - e^{-w₁})` and `CF(hc|ab) - CF(hb|ac) = (1-γ)(1 - e^{-w₂})`, both
-nonzero under A1, while `γ' = 0` makes the first vanish and `γ' = 1` the second. -/
+nonzero under A1, while `γ' = 0` makes the first vanish and `γ' = 1` the second.
+
+Departure from the paper: S1 Text, §2.2, rests the claim on sufficient conditions found with
+Macaulay2 for `k = 3, 4, 5`, which cover no `k ≥ 6` and, for `k = 4, 5`, assume inequalities that A1
+does not give; this argument holds for every `k ≥ 4` at every parameter of A1. -/
 theorem cycle_detectable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : 4 ≤ Ω.size) :
     Detectable N Ω :=
   detectable_of_singles N Ω hA.1 hA.2.1 hk (gamma_mem_of_A1 Ω hA).1 (gamma_mem_of_A1 Ω hA).2

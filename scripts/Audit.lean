@@ -568,6 +568,7 @@ meta def paperResults : List (String × Name) :=
    ("snaq:parK: bad diamond II, five quantities", ``Snaq.badDiamond2_reparam),
    ("snaq:parLevel1: the separation across a tree node", ``Snaq.pairSep_tree),
    ("snaq:parLevel1: the stem of a subnetwork", ``Snaq.stem_eq_of_cyclePairSep),
+   ("snaq:parLevel1: the results apply to the untransformed length", ``Snaq.cycle_stem_identifiable),
    ("snaq:irrelevant: the lengths next to single taxa", ``Snaq.irrelevant_lengths),
    ("snaq:irrelevant: bad diamond I", ``Snaq.badDiamond1_irrelevant),
    ("snaq:search: the limit for N = 8", ``Snaq.couponThreshold_eight),
