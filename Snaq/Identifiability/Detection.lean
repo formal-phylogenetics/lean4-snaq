@@ -445,13 +445,14 @@ branches `b`, implying ... a branch with no ILS and a reduction of the problem t
 network"). Lengths are real numbers; `t_b = ∞` is the limit `t → ∞`. The 3-cycle
 `infiniteBranchNet t` has two subtrees of two taxa, so its hybridization is detectable for every
 `t > 0`; as `t → ∞` the lineages of the cherry above `t` always coalesce, the cherry acts as one
-taxon, and the network's quartet CFs approach those of networks with the parameters of `N'`. -/
+taxon, and the network's quartet CFs on four distinct taxa approach those of networks with the
+parameters of `N'`. -/
 theorem detect_infinite_branch :
     (∀ t > 0, ∃ Ω : (infiniteBranchNet t).Cycle, A1 (infiniteBranchNet t) ∧ Ω.size = 3 ∧
       Detectable (infiniteBranchNet t) Ω) ∧
     ∃ N₂ : ℝ → PNet (Fin 5), (∀ t > 0, ∃ Ω₂ : (N₂ t).Cycle,
         Net.SameShape (infiniteBranchNet t) (N₂ t) ∧ A1Without (N₂ t) Ω₂) ∧
-      ∀ a b c e : Fin 5, Filter.Tendsto
+      ∀ a b c e : Fin 5, [a, b, c, e].Nodup → Filter.Tendsto
         (fun t => (infiniteBranchNet t).quartetCF a b c e - (N₂ t).quartetCF a b c e)
         Filter.atTop (nhds 0) := by
   sorry

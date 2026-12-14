@@ -432,9 +432,9 @@ theorem fourCycle_identifiable_of_opposite (N : PNet X) (Ω : N.Cycle) (hA : A1 
   · exact hw2
   · exact hw3
 
-/-- **The set where `diamondD` vanishes is null** (the generic sense of the paper): in the
-coordinates `(γ, w₀, w₁, w₂, w₃)`. `diamondD` is analytic and nonzero at `(0, 0, 0, 1, 0)`
-(`AnalyticOnNhd.volume_setOf_eq_zero`). -/
+/-- **The set where `diamondD` vanishes is null** (`snaq:paramsN`; the generic sense of the
+paper): in the coordinates `(γ, w₀, w₁, w₂, w₃)`. `diamondD` is analytic and nonzero at
+`(0, 0, 0, 1, 0)` (`AnalyticOnNhd.volume_setOf_eq_zero`). -/
 theorem diamondD_null :
     MeasureTheory.volume {v : Fin 5 → ℝ | diamondD (v 0) (v 1) (v 2) (v 3) (v 4) = 0} = 0 := by
   refine AnalyticOnNhd.volume_setOf_eq_zero (fun v _ => ?_) ⟨![0, 0, 0, 1, 0], ?_⟩
@@ -451,9 +451,9 @@ theorem diamondD_null :
     linarith
 
 /-- **Where `diamondD` vanishes, a diamond with large hybrid and opposite components and one taxon
-next to the hybrid edges is not identifiable**: such a network with all edges of positive length
-has the quartet CFs of a network under A1 with a cycle of the same components and another
-inheritance probability. -/
+next to the hybrid edges is not identifiable** (`snaq:paramsN`): such a network with all edges of
+positive length has the quartet CFs of a network under A1 with a cycle of the same components and
+another inheritance probability. -/
 theorem fourCycle_not_identifiable_of_diamondD (N : PNet X) (Ω : N.Cycle) (hA : A1Pos N)
     (hk : Ω.size = 4) (h1 : #(Ω.component 1) = 1) (h3 : #(Ω.component 3) = 1)
     (hD : diamondD Ω.γ (Ω.edgeLen 0) (Ω.edgeLen 1) (Ω.edgeLen 2) (Ω.edgeLen 3) = 0) :

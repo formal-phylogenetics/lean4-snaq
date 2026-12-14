@@ -15,6 +15,8 @@ snaq:fig2CF	claim	1	snaq:treeCF
 snaq:fig3CF	claim	1	snaq:treeCF
 snaq:fig2tree	claim	1	snaq:fig2CF,snaq:treeCF
 snaq:reduce4	claim	1	snaq:sub1,snaq:sub2,snaq:sub4
+# Main text, "Detecting the presence of a hybridization": "We already know", with no citation.
+snaq:rootinv	claim	0
 # S1 Text, §1.1: "A argument similar to what is described in the main text was applied".
 snaq:net1	claim	1	snaq:treeCF
 snaq:net2	claim	1	snaq:treeCF
