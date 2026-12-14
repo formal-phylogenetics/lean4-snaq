@@ -50,7 +50,7 @@ variable {X : Type u} [DecidableEq X]
 
 /-! ### `k ≥ 5` and `k = 4`: identifiable -/
 
-/-- **For `k ≥ 5` all the parameters are identifiable** (`snaq:paramsN`, `snaq:parK`; main text;
+/-- **For `k ≥ 5` all the parameters are identifiable** (`snaq:parK`, `snaq:paramsN`; main text;
 S1 Text, §3.2-3.3): two networks under A1 with cycles of the same components and the same quartet
 CFs have the same inheritance probability, the same lengths of the tree edges of the cycle, the
 same lengths of the hybrid edges if the hybrid component has two taxa or more, and the same
@@ -166,7 +166,7 @@ def diamondD (γ w₀ w₁ w₂ w₃ : ℝ) : ℝ :=
   (1 - γ) * ((1 - exp (-w₂)) + (1 - exp (-w₃))) - γ * ((1 - exp (-w₀)) + (1 - exp (-w₁)))
 
 /-- **A good diamond with a large component next to a hybrid edge is identifiable**
-(`snaq:paramsN`, `snaq:parK`; main text; S1 Text, §3.2): for `k = 4`, if `n₀ ≥ 2` or `n₂ ≥ 2` (the
+(`snaq:parK`, `snaq:paramsN`; main text; S1 Text, §3.2): for `k = 4`, if `n₀ ≥ 2` or `n₂ ≥ 2` (the
 components at positions `1` and `3`, next to the hybrid edges), the parameters are identifiable as
 for `k ≥ 5`, for every parameter under A1.
 
@@ -288,7 +288,7 @@ theorem fourCycle_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : Ω.
   exact ⟨hγ, hw1, hw2, hhyb, hsep⟩
 
 /-- **A good diamond with large opposite components is generically identifiable**
-(`snaq:paramsN`, `snaq:parK`; main text, "or if both `n₁` and `n₃ ≥ 2`"): for `k = 4`, if the
+(`snaq:parK`, `snaq:paramsN`; main text, "or if both `n₁` and `n₃ ≥ 2`"): for `k = 4`, if the
 hybrid component and the component opposite the hybrid node have two taxa or more, the parameters
 are identifiable wherever `diamondD ≠ 0`, a set whose complement is null
 (`Snaq.diamondD_null`); where `diamondD = 0` and the components next to the hybrid edges have one
@@ -435,8 +435,8 @@ theorem fourCycle_identifiable_of_opposite (N : PNet X) (Ω : N.Cycle) (hA : A1 
   · exact hw2
   · exact hw3
 
-/-- **The set where `diamondD` vanishes is null** (`snaq:paramsN`; the generic sense of the
-paper): in the coordinates `(γ, w₀, w₁, w₂, w₃)`. `diamondD` is analytic and nonzero at
+/-- **The set where `diamondD` vanishes is null** (`snaq:parK`, `snaq:paramsN`; the generic sense of
+the paper): in the coordinates `(γ, w₀, w₁, w₂, w₃)`. `diamondD` is analytic and nonzero at
 `(0, 0, 0, 1, 0)` (`AnalyticOnNhd.volume_setOf_eq_zero`). -/
 theorem diamondD_null :
     MeasureTheory.volume {v : Fin 5 → ℝ | diamondD (v 0) (v 1) (v 2) (v 3) (v 4) = 0} = 0 := by
@@ -454,9 +454,9 @@ theorem diamondD_null :
     linarith
 
 /-- **Where `diamondD` vanishes, a diamond with large hybrid and opposite components and one taxon
-next to the hybrid edges is not identifiable** (`snaq:paramsN`): such a network with all edges of
-positive length has the quartet CFs of a network under A1 with a cycle of the same components and
-another inheritance probability. The witness
+next to the hybrid edges is not identifiable** (`snaq:parK`, `snaq:paramsN`): such a network with
+all edges of positive length has the quartet CFs of a network under A1 with a cycle of the same
+components and another inheritance probability. The witness
 (`Snaq.fourCycle_notIdentifiable_of_diamondD`) is a point `γ' ≠ γ` of the curve
 `Snaq.diamond_curve`. -/
 theorem fourCycle_not_identifiable_of_diamondD (N : PNet X) (Ω : N.Cycle) (hA : A1Pos N)
@@ -559,7 +559,7 @@ theorem badDiamond1_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : �
     pcf_pair_mid _ _ _ _ le_rfl (by norm_num) (by norm_num)] at E
   linarith
 
-/-- **Bad diamond I: `(γ, t₀, t₁)` is not identifiable** (`snaq:paramsN`, `snaq:parK`): every bad
+/-- **Bad diamond I: `(γ, t₀, t₁)` is not identifiable** (`snaq:parK`, `snaq:paramsN`): every bad
 diamond I under A1 has the quartet CFs of a network of the same shape under A1 with another
 inheritance probability. The witness
 (`Snaq.badDiamond1_notIdentifiable`): `γ' = (γ + X)/2` with `x₁' = 1 - X/γ'` and
@@ -572,7 +572,7 @@ theorem badDiamond1_not_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk
 
 /-! ### Bad diamond II -/
 
-/-- **Bad diamond II: not identifiable** (`snaq:paramsN`, `snaq:parK`; S1 Text, §3.2: "6 parameters
+/-- **Bad diamond II: not identifiable** (`snaq:parK`, `snaq:paramsN`; S1 Text, §3.2: "6 parameters
 are needed around the hybridization and we found only 5 algebraically independent equations"):
 `k = 4`, `n₃ ≥ 2` (the hybrid component), the other components of one taxon. The witness
 (`Snaq.badDiamond2_notIdentifiable`) is a point `γ' ≠ γ` of the curve of parameters
@@ -671,7 +671,7 @@ theorem twoCycle_not_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1Pos N) (hk
     NotIdentifiable N Ω :=
   twoCycle_notIdentifiable Ω hA hk
 
-/-- **For `k = 3` the parameters are not identifiable** (`snaq:paramsN`, `snaq:parK`; main text;
+/-- **For `k = 3` the parameters are not identifiable** (`snaq:parK`, `snaq:paramsN`; main text;
 S1 Text, §3.2: "the parameters are not identifiable if `n ≤ 5`. If `n ≥ 6` and `nᵢ ≥ 2` for all
 `i` ... 6 algebraically independent equations and 7 parameters. Thus, the 7 parameters are not
 identifiable"), whatever the sizes of the components. The witness
@@ -728,7 +728,8 @@ theorem irrelevant_lengths (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.Nodup) (N�
 
 /-! ### Separations and branch lengths -/
 
-/-- **The separation of two taxa across the root of a subnetwork is `e^{-t₁ᵢ}`** (S1 Text, §3.2-3.3:
+/-- **The separation of two taxa across the root of a subnetwork is `e^{-t₁ᵢ}`** (`snaq:parLevel1`;
+S1 Text, §3.2-3.3:
 the length `t₁ᵢ` of the edge to a subnetwork, and "a pair of taxa from subnetwork `i` ... separated
 from the cycle by a branch of untransformed length `t₁ᵢ`"). For a subnetwork whose root is a tree
 node, and a taxon on each side of it, the two lineages reach the root apart (each side sends its
@@ -793,8 +794,8 @@ theorem pairSep_tree (ℓ₁ ℓ₂ b : ℝ) (M₁ M₂ : PNet X) (hM : (Phyloge
   ring
 
 /-- **The lengths `t₁ᵢ` of the edges to the subnetworks are identifiable where the separations
-are** (`snaq:parK`; S1 Text, §3.2, "the length `t₁ᵢ` of the edge attaching subnetwork `i` is
-identifiable"): if two cycles have, at position `i`, attached subnetworks whose roots are tree nodes
+are** (`snaq:parLevel1`, `snaq:parK`; S1 Text, §3.2, "the length `t₁ᵢ` of the edge attaching
+subnetwork `i` is identifiable"): if two cycles have, at position `i`, attached subnetworks whose roots are tree nodes
 with the taxa `a` and `a'` on the two sides in both, and the same separation of `a, a'`, the edges
 attaching them have the same length. With `Snaq.cycle_identifiable` and
 `Snaq.fourCycle_identifiable` this identifies `t₁ᵢ`. -/
