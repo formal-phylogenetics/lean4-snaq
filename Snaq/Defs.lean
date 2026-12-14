@@ -356,17 +356,14 @@ variable [DecidableEq X]
 def Net.taxa (N : Net X) : Finset X := N.leaves.toFinset
 
 /-- A cycle `Ω` of the network `N`: `.cycle Ω.γ Ω.side₁ Ω.side₂ Ω.ℓ Ω.below`, the subnetwork below
-the top node of the cycle, is a subnetwork of `N`. -/
+the top node of the cycle, is a subnetwork of `N`. The side `side₁` ends with the hybrid edge of
+inheritance probability `γ`, `side₂` with that of `1 - γ`; `ℓ` is the length of the child edge of
+the hybrid node and `below` the network below it. -/
 structure Net.Cycle (N : Net X) where
-  /-- The inheritance probability of the hybrid edge ending `side₁`. -/
   γ : ℝ
-  /-- The side whose hybrid edge has inheritance probability `γ`. -/
   side₁ : Side X
-  /-- The side whose hybrid edge has inheritance probability `1 - γ`. -/
   side₂ : Side X
-  /-- The length of the child edge of the hybrid node. -/
   ℓ : ℝ
-  /-- The network below the hybrid node. -/
   below : Net X
   mem : Net.cycle γ side₁ side₂ ℓ below ∈ N.subnets
 

@@ -69,10 +69,11 @@ A1, with a cycle of the same components and another `γ`, has the CFs of `N`.
 * Identifiability: `γ`, the edges of the cycle and the separations are identifiable for `k ≥ 5` and
   for `k = 4` with two taxa or more next to a hybrid edge (`cycle_identifiable`,
   `fourCycle_identifiable`), and for `k = 4` with large hybrid and opposite components off the null
-  zero set of `Net.diamondD` (`fourCycle_identifiable_of_opposite`, `diamondD_null`); `γ` is not,
+  zero set of `Net.diamondD` (`fourCycle_identifiable_of_opposite`, `diamondD_null`). `γ` is not,
   for `k = 3` and the bad diamonds I and II (`threeCycle_not_identifiable`,
-  `badDiamond1_not_identifiable`, `badDiamond2_not_identifiable`), nor are the parameters of the
-  good triangle with `t₁₂ = 0` (`goodTriangle_not_identifiable`, E5, against the main text).
+  `badDiamond1_not_identifiable`, `badDiamond2_not_identifiable`), but `γ(1-e^{-t₀})` and
+  `(1-γ)(1-e^{-t₁})` of a bad diamond I are (`badDiamond1_identifiable`); nor are the parameters of
+  the good triangle with `t₁₂ = 0` (`goodTriangle_not_identifiable`, E5, against the main text).
 * Compared theorems: the cycles of Networks 1 and 3 and of the good triangle, with their components,
   `γ` and edges (`network1_cycle`, `network3_cycle`, `goodTriangle6_cycle`); A1 for Network 3
   (`network3_A1_iff`); the separation of two taxa below a tree node, `e^{-b}` (`pairSep_tree`), and
@@ -398,17 +399,14 @@ variable [DecidableEq X]
 def Net.taxa (N : Net X) : Finset X := N.leaves.toFinset
 
 /-- A cycle `Ω` of the network `N`: `.cycle Ω.γ Ω.side₁ Ω.side₂ Ω.ℓ Ω.below`, the subnetwork below
-the top node of the cycle, is a subnetwork of `N`. -/
+the top node of the cycle, is a subnetwork of `N`. The side `side₁` ends with the hybrid edge of
+inheritance probability `γ`, `side₂` with that of `1 - γ`; `ℓ` is the length of the child edge of
+the hybrid node and `below` the network below it. -/
 structure Net.Cycle (N : Net X) where
-  /-- The inheritance probability of the hybrid edge ending `side₁`. -/
   γ : ℝ
-  /-- The side whose hybrid edge has inheritance probability `γ`. -/
   side₁ : Side X
-  /-- The side whose hybrid edge has inheritance probability `1 - γ`. -/
   side₂ : Side X
-  /-- The length of the child edge of the hybrid node. -/
   ℓ : ℝ
-  /-- The network below the hybrid node. -/
   below : Net X
   mem : Net.cycle γ side₁ side₂ ℓ below ∈ N.subnets
 
@@ -783,9 +781,8 @@ refutes the main text's "If any two of the three subtrees defined by the hybridi
 only one taxon, then the hybridization is not detectable"). The network below satisfies A1, with
 every edge positive: `γ = 1/2`, hybrid edges and the edge above the cherry `{0, 1}` of length
 `log(100/99)`, tree edge `1`. Its hybridization is detectable (`threeCycle_hybridLarge_detectable`):
-`π = 99/100`, `Y = 249/200 - e^{-1}/4` and `π Y ≈ 1.141 > 1`, so that `CF(01|23) = 1 - (2/3) π Y`
-is about `0.239`. The inequality is strict and continuous in the parameters, so the hybridization
-is detectable on an open set of parameters, of positive measure. -/
+`π = 99/100`, `Y = 249/200 - e^{-1}/4`, `π Y ≈ 1.141 > 1` and `CF(01|23) = 1 - (2/3) π Y ≈ 0.239`.
+The inequality is strict and continuous in the parameters: it holds on an open set of them. -/
 theorem threeCycle_hybridLarge_instance :
     let N : Net (Fin 4) := .cycle (1 / 2) (.node (1 / 2) 1 (.leaf 2) (.hyb (Real.log (100 / 99))))
       (.node (1 / 2) 1 (.leaf 3) (.hyb (Real.log (100 / 99)))) (Real.log (100 / 99))
@@ -799,8 +796,8 @@ not suffice; the main text, "It is, if instead at least two subtrees contain mor
 for any parameters of the model that satisfy the paper's conditions in place of A1: `t₀ > 0`,
 `γ ∈ (0, 1)`, `(1-γ)(1 - e^{-t₁}) ≠ γ((1 - e^{-t₂}) + (1 - e^{-t₀}))` and
 `γ(1 - e^{-t₂}) ≠ (1-γ)((1 - e^{-t₀}) + (1 - e^{-t₁}))`, with `t₀ = Ω.edgeLen 1`, `t₁ = Ω.edgeLen 2`
-(hybrid edge of `1 - γ`) and `t₂ = Ω.edgeLen 0` (hybrid edge of `γ`). Lengths are real numbers, so
-the paper's `t₁₀, t₁₁, t₁₂ < ∞` always holds. -/
+(hybrid edge of `1 - γ`) and `t₂ = Ω.edgeLen 0` (hybrid edge of `γ`); `t₁₀, t₁₁, t₁₂ < ∞` holds
+for real lengths. -/
 theorem threeCycle_detectable {X : Type*} [DecidableEq X] (N : Net X) (Ω : N.Cycle)
     (hS : N.Stochastic) (hk : Ω.size = 3)
     (hbig : 2 ≤ ((Finset.range 3).filter fun i => 2 ≤ (Ω.component i).card).card)
@@ -878,13 +875,26 @@ theorem diamondD_null :
 "If `k ≤ 3`, parameters are not identifiable"; S1 Text, §3.2), whatever the sizes of the
 components: for every network under A1 with edges of positive length, a network with the same
 topology under A1, whose cycle has the same components and another inheritance probability, has
-the same quartet CFs. The assumption `A1Pos` asks for positive hybrid edges, where A1 allows length
-`0`. The other network is found on the curve of parameters with the same quartet CFs through those
-of `N`, near `γ`; along it the two hybrid edges change in opposite directions (numerically, with two
-taxa in each component), so that when both have length `0` and the hybrid component has two taxa or
-more, the curve leaves A1 on both sides of `γ`. -/
+the same quartet CFs. `A1Pos` asks also for positive hybrid edges: the other network lies on the
+curve of parameters with the same quartet CFs, near `γ`, along which the two hybrid edges change in
+opposite directions (numerically), so that with both of length `0` and two taxa or more below the
+hybrid node the curve leaves A1 on both sides of `γ`. -/
 theorem threeCycle_not_identifiable {X : Type*} [DecidableEq X] (N : Net X) (Ω : N.Cycle)
     (hA : N.A1Pos) (hk : Ω.size = 3) : N.NotIdentifiable Ω := by
+  sorry
+
+/-- **Bad diamond I: `γ(1 - e^{-t₀})`, `(1-γ)(1 - e^{-t₁})` and the separations of the large
+component are identifiable** (`snaq:practical`; main text, "we reparametrized the 3
+non-identifable values `(γ,t₁,t₀)` into 2 identifiable ones `(γ(1-e^{-t₀}),(1-γ)(1-e^{-t₁}))`";
+S1 Text, §3.1), with `t₀ = Ω.edgeLen 1` and `t₁ = Ω.edgeLen 2`. -/
+theorem badDiamond1_identifiable {X : Type*} [DecidableEq X] (N : Net X) (Ω : N.Cycle)
+    (hA : N.A1) (hk : Ω.size = 4) (h0 : (Ω.component 0).card = 1)
+    (h1 : (Ω.component 1).card = 1) (h3 : (Ω.component 3).card = 1)
+    (h2 : 2 ≤ (Ω.component 2).card) (N₂ : Net X) (Ω₂ : N₂.Cycle) (hA₂ : N₂.A1)
+    (hc : Ω₂.components = Ω.components) (h : N.SameCFs N₂) :
+    Ω₂.γ * (1 - Real.exp (-Ω₂.edgeLen 1)) = Ω.γ * (1 - Real.exp (-Ω.edgeLen 1)) ∧
+      (1 - Ω₂.γ) * (1 - Real.exp (-Ω₂.edgeLen 2)) = (1 - Ω.γ) * (1 - Real.exp (-Ω.edgeLen 2)) ∧
+      ∀ a ∈ Ω.component 2, ∀ b ∈ Ω.component 2, a ≠ b → Ω₂.pairSep 2 a b = Ω.pairSep 2 a b := by
   sorry
 
 /-- **Bad diamond I: `(γ, t₀, t₁)` is not identifiable** (`snaq:paramsN`, `snaq:parK`; main text,
@@ -902,12 +912,10 @@ theorem badDiamond1_not_identifiable {X : Type*} [DecidableEq X] (N : Net X) (Ω
 parameters are needed around the hybridization and we found only 5 algebraically independent
 equations"): for `k = 4`, with two taxa or more in the hybrid component and one taxon in each other
 component, every network under A1 with edges of positive length has the quartet CFs of a network
-of the same topology under A1 with another inheritance probability. The assumption `A1Pos` asks for
-positive hybrid edges, where A1 allows length `0`: the other network is found on the curve of
-parameters with the same quartet CFs through those of `N`, near `γ`, and continuity keeps its edges
-positive. Along that curve the two hybrid edges change in the same direction (numerically), so one
-side of `γ` keeps them nonnegative even when both have length `0`: the statement is expected under
-A1 alone, but is proved under `A1Pos`. -/
+of the same topology under A1 with another inheritance probability. `A1Pos` asks also for positive
+hybrid edges: the other network lies on the curve of parameters with the same quartet CFs, near
+`γ`, and continuity keeps its edges positive. Along that curve the two hybrid edges change in the
+same direction (numerically), so the statement is expected under A1 alone. -/
 theorem badDiamond2_not_identifiable {X : Type*} [DecidableEq X] (N : Net X) (Ω : N.Cycle)
     (hA : N.A1Pos) (hk : Ω.size = 4) (h0 : 2 ≤ (Ω.component 0).card)
     (h1 : (Ω.component 1).card = 1) (h2 : (Ω.component 2).card = 1)
@@ -926,18 +934,16 @@ theorem goodTriangle_not_identifiable :
   sorry
 
 /-- **The cycle of Network 1** (S1 Text, §1.1): for every placement of the root, Network 1 has a
-cycle of three components, the cherry `AB` below the hybrid node, then `D` (the node of the hybrid
-edge of `γ`) and `C`, with inheritance probability `γ` and edges `t₄` (the hybrid edge of `γ`),
-`t₃` and `t₂` (the hybrid edge of `1 - γ`). -/
+cycle of three components, the cherry `AB` below the hybrid node, then `D` and `C`, with
+inheritance probability `γ` and edges `t₄` (the hybrid edge of `γ`), `t₃` and `t₂`. -/
 theorem network1_cycle (r : Root1) (s γ t₁ t₂ t₃ t₄ : ℝ) (p : Fin 4 → ℝ) :
     ∃ Ω : (network1 r s γ t₁ t₂ t₃ t₄ p).Cycle, Ω.components = [{0, 1}, {3}, {2}] ∧ Ω.γ = γ ∧
       Ω.edges = [t₄, t₃, t₂] := by
   sorry
 
 /-- **The cycle of Network 3** (S1 Text, §1.1): for every placement of the root, Network 3 has a
-cycle of four components, `C` below the hybrid node, then `B` (the node of the hybrid edge of `γ`),
-`A` and `D`, with inheritance probability `γ` and edges `ℓ₂` (the hybrid edge of `γ`), `t₂`, `t₁`
-and `ℓ₁` (the hybrid edge of `1 - γ`). -/
+cycle of four components, `C` below the hybrid node, then `B`, `A` and `D`, with inheritance
+probability `γ` and edges `ℓ₂` (the hybrid edge of `γ`), `t₂`, `t₁` and `ℓ₁`. -/
 theorem network3_cycle (r : Root3) (s γ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p : Fin 4 → ℝ) :
     ∃ Ω : (network3 r s γ t₁ t₂ ℓ₁ ℓ₂ p).Cycle, Ω.components = [{2}, {1}, {0}, {3}] ∧ Ω.γ = γ ∧
       Ω.edges = [ℓ₂, t₂, t₁, ℓ₁] := by
@@ -945,8 +951,7 @@ theorem network3_cycle (r : Root3) (s γ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p : Fin
 
 /-- **The cycle of the good triangle**: `Net.goodTriangle6 θ ℓ` has a cycle whose components are
 the three cherries, `{0, 1}` below the hybrid node, then `{2, 3}` and `{4, 5}`, with inheritance
-probability `θ 0` and edges `θ 3` (the hybrid edge of `θ 0`), `θ 1` and `θ 2` (the hybrid edge of
-`1 - θ 0`). -/
+probability `θ 0` and edges `θ 3` (the hybrid edge of `θ 0`), `θ 1` and `θ 2`. -/
 theorem goodTriangle6_cycle (θ : Fin 6 → ℝ) (ℓ : ℝ) :
     ∃ Ω : (Net.goodTriangle6 θ ℓ).Cycle, Ω.components = [{0, 1}, {2, 3}, {4, 5}] ∧ Ω.γ = θ 0 ∧
       Ω.edges = [θ 3, θ 1, θ 2] := by
