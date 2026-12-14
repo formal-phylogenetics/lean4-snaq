@@ -13,9 +13,9 @@ at the positions `h` of the cycle; the two sides are arms (`Snaq.armG`) of the d
 
 * `Snaq.cycleTop_affine`: `cycleTop` is affine in each input; with `Snaq.expand_affine`, a
   distribution that mixes two forests at some positions expands into the deterministic choices.
-* `Snaq.cycleTop_single_supp`, `Snaq.cycleTop_single_sum`: with deterministic good forests on
-  disjoint lineages at the positions, `cycleTop` is a probability distribution on good forests that
-  contain them.
+* `Snaq.sum_cycleTop_clusters`: with deterministic good forests on disjoint lineages at the
+  positions, `cycleTop` is a probability distribution on good forests that contain them, so a
+  cluster of two lineages in one of them decides the expected score.
 * `Snaq.cycleTop_posForest`: with the singletons of the lineages at each position, the lineages of
   the hybrid component take a side each, independently, and the sides are the arms `leftArm` and
   `rightArm` of `Phylogenetics.displayed_score`. -/
@@ -36,9 +36,11 @@ forest with distribution `g i`, and the edge above that node has length `t i`. -
 def armG (μ₀ : Forest → ℝ) (t₀ : ℝ) (n : ℕ) (g : ℕ → Forest → ℝ) (t : ℕ → ℝ) : Forest → ℝ :=
   armDist (μ₀ ᵥ* kingmanTransition t₀) ((List.range n).map fun i => (g i, t i))
 
+/-- An arm without nodes: the forest entering at the bottom travels along the bottom edge. -/
 theorem armG_zero (μ₀ : Forest → ℝ) (t₀ : ℝ) (g : ℕ → Forest → ℝ) (t : ℕ → ℝ) :
     armG μ₀ t₀ 0 g t = μ₀ ᵥ* kingmanTransition t₀ := rfl
 
+/-- An arm with one more node on top. -/
 theorem armG_succ (μ₀ : Forest → ℝ) (t₀ : ℝ) (n : ℕ) (g : ℕ → Forest → ℝ) (t : ℕ → ℝ) :
     armG μ₀ t₀ (n + 1) g t = forestUnion (armG μ₀ t₀ n g t) (g n) ᵥ* kingmanTransition (t n) := by
   simp only [armG, List.range_succ, List.map_append, List.map_singleton, armDist,
@@ -51,11 +53,13 @@ theorem armG_congr (μ₀ : Forest → ℝ) (t₀ : ℝ) (n : ℕ) {g g' : ℕ �
   congr 1
   exact List.map_congr_left fun i hi => by rw [h i (List.mem_range.1 hi)]
 
+/-- The union of independent forests is additive in its second argument. -/
 theorem forestUnion_add_right {L : Type*} [Fintype L] [DecidableEq L]
     (μ ν ν' : Finset (Finset L) → ℝ) :
     forestUnion μ (ν + ν') = forestUnion μ ν + forestUnion μ ν' := by
   rw [forestUnion_comm, forestUnion_add_left, forestUnion_comm ν, forestUnion_comm ν']
 
+/-- The union of independent forests is homogeneous in its second argument. -/
 theorem forestUnion_smul_right {L : Type*} [Fintype L] [DecidableEq L] (c : ℝ)
     (μ ν : Finset (Finset L) → ℝ) :
     forestUnion μ (c • ν) = c • forestUnion μ ν := by
@@ -155,10 +159,13 @@ def armR (d q : ℕ) (W : ℕ → ℝ) (tR : ℝ) (μd : Forest → ℝ) (ν : �
   armG μd (if q = 0 then tR else W (d - 1)) q (fun i => ν (d - (i + 1)))
     fun i => if i + 1 = q then tR else W (d - (i + 1) - 1)
 
+/-- The left arm of `Phylogenetics.displayed_score` is `armL` of the singletons at the positions. -/
 theorem leftArm_eq_armL (p : ℕ) (W : ℕ → ℝ) (tL : ℝ) (pos : Fin 4 → ℕ) :
     leftArm p W tL pos =
       armL p W tL (Pi.single (posForest pos 0) 1) fun h => Pi.single (posForest pos h) 1 := rfl
 
+/-- The right arm of `Phylogenetics.displayed_score` is `armR` of the singletons at the
+positions. -/
 theorem rightArm_eq_armR (d q : ℕ) (W : ℕ → ℝ) (tR : ℝ) (pos : Fin 4 → ℕ) :
     rightArm d q W tR pos =
       armR d q W tR (Pi.single (posForest pos d) 1) fun h => Pi.single (posForest pos h) 1 := rfl
@@ -173,10 +180,12 @@ def cycleTop (γ : ℝ) (d p q : ℕ) (W : ℕ → ℝ) (tL tR : ℝ) (ν : ℕ 
     forestUnion (armL p W tL (Pi.single (forestBelow F A) 1) ν)
       (armR d q W tR (Pi.single (forestBelow F (roots F \ A)) 1) ν) G
 
+/-- The left arm reads the inputs at the positions `1, …, p` only. -/
 theorem armL_congr (p : ℕ) (W : ℕ → ℝ) (tL : ℝ) (μ₀ : Forest → ℝ) {ν ν' : ℕ → Forest → ℝ}
     (h : ∀ i, 1 ≤ i → i ≤ p → ν i = ν' i) : armL p W tL μ₀ ν = armL p W tL μ₀ ν' :=
   armG_congr _ _ _ _ fun i hi => h (i + 1) (by omega) (by omega)
 
+/-- The right arm reads the inputs at the positions `d - q, …, d - 1` only. -/
 theorem armR_congr (d q : ℕ) (W : ℕ → ℝ) (tR : ℝ) (μd : Forest → ℝ) {ν ν' : ℕ → Forest → ℝ}
     (hqd : q < d) (h : ∀ i, d - q ≤ i → i < d → ν i = ν' i) :
     armR d q W tR μd ν = armR d q W tR μd ν' :=
@@ -398,7 +407,8 @@ theorem sum_cycleTop_clusters (γ : ℝ) (d p q : ℕ) (W : ℕ → ℝ) (tL tR 
         · refine mem_union_left _ (mem_union_left _ (mem_biUnion.2 ⟨i - 1, by simp; omega, ?_⟩))
           rw [show i - 1 + 1 = i by omega]
           exact (hC i hi).1
-        · refine mem_union_left _ (mem_union_right _ (mem_biUnion.2 ⟨d - i - 1, by simp; omega, ?_⟩))
+        · refine mem_union_left _ (mem_union_right _
+            (mem_biUnion.2 ⟨d - i - 1, by simp; omega, ?_⟩))
           rw [show d - (d - i - 1 + 1) = i by omega]
           exact (hC i hi).1
     _ = _ := by rw [← Finset.sum_mul, hsum, one_mul]
@@ -474,6 +484,7 @@ take the side of `1 - γ` (position `d`). -/
 def posSplit (d : ℕ) (pos : Fin 4 → ℕ) (A : Finset (Fin 4)) (l : Fin 4) : ℕ :=
   if l ∈ (univ.filter fun l => pos l = 0) \ A then d else pos l
 
+/-- Away from the two ends `0` and `d`, `posSplit` keeps the positions. -/
 theorem posForest_posSplit {d : ℕ} {pos : Fin 4 → ℕ} (A : Finset (Fin 4)) {h : ℕ} (h0 : h ≠ 0)
     (hd : h ≠ d) : posForest (posSplit d pos A) h = posForest pos h := by
   unfold posForest posSplit
@@ -484,6 +495,7 @@ theorem posForest_posSplit {d : ℕ} {pos : Fin 4 → ℕ} (A : Finset (Fin 4)) 
   · exact ⟨fun e => absurd e.symm hd, fun e => absurd (hl.1.symm.trans e).symm h0⟩
   · rfl
 
+/-- At position `0`, `posSplit` keeps the lineages of `A`. -/
 theorem posForest_posSplit_zero {d : ℕ} (hd : d ≠ 0) {pos : Fin 4 → ℕ} {A : Finset (Fin 4)}
     (hA : A ⊆ univ.filter fun l => pos l = 0) :
     posForest (posSplit d pos A) 0 = A.image fun l => {l} := by
@@ -501,6 +513,7 @@ theorem posForest_posSplit_zero {d : ℕ} (hd : d ≠ 0) {pos : Fin 4 → ℕ} {
       exact hl ⟨e, hlA⟩
     · exact this
 
+/-- At position `d`, `posSplit` puts the lineages of the hybrid component outside `A`. -/
 theorem posForest_posSplit_d {d : ℕ} {pos : Fin 4 → ℕ} (hlt : ∀ l, pos l < d)
     (A : Finset (Fin 4)) :
     posForest (posSplit d pos A) d =
@@ -522,7 +535,8 @@ theorem cycleTop_posForest (γ : ℝ) (d p q : ℕ) (W : ℕ → ℝ) (tL tR : �
     cycleTop γ d p q W tL tR (fun h => Pi.single (posForest pos h) 1) =
       ∑ A ∈ (univ.filter fun l => pos l = 0).powerset,
         (γ ^ #A * (1 - γ) ^ #((univ.filter fun l => pos l = 0) \ A)) •
-          forestUnion (leftArm p W tL (posSplit d pos A)) (rightArm d q W tR (posSplit d pos A)) := by
+          forestUnion (leftArm p W tL (posSplit d pos A))
+            (rightArm d q W tR (posSplit d pos A)) := by
   set H := univ.filter fun l => pos l = 0 with hH
   have hd0 : d ≠ 0 := by have := hlt 0; omega
   have hP0 : posForest pos 0 = H.image fun l => {l} := rfl

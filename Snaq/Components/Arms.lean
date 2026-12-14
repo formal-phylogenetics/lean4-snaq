@@ -111,9 +111,11 @@ private theorem na_arm_double (f c : Fin 4 → ℕ) (hc : ∀ l, c l ≤ 1) (e e
 `h`. -/
 def dbl (W : ℕ → ℝ) (m : ℕ) : ℝ := if m % 2 = 0 then 0 else W (m / 2)
 
+/-- The even edges of the doubled path have length `0`. -/
 theorem dbl_even (W : ℕ → ℝ) (h : ℕ) : dbl W (2 * h) = 0 := by
   simp [dbl]
 
+/-- The edge `2h + 1` of the doubled path has the length of the edge `h`. -/
 theorem dbl_odd (W : ℕ → ℝ) (h : ℕ) : dbl W (2 * h + 1) = W h := by
   simp only [dbl]
   rw [ite_eq_right (by omega)]

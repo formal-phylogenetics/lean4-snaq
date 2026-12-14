@@ -223,6 +223,13 @@ import all Phylogenetics.Tree.Splice
 import all Phylogenetics.Tree.Splits
 import all Phylogenetics.Tree.SplitsEquivalence
 import all Phylogenetics.Tree.XTree
+import all Snaq.Components.Arms
+import all Snaq.Components.Context
+import all Snaq.Components.Defs
+import all Snaq.Components.Pairs
+import all Snaq.Components.Pendants
+import all Snaq.Components.Root
+import all Snaq.Components.Top
 import all Snaq.Defs
 import all Snaq.External.AllmanDegnanRhodes2011.Compute
 import all Snaq.External.AllmanDegnanRhodes2011.QuartetTrees

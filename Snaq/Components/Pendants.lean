@@ -11,10 +11,16 @@ import all Phylogenetics.NMSC.Level1.Consistency
 /-! # The subnetworks attached to a cycle, by position
 
 The forest at the top node of a cycle `Ω` is `Snaq.cycleTop` of the forests that the subnetworks
-attached to `Ω` (`Snaq.cyclePendants`) send to the cycle (`Snaq.forestDist_top_eq_cycleTop`): the
-input at the position `h` is the forest at the top of the pendant edge of the subnetwork at that
-position (`Snaq.pendDist`). The positions of `Snaq.cyclePendants` are those of
-`Phylogenetics.Net.Cycle.components`. -/
+attached to `Ω` (`Snaq.cyclePendants`, at the positions of `Phylogenetics.Net.Cycle.components`)
+send to the cycle: the input at the position `h` is the forest at the top of the pendant edge of the
+subnetwork there (`Snaq.pendDist`). A subnetwork with one sampled lineage sends it unchanged
+(`Snaq.pendDist_of_le_one`); one with two sends them apart with probability `Snaq.pairSep`, and
+coalesced otherwise (`Snaq.pendDist_of_pair`, `Snaq.pairSep_eq`).
+
+`Snaq.sum_top_eq_pairCycleCF`: for four taxa in the components of `Ω`, at most two per component,
+the expected score of the forest at the top node, with the lineages of the component of the root
+added as singletons, is `Snaq.pairCycleCF` with `π = 1` at the position of the component of the
+root. -/
 
 @[expose] public noncomputable section
 
@@ -31,15 +37,19 @@ variable {X : Type u} [DecidableEq X] {N : PNet X} (Ω : N.Cycle)
 
 /-! ### The subnetworks by position -/
 
+/-- There is one attached subnetwork, or the component of the root, per component. -/
 theorem cyclePendants_length : (cyclePendants Ω).length = Ω.size := by
   unfold cyclePendants Net.Cycle.size Net.Cycle.components
   split_ifs <;> simp
 
 omit [DecidableEq X] in
+/-- Position `0`: the network below the hybrid node. -/
 theorem cyclePendants_zero : (cyclePendants Ω).getD 0 none = some (Ω.ℓ, Ω.below) := by
   simp [cyclePendants]
 
 omit [DecidableEq X] in
+/-- Position `i + 1 ≤ p`: the subnetwork hanging from the node at height `i + 1` of
+`side₁`. -/
 theorem cyclePendants_side₁ {i : ℕ} (hi : i < Ω.side₁.nodes.length) :
     (cyclePendants Ω).getD (i + 1) none =
       some ((Ω.side₁.nodes.reverse[i]'(by simpa using hi)).2.1,
@@ -52,11 +62,14 @@ theorem cyclePendants_side₁ {i : ℕ} (hi : i < Ω.side₁.nodes.length) :
     List.getElem_map]
 
 omit [DecidableEq X] in
+/-- Position `p + 1`: the component of the root, if the top node of the cycle is not the root. -/
 theorem cyclePendants_root (h : Ω.top ≠ N) :
     (cyclePendants Ω).getD (Ω.side₁.nodes.length + 1) none = none := by
   rw [cyclePendants, ite_eq_right h, List.append_assoc, List.getD_append_right _ _ _ _ (by simp)]
   simp
 
+/-- Position `d - (i + 1)`: the subnetwork hanging from the node at height `i + 1` of
+`side₂`. -/
 theorem cyclePendants_side₂ {i : ℕ} (hi : i < Ω.side₂.nodes.length) :
     (cyclePendants Ω).getD (Ω.size - (i + 1)) none =
       some ((Ω.side₂.nodes.reverse[i]'(by simpa using hi)).2.1,
@@ -187,6 +200,7 @@ private theorem side₂_eq_armR (x : Fin 4 → X) (F : Forest) :
               Ω.side₁.nodes.length + 1 + (Ω.side₂.nodes.length - 1 - i) by omega,
             ncE_side₂ Ω hj]
 
+/-- The hybrid node receives the forest at the top of the child edge of the hybrid node. -/
 theorem pendDist_zero (x : Fin 4 → X) :
     pendDist Ω x 0 = Ω.below.forestDist x ᵥ* kingmanTransition Ω.ℓ := by
   rw [pendDist, cyclePendants_zero]
@@ -227,6 +241,7 @@ theorem forestDist_vecMul_supp (M : PNet X) (hM : M.leaves.Nodup) (x : Fin 4 →
   have hl' : x l ∈ M.leaves := by simpa [Net.taxa] using hl
   exact f2 (x l) hl' (by simp [sampledAt])
 
+/-- The forest at the top of an edge above a network is a probability distribution. -/
 theorem forestDist_vecMul_sum (M : PNet X) (hM : M.leaves.Nodup) (x : Fin 4 → X) (b : ℝ) :
     ∑ G, (M.forestDist x ᵥ* kingmanTransition b) G = 1 := by
   rw [np_sum_vecMul (fun F hF => by

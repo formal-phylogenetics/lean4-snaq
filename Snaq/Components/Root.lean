@@ -16,10 +16,11 @@ component of the root of a cycle whose top is `C`), the forest at the root of `C
 lineages, apart or coalesced. Coalesced, they decide the split; apart, the CF is read from the
 context of `C` with two lineages arriving apart at the leaf `none`, which defines
 `Snaq.rootPairSep`: it is `1 - (2/3) rootPairSep` if `{u, u'}` is `{0, 1}` or `{2, 3}`, and
-`(1/3) rootPairSep` otherwise (`Snaq.splitCF_context_apart`; the context treats the two lineages
+`(1/3) rootPairSep` otherwise (`Snaq.splitProb_of_swap`: the context treats the two lineages
 arriving at `none` alike). So the CF is `(1 - ρ) s + ρ E`, where `ρ = rootPairSep N C w w'`, `s` is
 the score of the cherry `{u, u'}` and `E` is the expected score of the forest at the root of `C`
-with the singletons of `u` and `u'` added (`Snaq.quartetCF_eq_root_pair`). -/
+with the singletons of `u` and `u'` added (`Snaq.quartetCF_eq_root_pair`). `Snaq.pairCycleCF_update`
+splits `pairCycleCF` in the same way at the position of a pair. -/
 
 @[expose] public noncomputable section
 
@@ -36,18 +37,19 @@ local notation "Forest" => Finset (Finset (Fin 4))
 
 /-- The probability that the unrooted gene tree has the split `S | Sᶜ`, when the forest with
 distribution `μ` enters the population above the root. -/
-def splitCF (S : Finset (Fin 4)) (μ : Forest → ℝ) : ℝ :=
+def splitProb (S : Finset (Fin 4)) (μ : Forest → ℝ) : ℝ :=
   ∑ G, if S ∈ unroot G then (μ ᵥ* kingmanAbsorption) G else 0
 
-theorem quartetCF_eq_splitCF {X : Type u} [DecidableEq X] (N : PNet X) (x : Fin 4 → X) :
-    N.quartetCF (x 0) (x 1) (x 2) (x 3) = splitCF {0, 1} (N.forestDist x) := by
-  unfold Phylogenetics.Net.quartetCF Phylogenetics.Net.geneTreeDist splitCF
+/-- The quartet CF is the probability of the split `{0, 1} | {2, 3}`. -/
+theorem quartetCF_eq_splitProb {X : Type u} [DecidableEq X] (N : PNet X) (x : Fin 4 → X) :
+    N.quartetCF (x 0) (x 1) (x 2) (x 3) = splitProb {0, 1} (N.forestDist x) := by
+  unfold Phylogenetics.Net.quartetCF Phylogenetics.Net.geneTreeDist splitProb
   rw [vec_four_eq]
 
-/-- `splitCF` is linear. -/
-theorem splitCF_vecMul (S : Finset (Fin 4)) (μ : Forest → ℝ)
-    (M : Matrix Forest Forest ℝ) : splitCF S (μ ᵥ* M) = ∑ F, μ F * splitCF S (M F) := by
-  simp only [splitCF, Finset.mul_sum, mul_ite, mul_zero]
+/-- `splitProb` is linear. -/
+theorem splitProb_vecMul (S : Finset (Fin 4)) (μ : Forest → ℝ)
+    (M : Matrix Forest Forest ℝ) : splitProb S (μ ᵥ* M) = ∑ F, μ F * splitProb S (M F) := by
+  simp only [splitProb, Finset.mul_sum, mul_ite, mul_zero]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun G _ => ?_
   split_ifs
@@ -56,8 +58,8 @@ theorem splitCF_vecMul (S : Finset (Fin 4)) (μ : Forest → ℝ)
   · simp
 
 /-- A split and its complement are the same split. -/
-theorem splitCF_compl (S : Finset (Fin 4)) (μ : Forest → ℝ) : splitCF Sᶜ μ = splitCF S μ := by
-  unfold splitCF
+theorem splitProb_compl (S : Finset (Fin 4)) (μ : Forest → ℝ) : splitProb Sᶜ μ = splitProb S μ := by
+  unfold splitProb
   refine Finset.sum_congr rfl fun G _ => ?_
   have h : Sᶜ ∈ unroot G ↔ S ∈ unroot G := by
     rw [mem_unroot, mem_unroot, compl_compl]
@@ -65,17 +67,18 @@ theorem splitCF_compl (S : Finset (Fin 4)) (μ : Forest → ℝ) : splitCF Sᶜ 
   simp only [h]
 
 /-- **Relabelling the lineages** relabels the split. -/
-theorem splitCF_relabel (τ : Equiv.Perm (Fin 4)) (S : Finset (Fin 4)) {μ μ' : Forest → ℝ}
+theorem splitProb_relabel (τ : Equiv.Perm (Fin 4)) (S : Finset (Fin 4)) {μ μ' : Forest → ℝ}
     (h : ∀ H, μ' (relabelFamily τ H) = μ H) :
-    splitCF S μ' = splitCF (S.map τ.symm.toEmbedding) μ := by
-  unfold splitCF
+    splitProb S μ' = splitProb (S.map τ.symm.toEmbedding) μ := by
+  unfold splitProb
   rw [← Equiv.sum_comp (relabelFamilyEquiv τ)]
   refine Finset.sum_congr rfl fun G _ => ?_
   simp only [relabelFamilyEquiv_apply, unroot_relabelFamily, mem_relabelFamily]
   rw [np_vecMul_relabel τ h (kingmanAbsorption_relabelFamily τ) G]
 
 /-- On a complete good tree, the three splits of the four lineages have total score `1`. -/
-private theorem unroot_three {G : Forest} (hG : IsGoodForest G) (huniv : (univ : Finset (Fin 4)) ∈ G) :
+private theorem unroot_three {G : Forest} (hG : IsGoodForest G)
+    (huniv : (univ : Finset (Fin 4)) ∈ G) :
     (if ({0, 1} : Finset (Fin 4)) ∈ unroot G then (1 : ℝ) else 0) +
       (if ({0, 2} : Finset (Fin 4)) ∈ unroot G then 1 else 0) +
         (if ({0, 3} : Finset (Fin 4)) ∈ unroot G then 1 else 0) = 1 := by
@@ -111,9 +114,9 @@ private theorem unroot_three {G : Forest} (hG : IsGoodForest G) (huniv : (univ :
 
 /-- For a probability distribution on good forests of the four lineages, the three splits have
 total probability `1`. -/
-theorem splitCF_three {μ : Forest → ℝ}
+theorem splitProb_three {μ : Forest → ℝ}
     (hsupp : ∀ G, μ G ≠ 0 → IsGoodForest G ∧ lineages G = univ) (hsum : ∑ G, μ G = 1) :
-    splitCF {0, 1} μ + splitCF {0, 2} μ + splitCF {0, 3} μ = 1 := by
+    splitProb {0, 1} μ + splitProb {0, 2} μ + splitProb {0, 3} μ = 1 := by
   have hfinal : ∀ G G', μ G ≠ 0 → kingmanAbsorption G G' ≠ 0 →
       IsGoodForest G' ∧ (univ : Finset (Fin 4)) ∈ G' := by
     intro G G' hG hG'
@@ -128,7 +131,7 @@ theorem splitCF_three {μ : Forest → ℝ}
     refine ⟨h1, ?_⟩
     have := lineages_mem_of_card_roots_eq_one (h4 hne)
     rwa [h3, g2] at this
-  unfold splitCF
+  unfold splitProb
   simp only [← Finset.sum_add_distrib]
   have hterm : ∀ G', ((if ({0, 1} : Finset (Fin 4)) ∈ unroot G' then
       (μ ᵥ* kingmanAbsorption) G' else 0) +
@@ -160,10 +163,10 @@ theorem splitCF_three {μ : Forest → ℝ}
 /-- **A coalesced pair decides the split.** For a probability distribution on good forests of the
 four lineages that contain the cluster `C` of two lineages, the probability of the split
 `{0, 1} | {2, 3}` is `1` if `C` is `{0, 1}` or `{2, 3}`, and `0` otherwise. -/
-theorem splitCF_coalesced {μ : Forest → ℝ} {C : Finset (Fin 4)} (hC : #C = 2)
+theorem splitProb_coalesced {μ : Forest → ℝ} {C : Finset (Fin 4)} (hC : #C = 2)
     (hsupp : ∀ G, μ G ≠ 0 → IsGoodForest G ∧ C ∈ G ∧ lineages G = univ)
     (hsum : ∑ G, μ G = 1) :
-    splitCF {0, 1} μ = if C = {0, 1} ∨ C = {2, 3} then 1 else 0 := by
+    splitProb {0, 1} μ = if C = {0, 1} ∨ C = {2, 3} then 1 else 0 := by
   set v : ℝ := if C = {0, 1} ∨ C = {2, 3} then 1 else 0 with hv
   have hrow : ∀ G, μ G ≠ 0 → ∑ G', (if ({0, 1} : Finset (Fin 4)) ∈ unroot G' then
       kingmanAbsorption G G' else 0) = v := by
@@ -191,7 +194,7 @@ theorem splitCF_coalesced {μ : Forest → ℝ} {C : Finset (Fin 4)} (hC : #C = 
           kingmanAbsorption G G' else 0) := by
     intro G'
     split_ifs <;> simp [vecMul, dotProduct]
-  unfold splitCF
+  unfold splitProb
   rw [Finset.sum_congr rfl fun G' _ => hswap G', Finset.sum_comm]
   calc ∑ G, ∑ G', μ G * (if ({0, 1} : Finset (Fin 4)) ∈ unroot G' then
         kingmanAbsorption G G' else 0) = ∑ G, μ G * v := by
@@ -218,18 +221,18 @@ theorem card_two_cases : ∀ B : Finset (Fin 4), #B = 2 → B = {0, 1} ∨ B = {
 /-- **The splits of a context with two lineages apart at `none`.** If the distribution `μ` of the
 gene trees' forests is a probability distribution on good forests of the four lineages, symmetric
 under the exchange of the lineages `2` and `3`, then a split other than `{0, 1} | {2, 3}` has
-probability `(1 - splitCF {0, 1} μ) / 2`. -/
-theorem splitCF_of_swap {μ : Forest → ℝ}
+probability `(1 - splitProb {0, 1} μ) / 2`. -/
+theorem splitProb_of_swap {μ : Forest → ℝ}
     (hsupp : ∀ G, μ G ≠ 0 → IsGoodForest G ∧ lineages G = univ) (hsum : ∑ G, μ G = 1)
     (hswap : ∀ H, μ (relabelFamily (Equiv.swap 2 3) H) = μ H) {B : Finset (Fin 4)}
     (hB : #B = 2) :
-    splitCF B μ = if B = {0, 1} ∨ B = {2, 3} then splitCF {0, 1} μ else
-      (1 - splitCF {0, 1} μ) / 2 := by
-  have h3 := splitCF_three hsupp hsum
-  have hs : splitCF {0, 2} μ = splitCF {0, 3} μ := by
-    rw [splitCF_relabel (Equiv.swap 2 3) {0, 2} hswap]
+    splitProb B μ = if B = {0, 1} ∨ B = {2, 3} then splitProb {0, 1} μ else
+      (1 - splitProb {0, 1} μ) / 2 := by
+  have h3 := splitProb_three hsupp hsum
+  have hs : splitProb {0, 2} μ = splitProb {0, 3} μ := by
+    rw [splitProb_relabel (Equiv.swap 2 3) {0, 2} hswap]
     congr 1
-  have hc : ∀ S : Finset (Fin 4), splitCF Sᶜ μ = splitCF S μ := fun S => splitCF_compl S μ
+  have hc : ∀ S : Finset (Fin 4), splitProb Sᶜ μ = splitProb S μ := fun S => splitProb_compl S μ
   rcases card_two_cases B hB with rfl | rfl | rfl | rfl | rfl | rfl
   · simp
   · rw [ite_eq_left (Or.inr rfl), show ({2, 3} : Finset (Fin 4)) = {0, 1}ᶜ by decide, hc]
@@ -242,6 +245,7 @@ theorem splitCF_of_swap {μ : Forest → ℝ}
   · rw [ite_eq_right (by decide), show ({1, 2} : Finset (Fin 4)) = {0, 3}ᶜ by decide, hc]
     linarith
 
+/-- Relabelling a set of lineages back and forth. -/
 theorem map_eq_iff_eq_map_symm (τ : Equiv.Perm (Fin 4)) (S T : Finset (Fin 4)) :
     S = T.map τ.symm.toEmbedding ↔ S.map τ.toEmbedding = T := by
   constructor
@@ -274,6 +278,7 @@ def rootForest (w w' : X) : Option X → Forest
   | some z => ((if z = w then {0} else ∅) ∪ (if z = w' then {1} else ∅) : Finset (Fin 4)).image
       fun l => {l}
 
+/-- `Snaq.rootInput` holds the deterministic forests `rootForest`. -/
 theorem rootInput_eq (w w' : X) : rootInput w w' = fun o => Pi.single (rootForest w w' o) 1 := by
   funext o
   cases o with
@@ -283,6 +288,7 @@ theorem rootInput_eq (w w' : X) : rootInput w w' = fun o => Pi.single (rootFores
     congr 1
     split_ifs <;> simp
 
+/-- The forests of `rootForest` are good. -/
 theorem rootForest_good (w w' : X) (o : Option X) : IsGoodForest (rootForest w w' o) := by
   cases o with
   | none =>
@@ -292,10 +298,12 @@ theorem rootForest_good (w w' : X) (o : Option X) : IsGoodForest (rootForest w w
     exact isGoodForest_singletons _
   | some z => exact isGoodForest_singletons _
 
+/-- The leaves `some z` of the context hold lineages among `0` and `1`. -/
 theorem lineages_rootForest_some (w w' z : X) : lineages (rootForest w w' (some z)) ⊆ {0, 1} := by
   simp only [rootForest, lineages_image_singleton]
   split_ifs <;> decide
 
+/-- Distinct leaves of the context hold disjoint lineages. -/
 theorem rootForest_disjoint (w w' : X) {a b : Option X} (hab : a ≠ b) :
     Disjoint (lineages (rootForest w w' a)) (lineages (rootForest w w' b)) := by
   have h23 : lineages ({{2}, {3}} : Forest) = {2, 3} := by decide
@@ -318,6 +326,7 @@ theorem rootForest_disjoint (w w' : X) {a b : Option X} (hab : a ≠ b) :
       simp only [mem_union] at hl hl'
       split_ifs at hl hl' <;> simp_all
 
+/-- Exchanging the lineages `2` and `3` fixes the forests of `rootForest`. -/
 theorem rootForest_swap (w w' : X) (o : Option X) :
     relabelFamily (Equiv.swap 2 3) (rootForest w w' o) = rootForest w w' o := by
   cases o with
@@ -330,8 +339,8 @@ theorem rootForest_swap (w w' : X) (o : Option X) :
     simp only [mem_insert, mem_singleton] at this
     rcases this with rfl | rfl <;> decide
 
-/-- The forests of the leaves `some z` of the context, relabelled by `τ` (`τ 0 = u`, `τ 1 = u'`): the
-singletons of `u` at `w` and of `u'` at `w'`. -/
+/-- The forests of the leaves `some z` of the context, relabelled by `τ` (`τ 0 = u`, `τ 1 = u'`):
+the singletons of `u` at `w` and of `u'` at `w'`. -/
 theorem relabel_rootForest_some {w w' : X} (hww : w ≠ w') (τ : Equiv.Perm (Fin 4)) {u u' : Fin 4}
     (hτ0 : τ 0 = u) (hτ1 : τ 1 = u') (z : X) :
     relabelFamily τ (rootForest w w' (some z)) =
@@ -345,6 +354,7 @@ theorem relabel_rootForest_some {w w' : X} (hww : w ≠ w') (τ : Equiv.Perm (Fi
   · simp [hτ1]
   · simp
 
+/-- Each of the four lineages is held by a leaf of the context. -/
 theorem mem_lineages_rootForest (w w' : X) (hww : w ≠ w') :
     0 ∈ lineages (rootForest w w' (some w)) ∧ 1 ∈ lineages (rootForest w w' (some w')) ∧
       2 ∈ lineages (rootForest w w' none) ∧ 3 ∈ lineages (rootForest w w' none) := by
@@ -463,7 +473,7 @@ theorem quartetCF_eq_root_pair {X : Type u} [DecidableEq X] (N : PNet X) (hN : N
   have hTpair := dist_pair hvv.ne hTsupp hTsum
   set σ := T (apartF v v') with hσ
   -- coalesced at the root of `C`: the cluster `{v, v'}` decides the split
-  have hφm : splitCF {0, 1} (Mat (mergedF v v')) =
+  have hφm : splitProb {0, 1} (Mat (mergedF v v')) =
       if ({v, v'} : Finset (Fin 4)) = {0, 1} ∨ ({v, v'} : Finset (Fin 4)) = {2, 3} then 1
         else 0 := by
     have hlinm : lineages (mergedF v v') = {v, v'} := (na_merged_good hvv.ne).2
@@ -473,7 +483,7 @@ theorem quartetCF_eq_root_pair {X : Type u} [DecidableEq X] (N : PNet X) (hN : N
       | none => exact (na_merged_good hvv.ne).1
       | some z => exact isGoodForest_singletons _
     rw [hMF]
-    refine splitCF_coalesced (card_pair hvv.ne) (fun G hG => ?_)
+    refine splitProb_coalesced (card_pair hvv.ne) (fun G hG => ?_)
       (Net.forestDistOf_single_sum K hKnd _ hgood (hdisjK _ hlinm.le))
     obtain ⟨g1, g2, g3⟩ := Net.forestDistOf_single_support K hKnd _ hgood
       (hdisjK _ hlinm.le) hG
@@ -571,10 +581,10 @@ theorem quartetCF_eq_root_pair {X : Type u} [DecidableEq X] (N : PNet X) (hN : N
             · exact absurd h (notMem_empty _)
       show sampledAt x z = _
       rw [sampledAt, hS, relabel_rootForest_some hxuu τ hτ0 hτ1 z]
-  have hφa : splitCF {0, 1} (Mat (apartF v v')) =
-      splitCF (({0, 1} : Finset (Fin 4)).map τ.symm.toEmbedding) std := by
+  have hφa : splitProb {0, 1} (Mat (apartF v v')) =
+      splitProb (({0, 1} : Finset (Fin 4)).map τ.symm.toEmbedding) std := by
     rw [hMF, hrel]
-    exact splitCF_relabel τ {0, 1} fun H =>
+    exact splitProb_relabel τ {0, 1} fun H =>
       Net.forestDistOf_relabel τ (rootInput (x u) (x u')) K H
   have hB : #(({0, 1} : Finset (Fin 4)).map τ.symm.toEmbedding) = 2 := by
     rw [card_map]
@@ -594,7 +604,7 @@ theorem quartetCF_eq_root_pair {X : Type u} [DecidableEq X] (N : PNet X) (hN : N
       rw [eq_comm, map_eq_iff_eq_map_symm, hm23, ← hvc, compl_eq_comm,
         show ({0, 1} : Finset (Fin 4))ᶜ = {2, 3} by decide, eq_comm]
     exact or_congr e1 e2
-  have hrps : rootPairSep N C (x u) (x u') = 3 / 2 * (1 - splitCF {0, 1} std) := rfl
+  have hrps : rootPairSep N C (x u) (x u') = 3 / 2 * (1 - splitProb {0, 1} std) := rfl
   -- the expected score with `u` and `u'` added at the root of `C`
   have hE' : ∑ F, forestUnion T (Pi.single (apartF u u') 1) F * quartetScore F =
       σ * (1 / 3) + (1 - σ) * (if ({v, v'} : Finset (Fin 4)) = {0, 1} ∨
@@ -612,11 +622,12 @@ theorem quartetCF_eq_root_pair {X : Type u} [DecidableEq X] (N : PNet X) (hN : N
     exact this
   -- the quartet CF
   have hCF : N.quartetCF (x 0) (x 1) (x 2) (x 3) =
-      σ * splitCF {0, 1} (Mat (apartF v v')) + (1 - σ) * splitCF {0, 1} (Mat (mergedF v v')) := by
-    rw [quartetCF_eq_splitCF, forestDist_eq_punch N C x, ← hKdef, hMat, splitCF_vecMul, ← hT]
+      σ * splitProb {0, 1} (Mat (apartF v v')) +
+        (1 - σ) * splitProb {0, 1} (Mat (mergedF v v')) := by
+    rw [quartetCF_eq_splitProb, forestDist_eq_punch N C x, ← hKdef, hMat, splitProb_vecMul, ← hT]
     conv_lhs => rw [hTpair]
     rw [sum_two_point]
-  rw [hCF, hφa, splitCF_of_swap hstdsupp hstdsum hstdswap hB, hφm, hE', hps, hrps]
+  rw [hCF, hφa, splitProb_of_swap hstdsupp hstdsum hstdswap hB, hφm, hE', hps, hrps]
   by_cases hmj : ({u, u'} : Finset (Fin 4)) = {0, 1} ∨ ({u, u'} : Finset (Fin 4)) = {2, 3}
   · rw [ite_eq_left (hmaj.2 hmj), ite_eq_left hmj]
     ring
@@ -630,7 +641,7 @@ theorem compl_major_iff : ∀ C : Finset (Fin 4),
     (Cᶜ = {0, 1} ∨ Cᶜ = {2, 3}) ↔ (C = {0, 1} ∨ C = {2, 3}) := by
   decide
 
-/-- The score of a quartet with the cherry at position `r` and its complement. -/
+/-- Adding a forest of singletons does not change the score of a forest. -/
 theorem quartetScore_union_sing {F R : Forest} (hR : ∀ D ∈ R, #D = 1) :
     quartetScore (F ∪ R) = quartetScore F := by
   have h01 : ({0, 1} : Finset (Fin 4)) ∈ F ∪ R ↔ ({0, 1} : Finset (Fin 4)) ∈ F :=
@@ -717,7 +728,8 @@ theorem pairCycleCF_update (d : ℕ) (γ : ℝ) (w π : ℕ → ℝ) (pos : Fin 
     rcases mem_insert.1 hi with rfl | hi
     · exact h
     · have hir : i ≠ r := ne_of_mem_erase (hM hi)
-      have hi2 : #(univ.filter fun l => pos l = i) = 2 := (mem_filter.1 (mem_of_mem_erase (hM hi))).2
+      have hi2 : #(univ.filter fun l => pos l = i) = 2 :=
+        (mem_filter.1 (mem_of_mem_erase (hM hi))).2
       have hc : (univ.filter fun l => pos l = i) = (univ.filter fun l => pos l = r)ᶜ := by
         refine eq_of_subset_of_card_le (fun l hl => mem_compl.2 fun hl' => hir ?_) ?_
         · exact (mem_filter.1 hl).2.symm.trans (mem_filter.1 hl').2
