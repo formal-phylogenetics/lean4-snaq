@@ -22,7 +22,7 @@ local notation "PNet" => Phylogenetics.Net
 
 /-- The separation of the two taxa of a cherry with pendant edges `1`, at the top of an edge of
 length `b` above it, in either order: `e^{-b}`. -/
-theorem pairSep_cherry {X : Type*} [DecidableEq X] {a a' : X} (h : a ≠ a') (b : ℝ) :
+theorem pairSep_cherry_both {X : Type*} [DecidableEq X] {a a' : X} (h : a ≠ a') (b : ℝ) :
     pairSep (.tree 1 (.leaf a) 1 (.leaf a')) b a a' = exp (-b) ∧
       pairSep (.tree 1 (.leaf a) 1 (.leaf a')) b a' a = exp (-b) := by
   have hl : ∀ (s : Fin 2 → X) (x : X),
@@ -276,10 +276,10 @@ theorem ib_quartetCF {t : ℝ} (ht : 0 < t) (x : Fin 4 → Fin 5) (hx : Function
       simp only [ibSep, show ibPos 1 = 1 from rfl, show ibPos 2 = 1 from rfl,
         show ibPos 3 = 2 from rfl, show ibPos 4 = 2 from rfl, List.getD_cons_succ,
         List.getD_cons_zero, ite_true, show (2 : ℕ) ≠ 1 from by decide, ite_false]
-    · exact (pairSep_cherry (by decide) _).1.symm
-    · exact (pairSep_cherry (by decide) _).2.symm
-    · exact (pairSep_cherry (by decide) _).1.symm
-    · exact (pairSep_cherry (by decide) _).2.symm
+    · exact (pairSep_cherry_both (by decide) _).1.symm
+    · exact (pairSep_cherry_both (by decide) _).2.symm
+    · exact (pairSep_cherry_both (by decide) _).1.symm
+    · exact (pairSep_cherry_both (by decide) _).2.symm
   have hπ₂ : ∀ l l', l < l' → ibPos (x l) = ibPos (x l') →
       ibSep (exp (-t)) (exp (-ibLen)) (ibPos (x l)) =
         cyclePairSep (ibCycle₂ t) (ibPos (x l)) (x l) (x l') := by
@@ -295,10 +295,10 @@ theorem ib_quartetCF {t : ℝ} (ht : 0 < t) (x : Fin 4 → Fin 5) (hx : Function
       simp only [ibSep, show ibPos 1 = 1 from rfl, show ibPos 2 = 1 from rfl,
         show ibPos 3 = 2 from rfl, show ibPos 4 = 2 from rfl, List.getD_cons_succ,
         List.getD_cons_zero, ite_true, show (2 : ℕ) ≠ 1 from by decide, ite_false]
-    · exact (pairSep_cherry (by decide) _).1.symm
-    · exact (pairSep_cherry (by decide) _).2.symm
-    · exact (pairSep_cherry (by decide) _).1.symm
-    · exact (pairSep_cherry (by decide) _).2.symm
+    · exact (pairSep_cherry_both (by decide) _).1.symm
+    · exact (pairSep_cherry_both (by decide) _).2.symm
+    · exact (pairSep_cherry_both (by decide) _).1.symm
+    · exact (pairSep_cherry_both (by decide) _).2.symm
   constructor
   · rw [quartetCF_eq_pairCycleCF (ibNet t) (ibNet_A1 ht).1 (ibCycle t) x hx _
       (fun l => hs ▸ hpos l) hmem htwo _ hπ, hs, pairCycleCF_eq_x,
