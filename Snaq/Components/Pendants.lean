@@ -385,4 +385,302 @@ theorem pairSep_eq (M : PNet X) (hM : M.leaves.Nodup) (x : Fin 4 → X) {l l' : 
         mul_zero, add_zero]
     simp [h0]
 
+/-- A subnetwork from which at most one lineage is sampled sends it unchanged. -/
+theorem pendDist_of_le_one (x : Fin 4 → X) (pos : Fin 4 → ℕ) {h : ℕ} {b : ℝ} {M : PNet X}
+    (hM : (cyclePendants Ω).getD h none = some (b, M))
+    (hT : (univ.filter fun l => x l ∈ M.taxa) = univ.filter fun l => pos l = h)
+    (h1 : #(univ.filter fun l => pos l = h) ≤ 1) :
+    pendDist Ω x h = Pi.single (posForest pos h) 1 := by
+  rw [pendDist, hM]
+  show M.forestDist x ᵥ* kingmanTransition b = _
+  rw [Net.forestDist_of_card_le_one M x (hT ▸ h1)]
+  have hF : M.sampledForest x = posForest pos h := by
+    unfold Net.sampledForest posForest
+    rw [hT]
+  rw [hF]
+  exact single_vecMul_kingmanTransition (isGoodForest_singletons _).1
+    ((card_le_card (roots_subset _)).trans (card_image_le.trans h1)) b
+
+/-- A subnetwork from which two lineages `l ≠ l'` are sampled sends them apart with probability
+`pairSep`, and coalesced otherwise. -/
+theorem pendDist_of_pair (x : Fin 4 → X) (pos : Fin 4 → ℕ) {h : ℕ} {b : ℝ} {M : PNet X}
+    (hM : (cyclePendants Ω).getD h none = some (b, M)) (hMnd : M.leaves.Nodup) {l l' : Fin 4}
+    (hll : l ≠ l') (hT : (univ.filter fun i => x i ∈ M.taxa) = {l, l'})
+    (hpos : (univ.filter fun i => pos i = h) = {l, l'}) :
+    pendDist Ω x h = pairSep M b (x l) (x l') • Pi.single (posForest pos h) 1 +
+      (1 - pairSep M b (x l) (x l')) •
+        Pi.single (insert (univ.filter fun i => pos i = h) (posForest pos h)) 1 := by
+  have hP : posForest pos h = apartF l l' := by
+    unfold posForest
+    rw [hpos]
+  rw [hP, hpos, pendDist, hM]
+  show M.forestDist x ᵥ* kingmanTransition b = _
+  have hsupp : ∀ G, (M.forestDist x ᵥ* kingmanTransition b) G ≠ 0 →
+      IsGoodForest G ∧ apartF l l' ⊆ G ∧ lineages G = {l, l'} := fun G hG => by
+    have := forestDist_vecMul_supp M hMnd x b hG
+    rw [hT] at this
+    exact this
+  rw [← pairSep_eq M hMnd x hll hT b]
+  exact dist_pair hll hsupp (forestDist_vecMul_sum M hMnd x b)
+
+/-- `Snaq.pairCycleCF` without its `let`s. -/
+theorem pairCycleCF_def (d : ℕ) (γ : ℝ) (w : ℕ → ℝ) (π : ℕ → ℝ) (pos : Fin 4 → ℕ) :
+    pairCycleCF d γ w π pos =
+      ∑ M ∈ ((univ.image pos).filter fun i => #(univ.filter fun l => pos l = i) = 2).powerset,
+        (∏ i ∈ M, (1 - π i)) *
+          (∏ i ∈ ((univ.image pos).filter fun i => #(univ.filter fun l => pos l = i) = 2) \ M,
+            π i) *
+          if M.Nonempty then
+            (if ∃ i ∈ M, (univ.filter fun l => pos l = i) = {0, 1} ∨
+              (univ.filter fun l => pos l = i) = {2, 3} then 1 else 0)
+          else
+            ∑ A ∈ (univ.filter fun l => pos l = 0).powerset,
+              γ ^ #A * (1 - γ) ^ #((univ.filter fun l => pos l = 0) \ A) *
+                pathCF w (posSplit d pos A 0) (posSplit d pos A 1) (posSplit d pos A 2)
+                  (posSplit d pos A 3) := rfl
+
+/-- The shape of the displayed trees of `Ω`: its size, and the edges at the top node. -/
+private theorem cycle_shape :
+    (Ω.top = N → Ω.size = Ω.side₁.nodes.length + Ω.side₂.nodes.length + 1 ∧
+      ncTopLen Ω.side₁ + ncTopLen Ω.side₂ = Ω.edgeLen Ω.side₁.nodes.length) ∧
+    (Ω.top ≠ N → Ω.size = Ω.side₁.nodes.length + Ω.side₂.nodes.length + 2 ∧
+      ncTopLen Ω.side₁ = Ω.edgeLen Ω.side₁.nodes.length ∧
+      ncTopLen Ω.side₂ = Ω.edgeLen (Ω.side₁.nodes.length + 1)) := by
+  refine ⟨fun h => ⟨Net.Cycle.size_of_top_eq Ω h, ?_⟩, fun h => ⟨Net.Cycle.size_of_top_ne Ω h, ?_⟩⟩
+  · rw [nc_edgeLen_of_eq_p Ω h, ncE_p, ncE_p1]
+  · rw [nc_edgeLen_of_ne Ω h, nc_edgeLen_of_ne Ω h, ncE_p, ncE_p1]
+    exact ⟨rfl, rfl⟩
+
+/-- A set of two of the lineages, in increasing order. -/
+theorem exists_lt_of_card_eq_two {T : Finset (Fin 4)} (h : #T = 2) :
+    ∃ l l', l < l' ∧ T = {l, l'} := by
+  obtain ⟨a, b, hab, rfl⟩ := card_eq_two.1 h
+  rcases lt_or_gt_of_ne hab with h' | h'
+  · exact ⟨a, b, h', rfl⟩
+  · exact ⟨b, a, h', pair_comm a b⟩
+
+open Classical in
+/-- **The expected score at the top node of a cycle, up to two taxa per component.** For four
+distinct taxa in the components of `Ω`, at most two per component, the expected score of the forest
+at the top node of `Ω`, with the singletons of the lineages of the component of the root added, is
+`pairCycleCF`, when the separations `π` are those of the pairs of the attached subnetworks and `π`
+is `1` at the position of the component of the root. -/
+theorem sum_top_eq_pairCycleCF (hN : N.leaves.Nodup) (x : Fin 4 → X) (pos : Fin 4 → ℕ)
+    (hpos : ∀ l, pos l < Ω.size) (hmem : ∀ l, x l ∈ Ω.component (pos l))
+    (htwo : ∀ i, #(univ.filter fun l => pos l = i) ≤ 2) (π : ℕ → ℝ)
+    (hπ : ∀ l l', l < l' → pos l = pos l' → (Ω.top = N ∨ pos l ≠ Ω.side₁.nodes.length + 1) →
+      π (pos l) = cyclePairSep Ω (pos l) (x l) (x l'))
+    (hπr : Ω.top ≠ N → #(univ.filter fun l => pos l = Ω.side₁.nodes.length + 1) = 2 →
+      π (Ω.side₁.nodes.length + 1) = 1) :
+    ∑ F, forestUnion (Ω.top.forestDist x)
+        (Pi.single (if Ω.top = N then ∅ else posForest pos (Ω.side₁.nodes.length + 1)) 1) F *
+        quartetScore F = pairCycleCF Ω.size Ω.γ Ω.edgeLen π pos := by
+  rw [pairCycleCF_def]
+  set p := Ω.side₁.nodes.length with hp
+  set q := Ω.side₂.nodes.length with hq
+  set d := Ω.size with hd
+  set at_ : ℕ → Finset (Fin 4) := fun i => univ.filter fun l => pos l = i with hat
+  set R : Forest := if Ω.top = N then ∅ else posForest pos (p + 1) with hR
+  obtain ⟨hsh1, hsh2⟩ := cycle_shape Ω
+  have hsize : (Ω.top = N ∧ d = p + q + 1) ∨ (Ω.top ≠ N ∧ d = p + q + 2) := by
+    by_cases h : Ω.top = N
+    · exact Or.inl ⟨h, (hsh1 h).1⟩
+    · exact Or.inr ⟨h, (hsh2 h).1⟩
+  have hpq : p + 1 ≤ d - q := by rcases hsize with ⟨-, h⟩ | ⟨-, h⟩ <;> omega
+  have hqd : q < d := by omega
+  -- the positions read by `cycleTop` are those of the attached subnetworks
+  have hread : ∀ h, (h = 0 ∨ (1 ≤ h ∧ h ≤ p) ∨ (d - q ≤ h ∧ h < d)) ↔
+      (h < d ∧ (Ω.top = N ∨ h ≠ p + 1)) := by
+    intro h
+    rcases hsize with ⟨ht, h'⟩ | ⟨ht, h'⟩
+    · simp only [ht, true_or, and_true]
+      omega
+    · simp only [ht, false_or]
+      omega
+  have hcomp : ∀ l h, x l ∈ Ω.component h ↔ pos l = h := fun l h =>
+    ⟨fun hm => by
+      by_contra hne
+      exact disjoint_left.1 (Net.Cycle.component_disjoint Ω hN hne) (hmem l) hm,
+     fun he => he ▸ hmem l⟩
+  have hpend : ∀ h, h < d → (Ω.top = N ∨ h ≠ p + 1) →
+      ∃ b M, (cyclePendants Ω).getD h none = some (b, M) := by
+    intro h hh hr
+    rcases (hread h).2 ⟨hh, hr⟩ with rfl | ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · exact ⟨_, _, cyclePendants_zero Ω⟩
+    · obtain ⟨i, rfl⟩ : ∃ i, h = i + 1 := ⟨h - 1, by omega⟩
+      exact ⟨_, _, cyclePendants_side₁ Ω (by omega)⟩
+    · have := cyclePendants_side₂ Ω (i := d - h - 1) (by omega)
+      rw [show Ω.size - (d - h - 1 + 1) = h by omega] at this
+      exact ⟨_, _, this⟩
+  have hTaxa : ∀ h b M, h < d → (cyclePendants Ω).getD h none = some (b, M) →
+      (univ.filter fun l => x l ∈ M.taxa) = at_ h := by
+    intro h b M hh hM
+    have hc := component_eq_cyclePendants Ω hh
+    rw [hM] at hc
+    ext l
+    simp only [mem_filter, mem_univ, true_and, hat]
+    rw [← hcomp l h, hc]
+    rfl
+  -- the inputs: a mixture at the positions of the pairs
+  set Q := (univ.image pos).filter fun i => #(at_ i) = 2 with hQ
+  set α : ℕ → Forest → ℝ := fun h => Pi.single (posForest pos h) 1 with hα
+  set β : ℕ → Forest → ℝ := fun h => Pi.single (insert (at_ h) (posForest pos h)) 1 with hβ
+  have hmix : ∀ h, h < d → (Ω.top = N ∨ h ≠ p + 1) →
+      pendDist Ω x h = if h ∈ Q then π h • α h + (1 - π h) • β h else α h := by
+    intro h hh hr
+    obtain ⟨b, M, hM⟩ := hpend h hh hr
+    have hT := hTaxa h b M hh hM
+    split_ifs with hQh
+    · obtain ⟨l, l', hlt, hl⟩ := exists_lt_of_card_eq_two (mem_filter.1 hQh).2
+      have hpl : pos l = h := (mem_filter.1 (hl ▸ mem_insert_self l {l'} : l ∈ at_ h)).2
+      have hpl' : pos l' = h :=
+        (mem_filter.1 (hl ▸ mem_insert_of_mem (mem_singleton_self l') : l' ∈ at_ h)).2
+      rw [pendDist_of_pair Ω x pos hM ((cyclePendants_sublist Ω hM).nodup hN) hlt.ne
+        (hT.trans hl) hl]
+      have hπh : π h = pairSep M b (x l) (x l') := by
+        rw [← hpl, hπ l l' hlt (hpl.trans hpl'.symm) (hpl ▸ hr), hpl]
+        unfold cyclePairSep
+        rw [hM]
+      rw [hπh]
+    · have h1 : #(at_ h) ≤ 1 := by
+        have : #(at_ h) ≤ 2 := htwo h
+        by_contra hc
+        apply hQh
+        refine mem_filter.2 ⟨?_, by omega⟩
+        obtain ⟨l, hl⟩ := card_pos.1 (by omega : 0 < #(at_ h))
+        exact mem_image.2 ⟨l, mem_univ _, (mem_filter.1 hl).2⟩
+      exact pendDist_of_le_one Ω x pos hM hT h1
+  -- the expected score, an affine function of the inputs
+  set Φ : (ℕ → Forest → ℝ) → ℝ := fun ν => ∑ G, forestUnion
+    (cycleTop Ω.γ d p q Ω.edgeLen (ncTopLen Ω.side₁) (ncTopLen Ω.side₂) ν) (Pi.single R 1) G *
+      quartetScore G with hΦdef
+  have hΦ : ∀ ν h c X Y, Φ (Function.update ν h (c • X + (1 - c) • Y)) =
+      c * Φ (Function.update ν h X) + (1 - c) * Φ (Function.update ν h Y) := by
+    intro ν h c X Y
+    simp only [hΦdef, cycleTop_affine _ _ _ _ _ _ _ ν hpq hqd, forestUnion_add_left,
+      forestUnion_smul_left, Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_mul,
+      Finset.sum_add_distrib, mul_assoc, ← Finset.mul_sum]
+  rw [forestDist_top_eq_cycleTop, cycleTop_congr _ _ _ _ _ _ _ hqd
+    (hmix 0 (by omega) (Or.inr (by omega)))
+    (fun i h1 h2 => hmix i (by omega) (Or.inr (by omega)))
+    (fun i h1 h2 => hmix i h2 ((hread i).1 (Or.inr (Or.inr ⟨h1, h2⟩))).2)]
+  show Φ _ = _
+  rw [expand_affine Φ hΦ Q π β α]
+  refine Finset.sum_congr rfl fun M hM => ?_
+  have hMQ : M ⊆ Q := mem_powerset.1 hM
+  by_cases hr : Ω.top ≠ N ∧ p + 1 ∈ M
+  · -- the pair of the component of the root: its weight vanishes
+    have hπ1 : π (p + 1) = 1 := hπr hr.1 (mem_filter.1 (hMQ hr.2)).2
+    rw [prod_eq_zero (f := fun i => 1 - π i) hr.2 (by simp [hπ1])]
+    simp only [zero_mul]
+  congr 1
+  have hMread : ∀ i ∈ M, i < d ∧ (Ω.top = N ∨ i ≠ p + 1) := by
+    intro i hi
+    obtain ⟨l, -, hl⟩ := mem_image.1 (mem_filter.1 (hMQ hi)).1
+    refine ⟨hl ▸ hpos l, ?_⟩
+    by_contra hc
+    obtain ⟨h1, h2⟩ := not_or.1 hc
+    exact hr ⟨h1, (not_not.1 h2) ▸ hi⟩
+  by_cases hMn : M.Nonempty
+  · -- coalesced pairs decide the split
+    rw [ite_eq_left hMn]
+    have hfun : (fun h => if h ∈ M then β h else α h) = fun h =>
+        Pi.single (if h ∈ M then insert (at_ h) (posForest pos h) else posForest pos h) 1 := by
+      funext h
+      split_ifs <;> rfl
+    show Φ _ = _
+    rw [hΦdef]
+    dsimp only
+    rw [hfun]
+    have hlin : ∀ h, lineages (if h ∈ M then insert (at_ h) (posForest pos h)
+        else posForest pos h) = at_ h := by
+      intro h
+      split_ifs
+      · rw [lineages_insert, posForest, lineages_image_singleton, union_self]
+      · rw [posForest, lineages_image_singleton]
+    have hdis : ∀ h h', h ≠ h' → Disjoint (at_ h) (at_ h') := fun h h' hne =>
+      disjoint_filter.2 fun l _ h1 h2 => hne (h1.symm.trans h2)
+    refine sum_cycleTop_clusters _ _ _ _ _ _ _ _ R hpq hqd (fun h => ?_) (fun h h' hne => ?_)
+      ?_ ?_ hMn (fun i hi => ⟨?_, (mem_filter.1 (hMQ hi)).2⟩)
+      (fun i hi => (hread i).2 (hMread i hi))
+    · split_ifs with hh
+      · obtain ⟨l, l', hlt, hl⟩ := exists_lt_of_card_eq_two (mem_filter.1 (hMQ hh)).2
+        have hP : posForest pos h = na_sing {l, l'} := by unfold posForest; rw [← hl]
+        rw [hP, hl]
+        exact (na_merged_good hlt.ne).1
+      · exact isGoodForest_singletons _
+    · rw [hlin, hlin]
+      exact hdis h h' hne
+    · rw [hR]
+      split_ifs
+      · exact isGoodForest_empty
+      · exact isGoodForest_singletons _
+    · rw [hR]
+      split_ifs with ht
+      · rw [lineages_empty]
+        exact disjoint_empty_right _
+      · rw [posForest, lineages_image_singleton]
+        unfold readForest
+        rw [lineages_union, lineages_union, lineages_biUnion, lineages_biUnion, hlin,
+          disjoint_union_left, disjoint_union_left, Finset.disjoint_sup_left,
+          Finset.disjoint_sup_left]
+        refine ⟨⟨fun i hi => ?_, fun i hi => ?_⟩, hdis _ _ (by omega)⟩
+        · rw [hlin]
+          exact hdis _ _ (by simp at hi; omega)
+        · rw [hlin]
+          exact hdis _ _ (by simp at hi; rcases hsize with ⟨h1, -⟩ | ⟨-, h2⟩
+                             · exact absurd h1 ht
+                             · omega)
+    · split_ifs
+      exact mem_insert_self _ _
+  · -- the lineages apart: the displayed trees
+    rw [ite_eq_right hMn]
+    have hM0 : M = ∅ := not_nonempty_iff_eq_empty.1 hMn
+    subst hM0
+    show Φ _ = _
+    rw [hΦdef]
+    dsimp only
+    simp only [notMem_empty, ite_false]
+    rw [cycleTop_posForest _ _ _ _ _ _ _ pos hpos hpq hqd, sum_forestUnion_single]
+    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_mul, mul_assoc]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun A hA => ?_
+    rw [← Finset.mul_sum, ← Finset.mul_sum, ← sum_forestUnion_single]
+    congr 2
+    have hle : ∀ l, posSplit d pos A l ≤ d := fun l => by
+      unfold posSplit
+      split_ifs
+      · exact le_rfl
+      · exact (hpos l).le
+    have htwo' : ∀ h, #(univ.filter fun l => posSplit d pos A l = h) ≤ 2 := by
+      intro h
+      by_cases hh : h = d
+      · refine (card_le_card fun l hl => ?_).trans (htwo 0)
+        have hl' : posSplit d pos A l = d := (mem_filter.1 hl).2.trans hh
+        refine mem_filter.2 ⟨mem_univ _, ?_⟩
+        unfold posSplit at hl'
+        by_cases h' : l ∈ (univ.filter fun l => pos l = 0) \ A
+        · exact (mem_filter.1 (mem_sdiff.1 h').1).2
+        · rw [ite_eq_right h'] at hl'
+          exact absurd hl' (hpos l).ne
+      · refine (card_le_card fun l hl => ?_).trans (htwo h)
+        have hl' : posSplit d pos A l = h := (mem_filter.1 hl).2
+        refine mem_filter.2 ⟨mem_univ _, ?_⟩
+        unfold posSplit at hl'
+        by_cases h' : l ∈ (univ.filter fun l => pos l = 0) \ A
+        · rw [ite_eq_left h'] at hl'
+          exact absurd hl'.symm hh
+        · rwa [ite_eq_right h'] at hl'
+    rcases hsize with ⟨ht, h'⟩ | ⟨ht, h'⟩
+    · have := top_score d p q false (by simp; exact h') Ω.edgeLen (ncTopLen Ω.side₁)
+        (ncTopLen Ω.side₂) (by simp; exact (hsh1 ht).2) (posSplit d pos A) hle htwo'
+      rw [hR, ite_eq_left ht]
+      simpa using this
+    · have := top_score d p q true (by simp; exact h') Ω.edgeLen (ncTopLen Ω.side₁)
+        (ncTopLen Ω.side₂) (by simp; exact (hsh2 ht).2) (posSplit d pos A) hle htwo'
+      rw [hR, ite_eq_right ht]
+      simp only [ite_true] at this
+      rw [posForest_posSplit A (by omega) (by omega)] at this
+      exact this
+
 end Snaq
