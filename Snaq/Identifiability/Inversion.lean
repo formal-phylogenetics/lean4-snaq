@@ -6,12 +6,21 @@ public import Snaq.Identifiability.Separation
 
 The steps of the detection and identifiability arguments of `Snaq.Identifiability.Detection` and
 `Snaq.Identifiability.Parameters`, from the closed forms of `Snaq.Identifiability.Closed`. Write
-`x_m = e^{-w_m}` for the edges of the cycle.
+`x_m = e^{-w_m}` for the edges of the cycle, `x = γ(1 - x₁)` and `y = (1-γ)(1 - x₂)`.
 
 * `Snaq.detectable_of_singles`: for `d ≥ 4`, the hybrid component and the components at positions
-  `1, 2, 3`, one taxon each, give `CF(h a | b c) - CF(h b | a c) = γ (1 - x₁)` and
-  `CF(h c | a b) - CF(h b | a c) = (1-γ)(1 - x₂)`; with the parameters of `N'` one of them
-  vanishes. -/
+  `1, 2, 3`, one taxon each, give `CF(h a | b c) - CF(h b | a c) = x` and
+  `CF(h c | a b) - CF(h b | a c) = y` (`Snaq.pcf_hyb_diffs`); with the parameters of `N'` one of
+  them vanishes.
+* Which parameters a CF reads: `Snaq.pathCF_congr_of` and `Snaq.pairCycleCF_congr_w` (the edges
+  between the two middle positions of the quartet tree), `Snaq.exists_sep` (one function of
+  separations for a quartet), `Snaq.badDiamond1_hybSum` (a bad diamond I reads `x` and `y`).
+* `Snaq.identify_rest`: once `γ` and the tree edges are known, the separations of all pairs, and
+  the hybrid edges from a pair of the hybrid component (`Snaq.hybPair_unique`, a 3×3 linear
+  system).
+* Diamonds: `Snaq.bd2_identity`, `Snaq.bd2_unique` (bad diamond II with separation `1`) and
+  `Snaq.gd_identity`, `Snaq.gd_gamma` (good diamond with pairs at `0` and `2`): equations linear
+  in `γ` whose coefficient is `x y` times the quantity of `Snaq.diamondD`. -/
 
 @[expose] public noncomputable section
 

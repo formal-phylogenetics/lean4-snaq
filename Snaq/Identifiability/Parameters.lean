@@ -292,7 +292,8 @@ taxon, they are not (`Snaq.fourCycle_not_identifiable_of_diamondD`).
 
 The argument (the formalization's own; the paper counts equations): take `h, h'` in the hybrid
 component, `b, b'` at position `2`, `a` at `1` and `c` at `3`. The CF differences of `h, a, b, c` give
-`x = γ(1 - x₁)` and `y = (1-γ)(1 - x₂)`; `CF(bb'|ac) = 1 - (2/3) π₂` gives `π₂ > 0`; the quartets
+`x = γ(1 - x₁)` and `y = (1-γ)(1 - x₂)`; `CF(bb'|ac) = 1 - (2/3) π₂` gives `π₂`, which is positive
+(`Snaq.cyclePairSep_pos`); the quartets
 `hh'|ab`, `hh'|ac`, `hh'|bc` give `F₁₂, F₁₃, F₂₃` (`Snaq.pcf_hybPair`) and `hh'|bb'` gives `π₂ H`
 (`Snaq.pcf_hybPair_pair`). Eliminating `π₀ γ² x₀` and `π₀ (1-γ)² x₃` gives two equations in `γ` and
 `π₀` (`Snaq.gd_identity`), and eliminating `π₀` an equation `(γ - G) π₀ x³ y³ D = 0` for any
@@ -431,7 +432,8 @@ theorem fourCycle_identifiable_of_opposite (N : PNet X) (Ω : N.Cycle) (hA : A1 
   · exact hw3
 
 /-- **The set where `diamondD` vanishes is null** (the generic sense of the paper): in the
-coordinates `(γ, w₀, w₁, w₂, w₃)`. -/
+coordinates `(γ, w₀, w₁, w₂, w₃)`. `diamondD` is analytic and nonzero at `(0, 0, 0, 1, 0)`
+(`AnalyticOnNhd.volume_setOf_eq_zero`). -/
 theorem diamondD_null :
     MeasureTheory.volume {v : Fin 5 → ℝ | diamondD (v 0) (v 1) (v 2) (v 3) (v 4) = 0} = 0 := by
   refine AnalyticOnNhd.volume_setOf_eq_zero (fun v _ => ?_) ⟨![0, 0, 0, 1, 0], ?_⟩
@@ -465,7 +467,10 @@ expressed in terms of the following 3 parameters only ... `x = γ(1 - e^{-t₀})
 `y = (1-γ)(1 - e^{-t₁})` and `t₁₁`"). In a bad diamond I (`k = 4`, `n₁ ≥ 2` at position `2`, the
 other components of one taxon), two networks with the same `x`, `y` and separations of the pairs of
 the large component have the same CF on every set of four taxa with at most two in each
-component. -/
+component. The argument: both CFs are `Snaq.pairCycleCF` with the same separations; the lineage of
+the hybrid component, alone there, sees as the internal path of its quartet tree the edge `w₁` on
+the side of `γ`, `w₂` on the other side, or no edge, and the CF reads `γ(1 - x₁)` and
+`(1-γ)(1 - x₂)` only (`Snaq.badDiamond1_hybSum`). -/
 theorem badDiamond1_reparam (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.Nodup) (N₂ : PNet X)
     (Ω₂ : N₂.Cycle) (hN₂ : N₂.leaves.Nodup) (hk : Ω.size = 4) (h0 : #(Ω.component 0) = 1)
     (h1 : #(Ω.component 1) = 1) (h3 : #(Ω.component 3) = 1)
@@ -670,7 +675,10 @@ branch lengths ... are also irrelevant, as they only have 1 descendant"). The CF
 most two in each component of `Ω` is the same for two networks with cycles of the same components
 that agree on `γ`, on the tree edges of the cycle, on the hybrid edges if the hybrid component has
 two taxa or more, and on the separations of the pairs of taxa: the edges to components of one
-taxon, and the hybrid edges of a hybrid component of one taxon, do not enter. -/
+taxon, and the hybrid edges of a hybrid component of one taxon, do not enter. The argument: both
+CFs are `Snaq.pairCycleCF` with the same separations (`Snaq.exists_sep`), and the CF of a quartet
+tree on the unfolded cycle reads the edges between its two middle positions only
+(`Snaq.pathCF_congr_of`, `Snaq.pairCycleCF_congr_w`). -/
 theorem irrelevant_lengths (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.Nodup) (N₂ : PNet X)
     (Ω₂ : N₂.Cycle) (hN₂ : N₂.leaves.Nodup) (hc : Ω₂.components = Ω.components)
     (hγ : Ω₂.γ = Ω.γ) (hw : ∀ m, 1 ≤ m → m ≤ Ω.size - 2 → Ω₂.edgeLen m = Ω.edgeLen m)
@@ -709,8 +717,8 @@ theorem irrelevant_lengths (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.Nodup) (N�
 /-- **The separation of two taxa across the root of a subnetwork is `e^{-t₁ᵢ}`** (S1 Text, §3.2-3.3:
 the length `t₁ᵢ` of the edge to a subnetwork, and "a pair of taxa from subnetwork `i` ... separated
 from the cycle by a branch of untransformed length `t₁ᵢ`"). For a subnetwork whose root is a tree
-node, and a taxon on each side of it, the two lineages reach the root apart and coalesce on the edge
-of length `b` above it with probability `1 - e^{-b}`. -/
+node, and a taxon on each side of it, the two lineages reach the root apart (each side sends its
+lineage unchanged) and coalesce on the edge of length `b` above it with probability `1 - e^{-b}`. -/
 theorem pairSep_tree (ℓ₁ ℓ₂ b : ℝ) (M₁ M₂ : PNet X) (hM : (Phylogenetics.Net.tree ℓ₁ M₁ ℓ₂ M₂).leaves.Nodup)
     {a a' : X} (ha : a ∈ M₁.taxa) (ha' : a' ∈ M₂.taxa) :
     pairSep (.tree ℓ₁ M₁ ℓ₂ M₂) b a a' = exp (-b) := by
