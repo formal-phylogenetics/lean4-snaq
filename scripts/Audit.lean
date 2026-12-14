@@ -228,6 +228,8 @@ import all Snaq.Components.Context
 import all Snaq.Components.Defs
 import all Snaq.Components.Pairs
 import all Snaq.Components.Pendants
+import all Snaq.Components.Reparam
+import all Snaq.Components.ReparamCF
 import all Snaq.Components.Root
 import all Snaq.Components.Top
 import all Snaq.Defs
