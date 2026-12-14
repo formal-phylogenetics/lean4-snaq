@@ -50,7 +50,16 @@ variable {X : Type u} [DecidableEq X]
 S1 Text, §3.2-3.3): two networks under A1 with cycles of the same components and the same quartet
 CFs have the same inheritance probability, the same lengths of the tree edges of the cycle, the
 same lengths of the hybrid edges if the hybrid component has two taxa or more, and the same
-separation of every pair of taxa of a component. -/
+separation of every pair of taxa of a component.
+
+The paper counts algebraically independent equations with Macaulay2 (S1 Text, §3.1-3.2); the
+argument here inverts explicit CFs, one taxon `tᵢ` of each component at position `i`, following the
+steps of S1 Text for `k = 5`. (1) The tree edges `w_m`, `2 ≤ m ≤ d - 3`: the quartet of the
+components at `m - 1, m, m + 1, m + 2` has CF `1 - (2/3) x_m` (`Snaq.pcf_tree`). (2) `γ` and `w₁`:
+`CF(t₀t₃|t₁t₂) - CF(t₀t₂|t₁t₃) = (1-γ)(1 - x₂)` and `CF(t₀t₁|t₂t₃) - CF(t₀t₂|t₁t₃) = γ(1 - x₁)`
+(`Snaq.pcf_hyb_diffs`). (3) `w_{d-2}`: the same difference for the hybrid component and the
+components at `d - 3, d - 2, d - 1` is `(1-γ)(1 - x_{d-2})`. (4) The separations, and the hybrid
+edges from a pair of the hybrid component, by `Snaq.identify_rest`. -/
 theorem cycle_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : 5 ≤ Ω.size)
     (N₂ : PNet X) (Ω₂ : N₂.Cycle) (hA₂ : A1 N₂) (hc : Ω₂.components = Ω.components)
     (h : SameCFs N N₂) :
@@ -59,7 +68,91 @@ theorem cycle_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : 5 ≤ �
         Ω₂.edgeLen 0 = Ω.edgeLen 0 ∧ Ω₂.edgeLen (Ω.size - 1) = Ω.edgeLen (Ω.size - 1)) ∧
       ∀ i < Ω.size, ∀ a ∈ Ω.component i, ∀ b ∈ Ω.component i, a ≠ b →
         cyclePairSep Ω₂ i a b = cyclePairSep Ω i a b := by
-  sorry
+  have hN := hA.1
+  have hN₂ := hA₂.1
+  have hR := hA.2.1
+  set d := Ω.size with hd
+  have ht : ∀ i, i < d → ∃ t, t ∈ Ω.component i := fun i hi => component_nonempty Ω hN hR hi
+  obtain ⟨hγ₀, hγ₁⟩ := gamma_mem_of_A1 Ω hA
+  have hxlt : ∀ m, 1 ≤ m → m ≤ d - 2 → exp (-Ω.edgeLen m) < 1 := fun m h1 h2 =>
+    exp_neg_lt_one (edgeLen_pos_of_A1 Ω hA.2.2.1 h1 h2)
+  have hsucc : ∀ (w : ℕ → ℝ) (a b : ℕ), b = a + 1 → pathLen w a b = w a := fun w a b hb => by
+    rw [hb, pathLen_succ]
+  -- (1) the tree edges between the components `1, …, d - 1`
+  have hmid : ∀ m, 2 ≤ m → m ≤ d - 3 → Ω₂.edgeLen m = Ω.edgeLen m := by
+    intro m hm2 hm3
+    obtain ⟨t₀, ht₀⟩ := ht (m - 1) (by omega)
+    obtain ⟨t₁, ht₁⟩ := ht m (by omega)
+    obtain ⟨t₂, ht₂⟩ := ht (m + 1) (by omega)
+    obtain ⟨t₃, ht₃⟩ := ht (m + 2) (by omega)
+    have E := sameCF_single h hN hN₂ Ω Ω₂ hc 0 0 (p₀ := m - 1) (p₁ := m) (p₂ := m + 1)
+      (p₃ := m + 2) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+      (by omega) (by omega) (by omega) (by omega) ht₀ ht₁ ht₂ ht₃
+    rw [pcf_tree _ _ _ _ (by omega) (by omega) (by omega) (by omega),
+      pcf_tree _ _ _ _ (by omega) (by omega) (by omega) (by omega), pathLen_succ,
+      pathLen_succ] at E
+    exact neg_injective (exp_injective (by linarith))
+  -- (2) `γ` and `w₁`, from the components `0, 1, 2, 3`
+  obtain ⟨t₀, ht₀⟩ := ht 0 (by omega)
+  obtain ⟨t₁, ht₁⟩ := ht 1 (by omega)
+  obtain ⟨t₂, ht₂⟩ := ht 2 (by omega)
+  obtain ⟨t₃, ht₃⟩ := ht 3 (by omega)
+  have eA := sameCF_single h hN hN₂ Ω Ω₂ hc 0 0 (p₀ := 0) (p₁ := 1) (p₂ := 2) (p₃ := 3)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by omega) (by omega) (by omega) (by omega) ht₀ ht₁ ht₂ ht₃
+  have eB := sameCF_single h hN hN₂ Ω Ω₂ hc 0 0 (p₀ := 0) (p₁ := 2) (p₂ := 1) (p₃ := 3)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by omega) (by omega) (by omega) (by omega) ht₀ ht₂ ht₁ ht₃
+  have eC := sameCF_single h hN hN₂ Ω Ω₂ hc 0 0 (p₀ := 0) (p₁ := 3) (p₂ := 1) (p₃ := 2)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by omega) (by omega) (by omega) (by omega) ht₀ ht₃ ht₁ ht₂
+  obtain ⟨dA, dC⟩ := pcf_hyb_diffs d (by omega) Ω.γ Ω.edgeLen 0
+  obtain ⟨dA₂, dC₂⟩ := pcf_hyb_diffs d (by omega) Ω₂.γ Ω₂.edgeLen 0
+  have hx1 := hxlt 1 le_rfl (by omega)
+  have hx2 := hxlt 2 (by norm_num) (by omega)
+  have hw2 := hmid 2 le_rfl (by omega)
+  have XA : Ω₂.γ * (1 - exp (-Ω₂.edgeLen 1)) = Ω.γ * (1 - exp (-Ω.edgeLen 1)) := by linarith
+  have YC : (1 - Ω₂.γ) * (1 - exp (-Ω₂.edgeLen 2)) = (1 - Ω.γ) * (1 - exp (-Ω.edgeLen 2)) := by
+    linarith
+  have hγ : Ω₂.γ = Ω.γ := by
+    rw [hw2] at YC
+    have := mul_right_cancel₀ (by linarith : (1 - exp (-Ω.edgeLen 2)) ≠ 0) YC
+    linarith
+  have hw1 : Ω₂.edgeLen 1 = Ω.edgeLen 1 := by
+    rw [hγ] at XA
+    have := mul_left_cancel₀ hγ₀.ne' XA
+    exact neg_injective (exp_injective (by linarith))
+  -- (3) `w_{d-2}`, from the hybrid component and the components `d - 3, d - 2, d - 1`
+  have hwl : Ω₂.edgeLen (d - 2) = Ω.edgeLen (d - 2) := by
+    obtain ⟨s₁, hs₁⟩ := ht (d - 3) (by omega)
+    obtain ⟨s₂, hs₂⟩ := ht (d - 2) (by omega)
+    obtain ⟨s₃, hs₃⟩ := ht (d - 1) (by omega)
+    have fB := sameCF_single h hN hN₂ Ω Ω₂ hc 0 0 (p₀ := 0) (p₁ := d - 2) (p₂ := d - 3)
+      (p₃ := d - 1) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+      (by omega) (by omega) (by omega) (by omega) ht₀ hs₂ hs₁ hs₃
+    have fC := sameCF_single h hN hN₂ Ω Ω₂ hc 0 0 (p₀ := 0) (p₁ := d - 1) (p₂ := d - 3)
+      (p₃ := d - 2) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+      (by omega) (by omega) (by omega) (by omega) ht₀ hs₃ hs₁ hs₂
+    rw [pcf_hyb_b _ _ _ _ (by omega) (by omega) (by omega) (by omega),
+      pcf_hyb_b _ _ _ _ (by omega) (by omega) (by omega) (by omega),
+      hsucc _ (d - 2) (d - 1) (by omega), hsucc _ (d - 2) (d - 1) (by omega), hγ] at fB
+    rw [pcf_hyb_c _ _ _ _ (by omega) (by omega) (by omega) (by omega),
+      pcf_hyb_c _ _ _ _ (by omega) (by omega) (by omega) (by omega),
+      hsucc _ (d - 2) (d - 1) (by omega), hsucc _ (d - 2) (d - 1) (by omega), hγ] at fC
+    have e : (1 - Ω.γ) * exp (-Ω₂.edgeLen (d - 2)) = (1 - Ω.γ) * exp (-Ω.edgeLen (d - 2)) := by
+      linarith
+    exact neg_injective (exp_injective (mul_left_cancel₀ (by linarith) e))
+  have hw : ∀ m, 1 ≤ m → m ≤ d - 2 → Ω₂.edgeLen m = Ω.edgeLen m := fun m h1 h2 => by
+    rcases Nat.lt_or_ge m 2 with hm | hm
+    · obtain rfl : m = 1 := by omega
+      exact hw1
+    · rcases Nat.lt_or_ge m (d - 2) with hm' | hm'
+      · exact hmid m hm (by omega)
+      · obtain rfl : m = d - 2 := by omega
+        exact hwl
+  -- (4) the separations and the hybrid edges
+  obtain ⟨hhyb, hsep⟩ := identify_rest Ω Ω₂ hA hA₂ hc h (by omega) hγ hw
+  exact ⟨hγ, hw, hhyb, hsep⟩
 
 /-- The quantity whose vanishing makes the parameters of a 4-cycle with two taxa below its hybrid
 node degenerate (`Snaq.fourCycle_identifiable_of_opposite`, `Snaq.badDiamond2_identifiable`):
@@ -146,10 +239,41 @@ theorem badDiamond1_reparam (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.Nodup) (N
     (hpos : ∀ l, pos l < 4) (hmem : ∀ l, x l ∈ Ω.component (pos l))
     (htwo : ∀ i, #(univ.filter fun l => pos l = i) ≤ 2) :
     N.quartetCF (x 0) (x 1) (x 2) (x 3) = N₂.quartetCF (x 0) (x 1) (x 2) (x 3) := by
-  sorry
+  have hS := size_eq_of_components Ω hc
+  have hC := component_eq_of_components Ω hc
+  -- one lineage at each of the positions `0, 1, 3`
+  have hsingle : ∀ l l', l ≠ l' → pos l = pos l' → pos l = 2 := fun l l' hll hp => by
+    by_contra h2
+    have hcard : #(Ω.component (pos l)) = 1 := by
+      have := hpos l
+      interval_cases hpl : pos l
+      · exact h0
+      · exact h1
+      · exact absurd rfl h2
+      · exact h3
+    obtain ⟨z, hz⟩ := card_eq_one.1 hcard
+    have e1 := hmem l
+    have e2 := hmem l'
+    rw [hz] at e1
+    rw [← hp, hz] at e2
+    exact hll (hx_inj ((mem_singleton.1 e1).trans (mem_singleton.1 e2).symm))
+  -- the same separations serve both networks: the pairs are at position `2`
+  obtain ⟨ρ, hρN⟩ := exists_sep Ω x pos htwo
+  have hρN₂ : ∀ l l', l < l' → pos l = pos l' →
+      ρ (pos l) = cyclePairSep Ω₂ (pos l) (x l) (x l') := fun l l' hll hp => by
+    have h2 := hsingle l l' hll.ne hp
+    rw [hρN l l' hll hp, h2, hπ (x l) (h2 ▸ hmem l) (x l') (h2 ▸ hp ▸ hmem l')
+      (hx_inj.ne hll.ne)]
+  rw [quartetCF_eq_pairCycleCF N hN Ω x hx_inj pos (fun l => hk ▸ hpos l) hmem htwo ρ hρN,
+    quartetCF_eq_pairCycleCF N₂ hN₂ Ω₂ x hx_inj pos (fun l => by rw [hS, hk]; exact hpos l)
+      (fun l => by rw [hC]; exact hmem l) htwo ρ hρN₂, hS, hk]
+  exact pairCycleCF_eq_of_hybSum (badDiamond1_hybSum pos hpos hsingle hx hy)
 
 /-- **Bad diamond I: `x`, `y` and the separations of the large component are identifiable**
-(`snaq:practical`; S1 Text, §3.1, on `n` taxa). -/
+(`snaq:practical`; S1 Text, §3.1, on `n` taxa). The argument: with taxa `h, a, b, c` at the
+positions `0, 1, 2, 3`, `CF(h a | b c) - CF(h b | a c) = x` and `CF(h c | a b) - CF(h b | a c) = y`
+(`Snaq.pcf_hyb_diffs`); a pair `b, b'` of the large component gives `CF(b b' | a c) = 1 - (2/3) π`
+(`Snaq.pcf_pair_mid`). -/
 theorem badDiamond1_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : Ω.size = 4)
     (h0 : #(Ω.component 0) = 1) (h1 : #(Ω.component 1) = 1) (h3 : #(Ω.component 3) = 1)
     (h2 : 2 ≤ #(Ω.component 2)) (N₂ : PNet X) (Ω₂ : N₂.Cycle) (hA₂ : A1 N₂)
@@ -158,7 +282,32 @@ theorem badDiamond1_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : �
       (1 - Ω₂.γ) * (1 - exp (-Ω₂.edgeLen 2)) = (1 - Ω.γ) * (1 - exp (-Ω.edgeLen 2)) ∧
       ∀ a ∈ Ω.component 2, ∀ b ∈ Ω.component 2, a ≠ b →
         cyclePairSep Ω₂ 2 a b = cyclePairSep Ω 2 a b := by
-  sorry
+  obtain ⟨t, ht⟩ := card_eq_one.1 h0
+  obtain ⟨a, ha⟩ := card_eq_one.1 h1
+  obtain ⟨c, hc3⟩ := card_eq_one.1 h3
+  have ht' : t ∈ Ω.component 0 := ht ▸ mem_singleton_self t
+  have ha' : a ∈ Ω.component 1 := ha ▸ mem_singleton_self a
+  have hc' : c ∈ Ω.component 3 := hc3 ▸ mem_singleton_self c
+  obtain ⟨b, hb⟩ : (Ω.component 2).Nonempty := card_pos.1 (by omega)
+  have hN := hA.1
+  have hN₂ := hA₂.1
+  have eA := sameCF_single h hN hN₂ Ω Ω₂ hc 0 0 (p₀ := 0) (p₁ := 1) (p₂ := 2) (p₃ := 3)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by omega) (by omega) (by omega) (by omega) ht' ha' hb hc'
+  have eB := sameCF_single h hN hN₂ Ω Ω₂ hc 0 0 (p₀ := 0) (p₁ := 2) (p₂ := 1) (p₃ := 3)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by omega) (by omega) (by omega) (by omega) ht' hb ha' hc'
+  have eC := sameCF_single h hN hN₂ Ω Ω₂ hc 0 0 (p₀ := 0) (p₁ := 3) (p₂ := 1) (p₃ := 2)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by omega) (by omega) (by omega) (by omega) ht' hc' ha' hb
+  obtain ⟨dA, dC⟩ := pcf_hyb_diffs Ω.size (by omega) Ω.γ Ω.edgeLen 0
+  obtain ⟨dA₂, dC₂⟩ := pcf_hyb_diffs Ω.size (by omega) Ω₂.γ Ω₂.edgeLen 0
+  refine ⟨by linarith, by linarith, fun p hp p' hp' hpp => ?_⟩
+  have E := sameCF_pair h hN hN₂ Ω Ω₂ hc (r := 2) (j := 1) (k := 3) (by norm_num) (by norm_num)
+    (by norm_num) (by omega) (by omega) (by omega) hp hp' hpp ha' hc'
+  rw [pcf_pair_mid _ _ _ _ le_rfl (by norm_num) (by norm_num),
+    pcf_pair_mid _ _ _ _ le_rfl (by norm_num) (by norm_num)] at E
+  linarith
 
 /-- **Bad diamond I: `(γ, t₀, t₁)` is not identifiable** (`snaq:paramsN`, `snaq:parK`): every bad
 diamond I under A1 has the quartet CFs of a network of the same shape under A1 with another

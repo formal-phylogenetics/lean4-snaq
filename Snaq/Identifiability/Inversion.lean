@@ -226,4 +226,308 @@ theorem exists_sep {N : PNet X} (Ω : N.Cycle) (x : Fin 4 → X) (pos : Fin 4 �
   have key := huniq _ _ hc hc₁ hc₂
   rw [key.2, key.1]
 
+/-! ### Bad diamond I -/
+
+/-- The side of `γ` in a bad diamond I: its internal path is the edge `w₁` or empty, so the CF
+reads `γ (1 - x₁)` only. -/
+theorem branch_x {γ γ₂ : ℝ} {w w₂ : ℕ → ℝ} {a b c e : ℕ}
+    (hx : γ₂ * (1 - exp (-w₂ 1)) = γ * (1 - exp (-w 1)))
+    (h : (min (max (min a b) (min c e)) (min (max a b) (max c e)) = 1 ∧
+      max (max (min a b) (min c e)) (min (max a b) (max c e)) = 2) ∨
+      min (max (min a b) (min c e)) (min (max a b) (max c e)) =
+        max (max (min a b) (min c e)) (min (max a b) (max c e))) :
+    γ * pathCF w a b c e - γ₂ * pathCF w₂ a b c e = (γ - γ₂) / 3 := by
+  rw [pathCF_eq_third, pathCF_eq_third]
+  rcases h with ⟨h1, h2⟩ | h
+  · rw [h1, h2, show pathLen w 1 2 = w 1 from pathLen_succ w 1,
+      show pathLen w₂ 1 2 = w₂ 1 from pathLen_succ w₂ 1]
+    linear_combination (-(if max a b < min c e ∨ max c e < min a b then (2 / 3 : ℝ) else -1 / 3)) *
+      hx
+  · rw [h, pathLen_self, pathLen_self, neg_zero, exp_zero]
+    ring
+
+/-- The side of `1 - γ` in a bad diamond I: its internal path is the edge `w₂` or empty. -/
+theorem branch_y {γ γ₂ : ℝ} {w w₂ : ℕ → ℝ} {a b c e : ℕ}
+    (hy : (1 - γ₂) * (1 - exp (-w₂ 2)) = (1 - γ) * (1 - exp (-w 2)))
+    (h : (min (max (min a b) (min c e)) (min (max a b) (max c e)) = 2 ∧
+      max (max (min a b) (min c e)) (min (max a b) (max c e)) = 3) ∨
+      min (max (min a b) (min c e)) (min (max a b) (max c e)) =
+        max (max (min a b) (min c e)) (min (max a b) (max c e))) :
+    (1 - γ) * pathCF w a b c e - (1 - γ₂) * pathCF w₂ a b c e = (γ₂ - γ) / 3 := by
+  rw [pathCF_eq_third, pathCF_eq_third]
+  rcases h with ⟨h1, h2⟩ | h
+  · rw [h1, h2, show pathLen w 2 3 = w 2 from pathLen_succ w 2,
+      show pathLen w₂ 2 3 = w₂ 2 from pathLen_succ w₂ 2]
+    linear_combination (-(if max a b < min c e ∨ max c e < min a b then (2 / 3 : ℝ) else -1 / 3)) *
+      hy
+  · rw [h, pathLen_self, pathLen_self, neg_zero, exp_zero]
+    ring
+
+/-- Both sides of the lineage of the hybrid component in a bad diamond I. -/
+theorem branch_sum {γ γ₂ : ℝ} {w w₂ : ℕ → ℝ} {a b c e a' b' c' e' : ℕ}
+    (hx : γ₂ * (1 - exp (-w₂ 1)) = γ * (1 - exp (-w 1)))
+    (hy : (1 - γ₂) * (1 - exp (-w₂ 2)) = (1 - γ) * (1 - exp (-w 2)))
+    (h : (min (max (min a b) (min c e)) (min (max a b) (max c e)) = 1 ∧
+      max (max (min a b) (min c e)) (min (max a b) (max c e)) = 2) ∨
+      min (max (min a b) (min c e)) (min (max a b) (max c e)) =
+        max (max (min a b) (min c e)) (min (max a b) (max c e)))
+    (h' : (min (max (min a' b') (min c' e')) (min (max a' b') (max c' e')) = 2 ∧
+      max (max (min a' b') (min c' e')) (min (max a' b') (max c' e')) = 3) ∨
+      min (max (min a' b') (min c' e')) (min (max a' b') (max c' e')) =
+        max (max (min a' b') (min c' e')) (min (max a' b') (max c' e'))) :
+    γ * pathCF w a b c e + (1 - γ) * pathCF w a' b' c' e' =
+      γ₂ * pathCF w₂ a b c e + (1 - γ₂) * pathCF w₂ a' b' c' e' := by
+  have e1 := branch_x (γ := γ) (γ₂ := γ₂) hx h
+  have e2 := branch_y (γ := γ) (γ₂ := γ₂) hy h'
+  linarith
+
+/-- A quartet tree with an empty internal path has CF `1/3`, whatever the edges. -/
+theorem pathCF_of_middle_eq {w w₂ : ℕ → ℝ} {a b c e : ℕ}
+    (h : min (max (min a b) (min c e)) (min (max a b) (max c e)) =
+      max (max (min a b) (min c e)) (min (max a b) (max c e))) :
+    pathCF w a b c e = pathCF w₂ a b c e := by
+  rw [pathCF_eq_third, pathCF_eq_third, h, pathLen_self, pathLen_self]
+
+/-- **The CFs of a bad diamond I read `x = γ(1 - x₁)` and `y = (1-γ)(1 - x₂)` only** (and the
+separations): four lineages at positions of a 4-cycle, at most one at the positions `0, 1, 3`;
+the lineage of the hybrid component sees the edge `w₁` (side of `γ`) or `w₂` (side of `1 - γ`)
+as the internal path of its quartet tree, or none, and the others see none. -/
+theorem badDiamond1_hybSum {γ γ₂ : ℝ} {w w₂ : ℕ → ℝ} (pos : Fin 4 → ℕ) (hpos : ∀ l, pos l < 4)
+    (hsingle : ∀ l l', l ≠ l' → pos l = pos l' → pos l = 2)
+    (hx : γ₂ * (1 - exp (-w₂ 1)) = γ * (1 - exp (-w 1)))
+    (hy : (1 - γ₂) * (1 - exp (-w₂ 2)) = (1 - γ) * (1 - exp (-w 2))) :
+    hybSum 4 γ w pos = hybSum 4 γ₂ w₂ pos := by
+  have b0 := hpos 0
+  have b1 := hpos 1
+  have b2 := hpos 2
+  have b3 := hpos 3
+  have c01 := hsingle 0 1 (by decide)
+  have c02 := hsingle 0 2 (by decide)
+  have c03 := hsingle 0 3 (by decide)
+  have c12 := hsingle 1 2 (by decide)
+  have c13 := hsingle 1 3 (by decide)
+  have c23 := hsingle 2 3 (by decide)
+  by_cases hH : ∃ l₀, pos l₀ = 0
+  · obtain ⟨l₀, hl₀⟩ := hH
+    have hHeq : (univ.filter fun l => pos l = 0) = {l₀} := by
+      ext l
+      simp only [mem_filter, mem_univ, true_and, mem_singleton]
+      refine ⟨fun h => ?_, fun h => h ▸ hl₀⟩
+      by_contra hne
+      have := hsingle l l₀ hne (h.trans hl₀.symm)
+      omega
+    rw [hybSum_one 4 _ _ pos l₀ hHeq, hybSum_one 4 _ _ pos l₀ hHeq]
+    fin_cases l₀ <;> simp only [Fin.zero_eta, Fin.isValue, Fin.mk_one, Fin.reduceFinMk, ite_true,
+      ite_false, show ¬ ((0 : Fin 4) = 1) by decide, show ¬ ((0 : Fin 4) = 2) by decide,
+      show ¬ ((0 : Fin 4) = 3) by decide, show ¬ ((1 : Fin 4) = 0) by decide,
+      show ¬ ((1 : Fin 4) = 2) by decide, show ¬ ((1 : Fin 4) = 3) by decide,
+      show ¬ ((2 : Fin 4) = 0) by decide, show ¬ ((2 : Fin 4) = 1) by decide,
+      show ¬ ((2 : Fin 4) = 3) by decide, show ¬ ((3 : Fin 4) = 0) by decide,
+      show ¬ ((3 : Fin 4) = 1) by decide, show ¬ ((3 : Fin 4) = 2) by decide] at hl₀ ⊢ <;>
+    refine branch_sum hx hy ?_ ?_ <;> omega
+  · push Not at hH
+    have hHeq : (univ.filter fun l => pos l = 0) = ∅ := by
+      ext l
+      simp [hH l]
+    rw [hybSum_none 4 _ _ pos hHeq, hybSum_none 4 _ _ pos hHeq]
+    have := hH 0
+    have := hH 1
+    have := hH 2
+    have := hH 3
+    exact pathCF_of_middle_eq (by omega)
+
+/-! ### The pair of the hybrid component -/
+
+/-- **The 3×3 system of the hybrid pair** (determinant `abc p (x₁-1)(x₂-1)(x₁x₂+x₁+x₂-3)` up to
+sign): the quartets `h h' | i j` for `(i, j) = (1, 2), (1, 3), (2, 3)` determine
+`(U, V, W) = (π₀ x₀, π₀ x_{d-1}, π₀)` once `a = γ²`, `b = (1-γ)²`, `c = γ(1-γ)`, `x₁`, `x₂` and
+`p = P(3, d-1)` are known. -/
+theorem hybPair_unique {a b c p x1 x2 U V W U' V' W' : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0)
+    (hp : p ≠ 0) (hx1 : x1 ≠ 1) (hx2 : x2 ≠ 1) (h3 : x1 + x2 + x1 * x2 ≠ 3)
+    (e12 : a * U + b * (x2 * p) * V + c * (3 - x1) * W =
+      a * U' + b * (x2 * p) * V' + c * (3 - x1) * W')
+    (e13 : a * U + b * p * V + c * (3 - x1 * x2) * W = a * U' + b * p * V' + c * (3 - x1 * x2) * W')
+    (e23 : a * x1 * U + b * p * V + c * (3 - x2) * W =
+      a * x1 * U' + b * p * V' + c * (3 - x2) * W') :
+    U = U' ∧ V = V' ∧ W = W' := by
+  have hW : c * (1 - x1) * (1 - x2) * (3 - x1 - x2 - x1 * x2) * (W - W') = 0 := by
+    linear_combination (1 - x1) * e12 + (-(1 - x2) * x1 - (1 - x1)) * e13 + (1 - x2) * e23
+  have h1 : (1 - x1) ≠ 0 := sub_ne_zero.2 (Ne.symm hx1)
+  have h2 : (1 - x2) ≠ 0 := sub_ne_zero.2 (Ne.symm hx2)
+  have h3' : (3 - x1 - x2 - x1 * x2) ≠ 0 := fun h => h3 (by linarith)
+  have hWW : W = W' := by
+    have := mul_eq_zero.1 hW
+    rcases this with h | h
+    · exact absurd h (mul_ne_zero (mul_ne_zero (mul_ne_zero hc h1) h2) h3')
+    · linarith
+  subst hWW
+  have hV : (1 - x2) * (b * p) * (V - V') = 0 := by linear_combination e13 - e12
+  have hVV : V = V' := by
+    rcases mul_eq_zero.1 hV with h | h
+    · exact absurd h (mul_ne_zero h2 (mul_ne_zero hb hp))
+    · linarith
+  subst hVV
+  have hU : a * (U - U') = 0 := by linear_combination e13
+  rcases mul_eq_zero.1 hU with h | h
+  · exact absurd h ha
+  · exact ⟨by linarith, rfl, rfl⟩
+
+/-- Paths between positions inside `[1, d-1]` agree when the edges between them do. -/
+theorem exp_pathLen_congr {w w' : ℕ → ℝ} {a b : ℕ} (h : ∀ m, a ≤ m → m < b → w' m = w m) :
+    exp (-pathLen w' a b) = exp (-pathLen w a b) := by
+  unfold pathLen
+  rw [Finset.sum_congr rfl fun m hm => h m (Finset.mem_Ico.1 hm).1 (Finset.mem_Ico.1 hm).2]
+
+/-- `P(0, i) = x₀ P(1, i)` and `P(j, d) = P(j, d-1) x_{d-1}`. -/
+theorem exp_pathLen_ends (w : ℕ → ℝ) {i j d : ℕ} (hi : 1 ≤ i) (hj : j ≤ d - 1) (hd : 1 ≤ d) :
+    exp (-pathLen w 0 i) = exp (-w 0) * exp (-pathLen w 1 i) ∧
+      exp (-pathLen w j d) = exp (-pathLen w j (d - 1)) * exp (-w (d - 1)) := by
+  refine ⟨?_, ?_⟩
+  · rw [exp_pathLen_trans w (b := 1) (by norm_num) hi, show pathLen w 0 1 = w 0 from pathLen_succ w 0]
+  · have hlast : pathLen w (d - 1) d = w (d - 1) := by
+      have h := pathLen_succ w (d - 1)
+      rwa [Nat.sub_add_cancel hd] at h
+    rw [exp_pathLen_trans w (b := d - 1) hj (by omega), hlast]
+
+/-- **Once `γ` and the tree edges of the cycle are identified, so are the separations of all pairs
+and, if the hybrid component has two taxa, the hybrid edges** (`d ≥ 4`). A pair at a position
+`i ≥ 1` gives a CF `1 - (2/3) π K` with `K > 0` known: `K = γ + (1-γ) x₁` with the taxa at `0, 2`
+for `i = 1`, `K = 1` with the taxa at `i - 1, i + 1` for `2 ≤ i ≤ d - 2`, and
+`K = (1-γ) + γ x_{d-2}` with the taxa at `0, d - 2` for `i = d - 1`. A pair `h, h'` of the hybrid
+component with taxa at `(1, 2)`, `(1, 3)` and `(2, 3)` gives the system of `Snaq.hybPair_unique`
+in `(π₀ x₀, π₀ x_{d-1}, π₀)`; `π₀ > 0` (`Snaq.cyclePairSep_pos`) gives `x₀` and `x_{d-1}`. -/
+theorem identify_rest {N N₂ : PNet X} (Ω : N.Cycle) (Ω₂ : N₂.Cycle) (hA : A1 N) (hA₂ : A1 N₂)
+    (hc : Ω₂.components = Ω.components) (hs : SameCFs N N₂) (hk : 4 ≤ Ω.size)
+    (hγ : Ω₂.γ = Ω.γ) (hw : ∀ m, 1 ≤ m → m ≤ Ω.size - 2 → Ω₂.edgeLen m = Ω.edgeLen m) :
+    (2 ≤ #(Ω.component 0) →
+        Ω₂.edgeLen 0 = Ω.edgeLen 0 ∧ Ω₂.edgeLen (Ω.size - 1) = Ω.edgeLen (Ω.size - 1)) ∧
+      ∀ i < Ω.size, ∀ a ∈ Ω.component i, ∀ b ∈ Ω.component i, a ≠ b →
+        cyclePairSep Ω₂ i a b = cyclePairSep Ω i a b := by
+  have hN := hA.1
+  have hN₂ := hA₂.1
+  have hR := hA.2.1
+  set d := Ω.size with hd
+  have ht : ∀ i, i < d → ∃ t, t ∈ Ω.component i := fun i hi => component_nonempty Ω hN hR hi
+  obtain ⟨hγ₀, hγ₁⟩ := gamma_mem_of_A1 Ω hA
+  have hxpos : ∀ m, 1 ≤ m → m ≤ d - 2 → exp (-Ω.edgeLen m) < 1 := fun m h1 h2 =>
+    exp_neg_lt_one (edgeLen_pos_of_A1 Ω hA.2.2.1 h1 h2)
+  have hP : ∀ a b, 1 ≤ a → b ≤ d - 1 →
+      exp (-pathLen Ω₂.edgeLen a b) = exp (-pathLen Ω.edgeLen a b) := fun a b ha hb =>
+    exp_pathLen_congr fun m h1 h2 => hw m (by omega) (by omega)
+  have hP1 : pathLen Ω.edgeLen 1 2 = Ω.edgeLen 1 := pathLen_succ _ 1
+  -- the separation of a pair at a position `i ≥ 1`
+  have hsep : ∀ i, 1 ≤ i → i < d → ∀ a ∈ Ω.component i, ∀ b ∈ Ω.component i, a ≠ b →
+      cyclePairSep Ω₂ i a b = cyclePairSep Ω i a b := by
+    intro i hi1 hid a ha b hb hab
+    by_cases h1 : i = 1
+    · subst h1
+      obtain ⟨t0, ht0⟩ := ht 0 (by omega)
+      obtain ⟨t2, ht2⟩ := ht 2 (by omega)
+      have E := sameCF_pair hs hN hN₂ Ω Ω₂ hc (r := 1) (j := 0) (k := 2) (by norm_num)
+        (by norm_num) (by norm_num) (by omega) (by omega) (by omega) ha hb hab ht0 ht2
+      rw [pcf_pair_hyb_low _ _ _ _ le_rfl (by norm_num) (by omega),
+        pcf_pair_hyb_low _ _ _ _ le_rfl (by norm_num) (by omega), hP 1 2 le_rfl (by omega), hγ]
+        at E
+      have hK : 0 < Ω.γ + (1 - Ω.γ) * exp (-pathLen Ω.edgeLen 1 2) :=
+        add_pos_of_pos_of_nonneg hγ₀ (mul_nonneg (by linarith) (exp_pos _).le)
+      have := mul_right_cancel₀ hK.ne' (by linarith : cyclePairSep Ω₂ 1 a b *
+        (Ω.γ + (1 - Ω.γ) * exp (-pathLen Ω.edgeLen 1 2)) = cyclePairSep Ω 1 a b *
+        (Ω.γ + (1 - Ω.γ) * exp (-pathLen Ω.edgeLen 1 2)))
+      exact this
+    by_cases hlast : i = d - 1
+    · subst hlast
+      obtain ⟨t0, ht0⟩ := ht 0 (by omega)
+      obtain ⟨t2, ht2⟩ := ht (d - 2) (by omega)
+      have E := sameCF_pair hs hN hN₂ Ω Ω₂ hc (r := d - 1) (j := 0) (k := d - 2) (by omega)
+        (by omega) (by omega) (by omega) (by omega) (by omega) ha hb hab ht0 ht2
+      rw [pcf_pair_hyb_high _ _ _ _ (by omega) (by omega) (by omega),
+        pcf_pair_hyb_high _ _ _ _ (by omega) (by omega) (by omega),
+        hP (d - 2) (d - 1) (by omega) le_rfl, hγ] at E
+      have hK : 0 < (1 - Ω.γ) + Ω.γ * exp (-pathLen Ω.edgeLen (d - 2) (d - 1)) :=
+        add_pos_of_pos_of_nonneg (by linarith) (mul_nonneg hγ₀.le (exp_pos _).le)
+      exact mul_right_cancel₀ hK.ne' (by linarith)
+    · obtain ⟨t0, ht0⟩ := ht (i - 1) (by omega)
+      obtain ⟨t2, ht2⟩ := ht (i + 1) (by omega)
+      have E := sameCF_pair hs hN hN₂ Ω Ω₂ hc (r := i) (j := i - 1) (k := i + 1) (by omega)
+        (by omega) (by omega) (by omega) (by omega) (by omega) ha hb hab ht0 ht2
+      rw [pcf_pair_mid _ _ _ _ (by omega) (by omega) (by omega),
+        pcf_pair_mid _ _ _ _ (by omega) (by omega) (by omega)] at E
+      linarith
+  -- the pair of the hybrid component
+  have hhyb : ∀ a ∈ Ω.component 0, ∀ b ∈ Ω.component 0, a ≠ b →
+      cyclePairSep Ω₂ 0 a b = cyclePairSep Ω 0 a b ∧
+        cyclePairSep Ω₂ 0 a b * exp (-Ω₂.edgeLen 0) = cyclePairSep Ω 0 a b * exp (-Ω.edgeLen 0) ∧
+        cyclePairSep Ω₂ 0 a b * exp (-Ω₂.edgeLen (d - 1)) =
+          cyclePairSep Ω 0 a b * exp (-Ω.edgeLen (d - 1)) := by
+    intro a ha b hb hab
+    obtain ⟨t1, ht1⟩ := ht 1 (by omega)
+    obtain ⟨t2, ht2⟩ := ht 2 (by omega)
+    obtain ⟨t3, ht3⟩ := ht 3 (by omega)
+    have E12 := sameCF_pair hs hN hN₂ Ω Ω₂ hc (r := 0) (j := 1) (k := 2) (by norm_num)
+      (by norm_num) (by norm_num) (by omega) (by omega) (by omega) ha hb hab ht1 ht2
+    have E13 := sameCF_pair hs hN hN₂ Ω Ω₂ hc (r := 0) (j := 1) (k := 3) (by norm_num)
+      (by norm_num) (by norm_num) (by omega) (by omega) (by omega) ha hb hab ht1 ht3
+    have E23 := sameCF_pair hs hN hN₂ Ω Ω₂ hc (r := 0) (j := 2) (k := 3) (by norm_num)
+      (by norm_num) (by norm_num) (by omega) (by omega) (by omega) ha hb hab ht2 ht3
+    rw [pcf_hybPair _ _ _ _ le_rfl (by norm_num) (by omega),
+      pcf_hybPair _ _ _ _ le_rfl (by norm_num) (by omega)] at E12
+    rw [pcf_hybPair _ _ _ _ le_rfl (by norm_num) (by omega),
+      pcf_hybPair _ _ _ _ le_rfl (by norm_num) (by omega)] at E13
+    rw [pcf_hybPair _ _ _ _ (by norm_num) (by norm_num) (by omega),
+      pcf_hybPair _ _ _ _ (by norm_num) (by norm_num) (by omega)] at E23
+    -- the paths, through the edges `w₁, w₂` and `P(3, d-1)`
+    have hends : ∀ w : ℕ → ℝ, ∀ i j, 1 ≤ i → j ≤ d - 1 →
+        exp (-pathLen w 0 i) = exp (-w 0) * exp (-pathLen w 1 i) ∧
+        exp (-pathLen w j d) = exp (-pathLen w j (d - 1)) * exp (-w (d - 1)) :=
+      fun w i j hi hj => exp_pathLen_ends w hi hj (by omega)
+    have hp23 : ∀ w : ℕ → ℝ, exp (-pathLen w 2 (d - 1)) =
+        exp (-w 2) * exp (-pathLen w 3 (d - 1)) := fun w => by
+      rw [exp_pathLen_trans w (b := 3) (by norm_num) (by omega),
+        show pathLen w 2 3 = w 2 from pathLen_succ w 2]
+    have hp13 : ∀ w : ℕ → ℝ, exp (-pathLen w 1 3) = exp (-w 1) * exp (-w 2) := fun w => by
+      rw [exp_pathLen_trans w (b := 2) (by norm_num) (by norm_num),
+        show pathLen w 1 2 = w 1 from pathLen_succ w 1, show pathLen w 2 3 = w 2 from pathLen_succ w 2]
+    rw [(hends _ 1 2 le_rfl (by omega)).1, (hends _ 1 2 le_rfl (by omega)).2,
+      (hends _ 1 2 le_rfl (by omega)).1, (hends _ 1 2 le_rfl (by omega)).2, hp23, hp23,
+      pathLen_self, pathLen_self, show pathLen Ω.edgeLen 1 2 = Ω.edgeLen 1 from pathLen_succ _ 1,
+      show pathLen Ω₂.edgeLen 1 2 = Ω₂.edgeLen 1 from pathLen_succ _ 1] at E12
+    rw [(hends _ 1 3 le_rfl (by omega)).1, (hends _ 1 3 le_rfl (by omega)).2,
+      (hends _ 1 3 le_rfl (by omega)).1, (hends _ 1 3 le_rfl (by omega)).2,
+      pathLen_self, pathLen_self, hp13, hp13] at E13
+    rw [(hends _ 2 3 (by norm_num) (by omega)).1, (hends _ 2 3 (by norm_num) (by omega)).2,
+      (hends _ 2 3 (by norm_num) (by omega)).1, (hends _ 2 3 (by norm_num) (by omega)).2,
+      show pathLen Ω.edgeLen 1 2 = Ω.edgeLen 1 from pathLen_succ _ 1,
+      show pathLen Ω₂.edgeLen 1 2 = Ω₂.edgeLen 1 from pathLen_succ _ 1,
+      show pathLen Ω.edgeLen 2 3 = Ω.edgeLen 2 from pathLen_succ _ 2,
+      show pathLen Ω₂.edgeLen 2 3 = Ω₂.edgeLen 2 from pathLen_succ _ 2] at E23
+    rw [hP 3 (d - 1) (by norm_num) le_rfl, hw 1 le_rfl (by omega), hw 2 (by norm_num) (by omega),
+      hγ] at E12 E13 E23
+    simp only [neg_zero, exp_zero, mul_one] at E12 E13 E23
+    have hx1 := hxpos 1 le_rfl (by omega)
+    have hx2 := hxpos 2 (by norm_num) (by omega)
+    have hx1' := exp_pos (-Ω.edgeLen 1)
+    have hx2' := exp_pos (-Ω.edgeLen 2)
+    obtain ⟨hU, hV, hW⟩ := hybPair_unique (a := Ω.γ ^ 2) (b := (1 - Ω.γ) ^ 2)
+      (c := Ω.γ * (1 - Ω.γ)) (p := exp (-pathLen Ω.edgeLen 3 (d - 1)))
+      (x1 := exp (-Ω.edgeLen 1)) (x2 := exp (-Ω.edgeLen 2))
+      (U := cyclePairSep Ω₂ 0 a b * exp (-Ω₂.edgeLen 0))
+      (V := cyclePairSep Ω₂ 0 a b * exp (-Ω₂.edgeLen (d - 1))) (W := cyclePairSep Ω₂ 0 a b)
+      (U' := cyclePairSep Ω 0 a b * exp (-Ω.edgeLen 0))
+      (V' := cyclePairSep Ω 0 a b * exp (-Ω.edgeLen (d - 1))) (W' := cyclePairSep Ω 0 a b)
+      (pow_ne_zero _ hγ₀.ne') (pow_ne_zero _ (by linarith)) (mul_pos hγ₀ (by linarith)).ne'
+      (exp_pos _).ne' hx1.ne hx2.ne (by nlinarith)
+      (by linear_combination (3 / 2 : ℝ) * E12) (by linear_combination (3 / 2 : ℝ) * E13)
+      (by linear_combination (3 / 2 : ℝ) * E23)
+    exact ⟨hW, hU, hV⟩
+  refine ⟨fun h2 => ?_, fun i hi a ha b hb hab => ?_⟩
+  · obtain ⟨a, ha, b, hb, hab⟩ := one_lt_card.1 h2
+    obtain ⟨hW, hU, hV⟩ := hhyb a ha b hb hab
+    have hπ := cyclePairSep_pos Ω hN hA.weak (by omega) ha hb hab
+    rw [hW] at hU hV
+    exact ⟨neg_injective (exp_injective (mul_left_cancel₀ hπ.ne' hU)),
+      neg_injective (exp_injective (mul_left_cancel₀ hπ.ne' hV))⟩
+  · rcases Nat.eq_zero_or_pos i with rfl | hi1
+    · exact (hhyb a ha b hb hab).1
+    · exact hsep i hi1 hi a ha b hb hab
+
 end Snaq
