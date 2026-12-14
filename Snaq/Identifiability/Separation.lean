@@ -997,4 +997,92 @@ theorem quartetCF_eq_pcf_two (hN : N.leaves.Nodup) (Ω : N.Cycle) {a a' c c' : X
     fun l l' hll hp => by
       fin_cases l <;> fin_cases l' <;> simp_all [eq_comm]
 
+omit [DecidableEq X] in
+/-- Four distinct taxa form a list without duplicates. -/
+theorem nodup_of_injective {a b c e : X} (h : Function.Injective ![a, b, c, e]) :
+    [a, b, c, e].Nodup := by
+  have hne : ∀ i j : Fin 4, i ≠ j → (![a, b, c, e] : Fin 4 → X) i ≠ ![a, b, c, e] j :=
+    fun i j hij hx => hij (h hx)
+  have h01 := hne 0 1 (by decide)
+  have h02 := hne 0 2 (by decide)
+  have h03 := hne 0 3 (by decide)
+  have h12 := hne 1 2 (by decide)
+  have h13 := hne 1 3 (by decide)
+  have h23 := hne 2 3 (by decide)
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons] at h01 h02 h03 h12 h13 h23
+  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, List.nodup_nil,
+    and_true, not_or]
+  exact ⟨⟨h01, h02, h03⟩, ⟨h12, h13⟩, h23, by simp⟩
+
+variable {N₂ : PNet X}
+
+/-- **Two networks with the same CFs and cycles of the same components, four taxa in four
+components**: their `pairCycleCF` agree. -/
+theorem sameCF_single (hs : SameCFs N N₂) (hN : N.leaves.Nodup) (hN₂ : N₂.leaves.Nodup)
+    (Ω : N.Cycle) (Ω₂ : N₂.Cycle) (hc : Ω₂.components = Ω.components) (ρ ρ₂ : ℕ → ℝ)
+    {a b c e : X} {p₀ p₁ p₂ p₃ : ℕ} (h01 : p₀ ≠ p₁) (h02 : p₀ ≠ p₂) (h03 : p₀ ≠ p₃)
+    (h12 : p₁ ≠ p₂) (h13 : p₁ ≠ p₃) (h23 : p₂ ≠ p₃) (hp₀ : p₀ < Ω.size) (hp₁ : p₁ < Ω.size)
+    (hp₂ : p₂ < Ω.size) (hp₃ : p₃ < Ω.size) (ha : a ∈ Ω.component p₀)
+    (hb : b ∈ Ω.component p₁) (hc' : c ∈ Ω.component p₂) (he : e ∈ Ω.component p₃) :
+    pairCycleCF Ω.size Ω.γ Ω.edgeLen ρ ![p₀, p₁, p₂, p₃] =
+      pairCycleCF Ω.size Ω₂.γ Ω₂.edgeLen ρ₂ ![p₀, p₁, p₂, p₃] := by
+  have hmem : ∀ l, (![a, b, c, e] : Fin 4 → X) l ∈ Ω.component ((![p₀, p₁, p₂, p₃] : Fin 4 → ℕ) l) :=
+    fun l => by fin_cases l <;> assumption
+  have hx := injective_of_components hN Ω _ _ hmem fun l l' h hp => by
+    fin_cases l <;> fin_cases l' <;> simp_all [eq_comm]
+  have hS := size_eq_of_components Ω hc
+  have hC := component_eq_of_components Ω hc
+  have hq := hs.2 a (component_subset_taxa Ω _ ha) b (component_subset_taxa Ω _ hb) c
+    (component_subset_taxa Ω _ hc') e (component_subset_taxa Ω _ he) (nodup_of_injective hx)
+  rw [quartetCF_eq_pcf_single hN Ω ρ h01 h02 h03 h12 h13 h23 hp₀ hp₁ hp₂ hp₃ ha hb hc' he,
+    quartetCF_eq_pcf_single hN₂ Ω₂ ρ₂ h01 h02 h03 h12 h13 h23 (hS ▸ hp₀) (hS ▸ hp₁) (hS ▸ hp₂)
+      (hS ▸ hp₃) (hC _ ▸ ha) (hC _ ▸ hb) (hC _ ▸ hc') (hC _ ▸ he), hS] at hq
+  exact hq
+
+/-- **The same with a pair of taxa of one component.** -/
+theorem sameCF_pair (hs : SameCFs N N₂) (hN : N.leaves.Nodup) (hN₂ : N₂.leaves.Nodup)
+    (Ω : N.Cycle) (Ω₂ : N₂.Cycle) (hc : Ω₂.components = Ω.components) {a a' c e : X}
+    {r j k : ℕ} (hrj : r ≠ j) (hrk : r ≠ k) (hjk : j ≠ k) (hr : r < Ω.size) (hj : j < Ω.size)
+    (hk : k < Ω.size) (ha : a ∈ Ω.component r) (ha' : a' ∈ Ω.component r) (haa : a ≠ a')
+    (hc' : c ∈ Ω.component j) (he : e ∈ Ω.component k) :
+    pairCycleCF Ω.size Ω.γ Ω.edgeLen (fun _ => cyclePairSep Ω r a a') ![r, r, j, k] =
+      pairCycleCF Ω.size Ω₂.γ Ω₂.edgeLen (fun _ => cyclePairSep Ω₂ r a a') ![r, r, j, k] := by
+  have hmem : ∀ l, (![a, a', c, e] : Fin 4 → X) l ∈ Ω.component ((![r, r, j, k] : Fin 4 → ℕ) l) :=
+    fun l => by fin_cases l <;> assumption
+  have hx := injective_of_components hN Ω _ _ hmem fun l l' h hp => by
+    fin_cases l <;> fin_cases l' <;> simp_all [eq_comm]
+  have hS := size_eq_of_components Ω hc
+  have hC := component_eq_of_components Ω hc
+  have hq := hs.2 a (component_subset_taxa Ω _ ha) a' (component_subset_taxa Ω _ ha') c
+    (component_subset_taxa Ω _ hc') e (component_subset_taxa Ω _ he) (nodup_of_injective hx)
+  rw [quartetCF_eq_pcf_pair hN Ω hrj hrk hjk hr hj hk ha ha' haa hc' he,
+    quartetCF_eq_pcf_pair hN₂ Ω₂ hrj hrk hjk (hS ▸ hr) (hS ▸ hj) (hS ▸ hk) (hC _ ▸ ha)
+      (hC _ ▸ ha') haa (hC _ ▸ hc') (hC _ ▸ he), hS] at hq
+  exact hq
+
+/-- **The same with two pairs.** -/
+theorem sameCF_two (hs : SameCFs N N₂) (hN : N.leaves.Nodup) (hN₂ : N₂.leaves.Nodup)
+    (Ω : N.Cycle) (Ω₂ : N₂.Cycle) (hc : Ω₂.components = Ω.components) {a a' c c' : X}
+    {r s : ℕ} (hrs : r ≠ s) (hr : r < Ω.size) (hs' : s < Ω.size) (ha : a ∈ Ω.component r)
+    (ha' : a' ∈ Ω.component r) (haa : a ≠ a') (hc' : c ∈ Ω.component s)
+    (hc'' : c' ∈ Ω.component s) (hcc : c ≠ c') :
+    pairCycleCF Ω.size Ω.γ Ω.edgeLen
+        (fun i => if i = r then cyclePairSep Ω r a a' else cyclePairSep Ω s c c') ![r, r, s, s] =
+      pairCycleCF Ω.size Ω₂.γ Ω₂.edgeLen
+        (fun i => if i = r then cyclePairSep Ω₂ r a a' else cyclePairSep Ω₂ s c c')
+        ![r, r, s, s] := by
+  have hmem : ∀ l, (![a, a', c, c'] : Fin 4 → X) l ∈ Ω.component ((![r, r, s, s] : Fin 4 → ℕ) l) :=
+    fun l => by fin_cases l <;> assumption
+  have hx := injective_of_components hN Ω _ _ hmem fun l l' h hp => by
+    fin_cases l <;> fin_cases l' <;> simp_all [eq_comm]
+  have hS := size_eq_of_components Ω hc
+  have hC := component_eq_of_components Ω hc
+  have hq := hs.2 a (component_subset_taxa Ω _ ha) a' (component_subset_taxa Ω _ ha') c
+    (component_subset_taxa Ω _ hc') c' (component_subset_taxa Ω _ hc'') (nodup_of_injective hx)
+  rw [quartetCF_eq_pcf_two hN Ω hrs hr hs' ha ha' haa hc' hc'' hcc,
+    quartetCF_eq_pcf_two hN₂ Ω₂ hrs (hS ▸ hr) (hS ▸ hs') (hC _ ▸ ha) (hC _ ▸ ha') haa
+      (hC _ ▸ hc') (hC _ ▸ hc'') hcc, hS] at hq
+  exact hq
+
 end Snaq
