@@ -108,8 +108,7 @@ inheritance probability. -/
 theorem fourCycle_not_identifiable_of_diamondD (N : PNet X) (Ω : N.Cycle) (hA : A1Pos N)
     (hk : Ω.size = 4) (h1 : #(Ω.component 1) = 1) (h3 : #(Ω.component 3) = 1)
     (hD : diamondD Ω.γ (Ω.edgeLen 0) (Ω.edgeLen 1) (Ω.edgeLen 2) (Ω.edgeLen 3) = 0) :
-    ∃ (N₂ : PNet X) (Ω₂ : N₂.Cycle), A1 N₂ ∧ Ω₂.components = Ω.components ∧ SameCFs N N₂ ∧
-      Ω₂.γ ≠ Ω.γ := by
+    NotIdentifiable N Ω := by
   sorry
 
 /-! ### Bad diamond I -/
@@ -148,13 +147,12 @@ theorem badDiamond1_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : �
   sorry
 
 /-- **Bad diamond I: `(γ, t₀, t₁)` is not identifiable** (`snaq:paramsN`, `snaq:parK`): every bad
-diamond I with all edges of positive length has the quartet CFs of a network under A1 with a cycle
-of the same components and another inheritance probability. -/
-theorem badDiamond1_not_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1Pos N) (hk : Ω.size = 4)
+diamond I under A1 has the quartet CFs of a network of the same shape under A1 with another
+inheritance probability. -/
+theorem badDiamond1_not_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : Ω.size = 4)
     (h0 : #(Ω.component 0) = 1) (h1 : #(Ω.component 1) = 1) (h3 : #(Ω.component 3) = 1)
     (h2 : 2 ≤ #(Ω.component 2)) :
-    ∃ (N₂ : PNet X) (Ω₂ : N₂.Cycle), A1 N₂ ∧ Ω₂.components = Ω.components ∧ SameCFs N N₂ ∧
-      Ω₂.γ ≠ Ω.γ := by
+    NotIdentifiable N Ω := by
   sorry
 
 /-! ### Bad diamond II -/
@@ -165,8 +163,7 @@ are needed around the hybridization and we found only 5 algebraically independen
 theorem badDiamond2_not_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1Pos N) (hk : Ω.size = 4)
     (h0 : 2 ≤ #(Ω.component 0)) (h1 : #(Ω.component 1) = 1) (h2 : #(Ω.component 2) = 1)
     (h3 : #(Ω.component 3) = 1) :
-    ∃ (N₂ : PNet X) (Ω₂ : N₂.Cycle), A1 N₂ ∧ Ω₂.components = Ω.components ∧ SameCFs N N₂ ∧
-      Ω₂.γ ≠ Ω.γ := by
+    NotIdentifiable N Ω := by
   sorry
 
 /-- **Bad diamond II with `t₁₃ = 0`: the other 5 parameters are identifiable**
@@ -194,8 +191,7 @@ theorem badDiamond2_identifiable (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.Nodu
 /-- **For `k = 2` the parameters are not identifiable** (`snaq:paramsN`; main text, "If `k ≤ 3`,
 parameters are not identifiable"). -/
 theorem twoCycle_not_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1Pos N) (hk : Ω.size = 2) :
-    ∃ (N₂ : PNet X) (Ω₂ : N₂.Cycle), A1 N₂ ∧ Ω₂.components = Ω.components ∧ SameCFs N N₂ ∧
-      Ω₂.γ ≠ Ω.γ := by
+    NotIdentifiable N Ω := by
   sorry
 
 /-- **For `k = 3` the parameters are not identifiable** (`snaq:paramsN`, `snaq:parK`; main text;
@@ -203,8 +199,7 @@ S1 Text, §3.2: "the parameters are not identifiable if `n ≤ 5`. If `n ≥ 6` 
 `i` ... 6 algebraically independent equations and 7 parameters. Thus, the 7 parameters are not
 identifiable"), whatever the sizes of the components. -/
 theorem threeCycle_not_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1Pos N) (hk : Ω.size = 3) :
-    ∃ (N₂ : PNet X) (Ω₂ : N₂.Cycle), A1 N₂ ∧ Ω₂.components = Ω.components ∧ SameCFs N N₂ ∧
-      Ω₂.γ ≠ Ω.γ := by
+    NotIdentifiable N Ω := by
   sorry
 
 /-! ### Irrelevant lengths -/
@@ -229,6 +224,33 @@ theorem irrelevant_lengths (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.Nodup) (N�
     N.quartetCF (x 0) (x 1) (x 2) (x 3) = N₂.quartetCF (x 0) (x 1) (x 2) (x 3) := by
   sorry
 
+/-! ### Separations and branch lengths -/
+
+/-- **The separation of two taxa across the root of a subnetwork is `e^{-t₁ᵢ}`** (S1 Text, §3.2-3.3:
+the length `t₁ᵢ` of the edge to a subnetwork, and "a pair of taxa from subnetwork `i` ... separated
+from the cycle by a branch of untransformed length `t₁ᵢ`"). For a subnetwork whose root is a tree
+node, and a taxon on each side of it, the two lineages reach the root apart and coalesce on the edge
+of length `b` above it with probability `1 - e^{-b}`. -/
+theorem pairSep_tree (ℓ₁ ℓ₂ b : ℝ) (M₁ M₂ : PNet X) (hM : (Phylogenetics.Net.tree ℓ₁ M₁ ℓ₂ M₂).leaves.Nodup)
+    {a a' : X} (ha : a ∈ M₁.taxa) (ha' : a' ∈ M₂.taxa) :
+    pairSep (.tree ℓ₁ M₁ ℓ₂ M₂) b a a' = exp (-b) := by
+  sorry
+
+/-- **The lengths `t₁ᵢ` of the edges to the subnetworks are identifiable where the separations
+are** (`snaq:parK`; S1 Text, §3.2, "the length `t₁ᵢ` of the edge attaching subnetwork `i` is
+identifiable"): if two cycles have, at position `i`, attached subnetworks whose roots are tree nodes
+with the taxa `a` and `a'` on the two sides in both, and the same separation of `a, a'`, the edges
+attaching them have the same length. With `Snaq.cycle_identifiable` and
+`Snaq.fourCycle_identifiable` this identifies `t₁ᵢ`. -/
+theorem stem_eq_of_cyclePairSep {N N₂ : PNet X} (Ω : N.Cycle) (Ω₂ : N₂.Cycle) (i : ℕ)
+    {b b₂ ℓ₁ ℓ₂ ℓ₁' ℓ₂' : ℝ} {M₁ M₂ M₁' M₂' : PNet X}
+    (hp : (cyclePendants Ω).getD i none = some (b, .tree ℓ₁ M₁ ℓ₂ M₂))
+    (hp₂ : (cyclePendants Ω₂).getD i none = some (b₂, .tree ℓ₁' M₁' ℓ₂' M₂'))
+    (hN : (Phylogenetics.Net.tree ℓ₁ M₁ ℓ₂ M₂).leaves.Nodup) (hN₂ : (Phylogenetics.Net.tree ℓ₁' M₁' ℓ₂' M₂').leaves.Nodup)
+    {a a' : X} (ha : a ∈ M₁.taxa) (ha' : a' ∈ M₂.taxa) (ha₂ : a ∈ M₁'.taxa)
+    (ha₂' : a' ∈ M₂'.taxa) (h : cyclePairSep Ω₂ i a a' = cyclePairSep Ω i a a') : b₂ = b := by
+  sorry
+
 /-! ### The good triangle with `t₁₂ = 0` -/
 
 /-- A cherry on the taxa `i, j`, with pendant edges of length `1`. -/
@@ -249,9 +271,11 @@ def GoodTriangleParam (θ : Fin 6 → ℝ) : Prop := θ 0 < 1 ∧ ∀ i, 0 < θ 
 
 /-- **E5: with `t₁₂ = 0` the six other parameters of a good triangle are not identifiable**
 (`snaq:practical`; refutes the main text's "we enforced `t₁₂ = 0` to make the other 6 parameters
-identifiable" and S1 Text, §3.2, "6 of them are identifiable if the remaining parameter is
-known"): on a nonempty open set of parameters, another parameter vector gives the same quartet
-CFs. -/
+identifiable" and the caption of Fig. 5, in the main text's sense of generic identifiability,
+uniqueness off a set of measure zero, l. 612-615): on a nonempty open set of parameters, another
+parameter vector gives the same quartet CFs. S1 Text, §3.1, takes finitely many solutions to mean
+generic identifiability (E11); in that sense its "6 of them are identifiable if the remaining
+parameter is known" (§3.2) holds, the map being 2-to-1 (`Snaq.goodTriangle_two_to_one`). -/
 theorem goodTriangle_not_identifiable :
     ∃ U : Set (Fin 6 → ℝ), IsOpen U ∧ U.Nonempty ∧ ∀ θ ∈ U, GoodTriangleParam θ ∧
       ∃ θ', θ' ≠ θ ∧ GoodTriangleParam θ' ∧ SameCFs (goodTriangle6 θ 0) (goodTriangle6 θ' 0) := by
