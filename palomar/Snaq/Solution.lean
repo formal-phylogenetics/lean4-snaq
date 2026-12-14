@@ -84,25 +84,27 @@ theorem network3_quartetCF (r : Root3) (s γ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p :
 
 /-- **E3: Network 1 is not always tree-like** (`snaq:undetect4`; refutes the main text's "the same
 holds true for all 4-taxon networks with `k = 2` or `3`" and the "type 1" equivalence of
-Subnetwork 1 in S1 Text). With `γ = 1/2`, `t₁ = log(10/9)`, `t₃ = log 2` and hybrid edges of
-length `0` (A1 holds: the tree edges `t₁, t₃` are positive), Network 1 has the quartet CFs
-`13/40, 27/80, 27/80`, for every placement of the root. No quartet tree has them: not `AB|CD` with
-internal edge `≥ 0`, whose two equal CFs are at most `1/3`, and not `AC|BD` or `AD|BC`, with any
-internal edge. The transformed length of S1 Text has `e^{-t̃₁} = 9/8`, so that `t₁ + t̃₁ < 0`. -/
+Subnetwork 1 in S1 Text). With `γ = 1/2`, `t₁ = log(10/9)`, `t₃ = log 2` and hybrid edges
+`t₂ = t₄ = log(100/99)`, Network 1 has the quartet CFs `41/125, 42/125, 42/125`, for every placement
+of the root. Every edge is positive, so A1 holds for every placement of the root inside its edge
+with positive pendant edges. No quartet tree has these CFs: not `AB|CD` with internal edge `≥ 0`,
+whose two equal CFs are at most `1/3`, and not `AC|BD` or `AD|BC`, with any internal edge. The
+transformed length of S1 Text has `e^{-t̃₁} = 28/25`, so that `t₁ + t̃₁ < 0`. -/
 theorem network1_not_treelike (r : Root1) (s : ℝ) (p : Fin 4 → ℝ) :
-    (network1 r s (1 / 2) (log (10 / 9)) 0 (log 2) 0 p).quartetCF 0 1 2 3 = 13 / 40 ∧
-    (network1 r s (1 / 2) (log (10 / 9)) 0 (log 2) 0 p).quartetCF 0 2 1 3 = 27 / 80 ∧
-    (network1 r s (1 / 2) (log (10 / 9)) 0 (log 2) 0 p).quartetCF 0 3 1 2 = 27 / 80 ∧
+    let N := network1 r s (1 / 2) (log (10 / 9)) (log (100 / 99)) (log 2) (log (100 / 99)) p
+    N.quartetCF 0 1 2 3 = 41 / 125 ∧ N.quartetCF 0 2 1 3 = 42 / 125 ∧
+    N.quartetCF 0 3 1 2 = 42 / 125 ∧
     (∀ (r' : RootTree) (s' t : ℝ) (p' : Fin 4 → ℝ), 0 ≤ t →
-      (quartetTree r' s' t p').quartetCF 0 2 1 3 ≠ 27 / 80) ∧
+      (quartetTree r' s' t p').quartetCF 0 2 1 3 ≠ 42 / 125) ∧
     (∀ (r' : RootTree) (s' t : ℝ) (p' : Fin 4 → ℝ),
-      (quartetTreeAC r' s' t p').quartetCF 0 1 2 3 ≠ 13 / 40 ∨
-        (quartetTreeAC r' s' t p').quartetCF 0 3 1 2 ≠ 27 / 80) ∧
+      (quartetTreeAC r' s' t p').quartetCF 0 1 2 3 ≠ 41 / 125 ∨
+        (quartetTreeAC r' s' t p').quartetCF 0 3 1 2 ≠ 42 / 125) ∧
     (∀ (r' : RootTree) (s' t : ℝ) (p' : Fin 4 → ℝ),
-      (quartetTreeAD r' s' t p').quartetCF 0 1 2 3 ≠ 13 / 40 ∨
-        (quartetTreeAD r' s' t p').quartetCF 0 2 1 3 ≠ 27 / 80) ∧
-    network1Transform (1 / 2) 0 (log 2) 0 = 9 / 8 ∧
-    log (10 / 9) + -log (network1Transform (1 / 2) 0 (log 2) 0) < 0 :=
+      (quartetTreeAD r' s' t p').quartetCF 0 1 2 3 ≠ 41 / 125 ∨
+        (quartetTreeAD r' s' t p').quartetCF 0 2 1 3 ≠ 42 / 125) ∧
+    network1Transform (1 / 2) (log (100 / 99)) (log 2) (log (100 / 99)) = 28 / 25 ∧
+    log (10 / 9) + -log (network1Transform (1 / 2) (log (100 / 99)) (log 2) (log (100 / 99))) <
+      0 :=
   Snaq.network1_not_treelike r s p
 
 /-- **A 2-cycle is never detectable** (`snaq:detectN`; main text, "if the cycle only involves
