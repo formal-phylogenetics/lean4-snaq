@@ -454,4 +454,96 @@ theorem expand_affine {V : Type*} [AddCommGroup V] [Module ℝ V] (Φ : (ℕ →
       rw [hfun]
       ring
 
+/-! ### The lineages apart -/
+
+/-- The part of a forest of singletons below some of its singletons. -/
+theorem forestBelow_sing (S T : Finset (Fin 4)) :
+    forestBelow (S.image fun l => ({l} : Finset (Fin 4))) (T.image fun l => {l}) =
+      (S ∩ T).image fun l => {l} := by
+  ext C
+  simp only [mem_forestBelow, mem_image, mem_inter]
+  constructor
+  · rintro ⟨⟨l, hl, rfl⟩, D, ⟨m, hm, rfl⟩, hlm⟩
+    rw [singleton_subset_singleton] at hlm
+    exact ⟨l, ⟨hl, hlm ▸ hm⟩, rfl⟩
+  · rintro ⟨l, ⟨hl, hlT⟩, rfl⟩
+    exact ⟨⟨l, hl, rfl⟩, {l}, ⟨l, hlT, rfl⟩, subset_rfl⟩
+
+/-- The positions of the displayed tree in which the lineages of the hybrid component outside `A`
+take the side of `1 - γ` (position `d`). -/
+def posSplit (d : ℕ) (pos : Fin 4 → ℕ) (A : Finset (Fin 4)) (l : Fin 4) : ℕ :=
+  if l ∈ (univ.filter fun l => pos l = 0) \ A then d else pos l
+
+theorem posForest_posSplit {d : ℕ} {pos : Fin 4 → ℕ} (A : Finset (Fin 4)) {h : ℕ} (h0 : h ≠ 0)
+    (hd : h ≠ d) : posForest (posSplit d pos A) h = posForest pos h := by
+  unfold posForest posSplit
+  congr 1
+  ext l
+  simp only [mem_filter, mem_univ, true_and, mem_sdiff]
+  split_ifs with hl
+  · exact ⟨fun e => absurd e.symm hd, fun e => absurd (hl.1.symm.trans e).symm h0⟩
+  · rfl
+
+theorem posForest_posSplit_zero {d : ℕ} (hd : d ≠ 0) {pos : Fin 4 → ℕ} {A : Finset (Fin 4)}
+    (hA : A ⊆ univ.filter fun l => pos l = 0) :
+    posForest (posSplit d pos A) 0 = A.image fun l => {l} := by
+  unfold posForest posSplit
+  congr 1
+  ext l
+  simp only [mem_filter, mem_univ, true_and, mem_sdiff]
+  have := @hA l
+  simp only [mem_filter, mem_univ, true_and] at this
+  split_ifs with hl
+  · exact ⟨fun e => absurd e hd, fun e => absurd e hl.2⟩
+  · constructor
+    · intro e
+      by_contra hlA
+      exact hl ⟨e, hlA⟩
+    · exact this
+
+theorem posForest_posSplit_d {d : ℕ} {pos : Fin 4 → ℕ} (hlt : ∀ l, pos l < d)
+    (A : Finset (Fin 4)) :
+    posForest (posSplit d pos A) d =
+      ((univ.filter fun l => pos l = 0) \ A).image fun l => {l} := by
+  unfold posForest posSplit
+  congr 1
+  ext l
+  simp only [mem_filter, mem_univ, true_and, mem_sdiff]
+  split_ifs with hl
+  · exact ⟨fun _ => hl, fun _ => rfl⟩
+  · exact ⟨fun e => absurd e (hlt l).ne, fun e => absurd e hl⟩
+
+/-- **The lineages apart.** With the singletons of the lineages at each position, the lineages of
+the hybrid component (at position `0`) take the side of `γ` (the left arm, position `0`) or the
+other (the right arm, position `d`) independently, and the sides are the arms of
+`Phylogenetics.displayed_score`. -/
+theorem cycleTop_posForest (γ : ℝ) (d p q : ℕ) (W : ℕ → ℝ) (tL tR : ℝ) (pos : Fin 4 → ℕ)
+    (hlt : ∀ l, pos l < d) (hpq : p + 1 ≤ d - q) (hqd : q < d) :
+    cycleTop γ d p q W tL tR (fun h => Pi.single (posForest pos h) 1) =
+      ∑ A ∈ (univ.filter fun l => pos l = 0).powerset,
+        (γ ^ #A * (1 - γ) ^ #((univ.filter fun l => pos l = 0) \ A)) •
+          forestUnion (leftArm p W tL (posSplit d pos A)) (rightArm d q W tR (posSplit d pos A)) := by
+  set H := univ.filter fun l => pos l = 0 with hH
+  have hd0 : d ≠ 0 := by have := hlt 0; omega
+  have hP0 : posForest pos 0 = H.image fun l => {l} := rfl
+  ext G
+  simp only [cycleTop]
+  rw [Fintype.sum_eq_single (posForest pos 0) fun F hF => by rw [Pi.single_eq_of_ne hF, zero_mul],
+    Pi.single_eq_same, one_mul, hP0, na_roots_sing, powerset_image,
+    sum_image fun A _ B _ h => image_injective (fun a b e => singleton_injective e) h]
+  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+  refine Finset.sum_congr rfl fun A hA => ?_
+  have hAH : A ⊆ H := mem_powerset.1 hA
+  rw [← image_sdiff _ _ fun a b e => singleton_injective e, forestBelow_sing, forestBelow_sing,
+    inter_eq_right.2 hAH, inter_eq_right.2 sdiff_subset,
+    card_image_of_injective _ fun a b e => singleton_injective e,
+    card_image_of_injective _ fun a b e => singleton_injective e]
+  congr 2
+  · rw [leftArm_eq_armL, posForest_posSplit_zero hd0 hAH]
+    refine armL_congr p W tL _ fun i hi hi' => ?_
+    rw [posForest_posSplit A (by omega) (by omega)]
+  · rw [rightArm_eq_armR, posForest_posSplit_d hlt]
+    refine armR_congr d q W tR _ hqd fun i hi hi' => ?_
+    rw [posForest_posSplit A (by omega) (by omega)]
+
 end Snaq
