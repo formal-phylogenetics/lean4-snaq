@@ -404,8 +404,8 @@ precomputed set of the library's constants; looking up each constant's module in
 (`Environment.getModuleIdxFor?`) makes the interpreted script take minutes.
 
 The libraries are `Snaq` (but its Challenge) and the libraries this repository requires,
-`Phylogenetics` and `PhyloNetwork`: the audit reads their proofs as well as this project's, so that
-one run covers every axiom that a result depends on.
+`Phylogenetics`, `PhyloNetwork`, `Allman2011` and `Banos2019` (but their Challenges): the audit reads
+their proofs as well as this project's, so that one run covers every axiom that a result depends on.
 Keep one `import all` line per module of the libraries, each on its own line: a module that is
 missing is still imported through the others, but without its proofs, and the audit then misses the
 axioms and the routes inside them. The CI template checks the list.
@@ -512,7 +512,9 @@ library and the Solution), but not the Challenge, or a module of `Phylogenetics`
 `PhyloNetwork`. -/
 meta def isLibraryModule (m : Name) : Bool :=
   ((`Snaq).isPrefixOf m && m != `Snaq.Challenge) ||
-    (`Phylogenetics).isPrefixOf m || (`PhyloNetwork).isPrefixOf m
+    (`Phylogenetics).isPrefixOf m || (`PhyloNetwork).isPrefixOf m ||
+    ((`Allman2011).isPrefixOf m && m != `Allman2011.Challenge) ||
+    ((`Banos2019).isPrefixOf m && m != `Banos2019.Challenge)
 
 /-- The constants declared in the library. -/
 meta def libraryConstants (env : Environment) : NameSet := Id.run do
