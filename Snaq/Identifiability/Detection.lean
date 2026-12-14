@@ -2,6 +2,7 @@ module
 
 public import Snaq.Identifiability.Defs
 public import Snaq.Components.Pairs
+public import Snaq.Identifiability.WitnessDetection
 
 /-! # Detecting a hybridization on `n` taxa (main text; S1 Text, §2.2)
 
@@ -50,8 +51,8 @@ def threeCycleY (γ w₀ w₁ w₂ : ℝ) : ℝ :=
 whose cycle `Ω` has two nodes, a network with the shape of `N` and the parameters of `N'` (the
 cycle replaced by an edge of transformed length) has the same quartet CFs. -/
 theorem twoCycle_not_detectable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : Ω.size = 2) :
-    Undetectable N Ω := by
-  sorry
+    Undetectable N Ω :=
+  twoCycle_undetectable Ω hA hk
 
 /-! ### `k = 3` -/
 
@@ -62,8 +63,8 @@ hybridization cycle have only one taxon, then the hybridization is not detectabl
 theorem threeCycle_hybridSingle_not_detectable (N : PNet X) (Ω : N.Cycle) (hA : A1 N)
     (hk : Ω.size = 3) (h0 : #(Ω.component 0) = 1)
     (h12 : #(Ω.component 1) = 1 ∨ #(Ω.component 2) = 1) :
-    Undetectable N Ω := by
-  sorry
+    Undetectable N Ω :=
+  threeCycle_hybridSingle_undetectable Ω hA hk h0 h12
 
 /-- **E4: a 3-cycle whose hybrid node is above the large subtree can be detected**
 (`snaq:detectN`; refutes the main text's "If any two of the three subtrees ... have only one taxon,
@@ -87,8 +88,8 @@ on four taxa). -/
 theorem threeCycle_hybridLarge_not_detectable (N : PNet X) (Ω : N.Cycle) (hA : A1 N)
     (hk : Ω.size = 3) (h1 : #(Ω.component 1) = 1) (h2 : #(Ω.component 2) = 1)
     (hY : threeCycleY Ω.γ (Ω.edgeLen 0) (Ω.edgeLen 1) (Ω.edgeLen 2) < exp Ω.ℓ) :
-    Undetectable N Ω := by
-  sorry
+    Undetectable N Ω :=
+  threeCycle_hybridLarge_undetectable Ω hA hk h1 h2 hY
 
 /-- **The sufficient conditions for `k = 3`** (`snaq:idnK`; S1 Text, §2.2), with the hypothesis that
 at least two of the three subtrees have two taxa or more (E10; the main text, "It is, if instead at

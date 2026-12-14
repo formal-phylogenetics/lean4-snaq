@@ -226,6 +226,7 @@ import all Phylogenetics.Tree.XTree
 import all Snaq.Components.Arms
 import all Snaq.Components.Context
 import all Snaq.Components.Defs
+import all Snaq.Components.PairEval
 import all Snaq.Components.Pairs
 import all Snaq.Components.Pendants
 import all Snaq.Components.Reparam
@@ -247,6 +248,9 @@ import all Snaq.Identifiability.FiveTaxa
 import all Snaq.Identifiability.FourTaxa
 import all Snaq.Identifiability.Parameters
 import all Snaq.Identifiability.Reduction
+import all Snaq.Identifiability.Witness
+import all Snaq.Identifiability.WitnessAlgebra
+import all Snaq.Identifiability.WitnessDetection
 import all Snaq.Model
 import all Snaq.Pseudolikelihood
 import all Snaq.Quartets.Count

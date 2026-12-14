@@ -1156,7 +1156,7 @@ theorem Side.edgesPos_nodes {Y : Type u} :
 omit [DecidableEq X] in
 /-- Under A1, the edges of the sides of a cycle: the hybrid edges (the first and the last)
 nonnegative, the others positive. -/
-theorem sideEdges_of_edgesA1 (h : Net.EdgesA1 Ω.top) {e : ℕ}
+theorem sideEdges_of_edgesA1 (h : Net.EdgesA1 Ω.top) (e : ℕ)
     (he : e < Ω.side₁.nodes.length + Ω.side₂.nodes.length + 2) :
     0 ≤ (sideEdges Ω).getD e 0 ∧
       (1 ≤ e → e ≤ Ω.side₁.nodes.length + Ω.side₂.nodes.length → 0 < (sideEdges Ω).getD e 0) := by
@@ -1186,7 +1186,7 @@ theorem sideEdges_of_edgesA1 (h : Net.EdgesA1 Ω.top) {e : ℕ}
 
 omit [DecidableEq X] in
 /-- With positive edge lengths, the edges of the sides of a cycle are positive. -/
-theorem sideEdges_of_edgesPos (h : Net.EdgesPos Ω.top) {e : ℕ}
+theorem sideEdges_of_edgesPos (h : Net.EdgesPos Ω.top) (e : ℕ)
     (he : e < Ω.side₁.nodes.length + Ω.side₂.nodes.length + 2) :
     0 < (sideEdges Ω).getD e 0 := by
   obtain ⟨-, h₁, h₂, -⟩ := h
