@@ -25,6 +25,7 @@ THEOREMS = [
     ('Snaq/Bridge/Statements.lean', 'Net.twoCycle_not_detectable'),
     ('Snaq/Bridge/Statements.lean', 'Net.threeCycle_hybridSingle_not_detectable'),
     ('Snaq/Bridge/Statements.lean', 'Net.threeCycle_hybridLarge_detectable'),
+    ('Snaq/Bridge/Statements.lean', 'threeCycle_hybridLarge_instance'),
     ('Snaq/Bridge/Statements.lean', 'Net.threeCycle_detectable'),
     ('Snaq/Bridge/Statements.lean', 'Net.cycle_detectable'),
     ('Snaq/Bridge/Statements.lean', 'Net.cycle_identifiable'),

@@ -776,6 +776,21 @@ theorem threeCycle_hybridLarge_detectable {X : Type*} [DecidableEq X] (N : Net X
     N.Detectable Ω := by
   sorry
 
+/-- **E4: a 3-cycle above a cherry, next to two taxa, that is detectable** (`snaq:detectN`;
+refutes the main text's "If any two of the three subtrees defined by the hybridization cycle have
+only one taxon, then the hybridization is not detectable"). The network below satisfies A1, with
+every edge positive: `γ = 1/2`, hybrid edges and the edge above the cherry `{0, 1}` of length
+`log(100/99)`, tree edge `1`. Its hybridization is detectable (`threeCycle_hybridLarge_detectable`):
+`π = 99/100`, `Y = 249/200 - e^{-1}/4` and `π Y ≈ 1.141 > 1`, so that `CF(01|23) = 1 - (2/3) π Y`
+is about `0.239`. The inequality is strict and continuous in the parameters, so the hybridization
+is detectable on an open set of parameters, of positive measure. -/
+theorem threeCycle_hybridLarge_instance :
+    let N : Net (Fin 4) := .cycle (1 / 2) (.node (1 / 2) 1 (.leaf 2) (.hyb (Real.log (100 / 99))))
+      (.node (1 / 2) 1 (.leaf 3) (.hyb (Real.log (100 / 99)))) (Real.log (100 / 99))
+      (.tree 1 (.leaf 0) 1 (.leaf 1))
+    N.A1 ∧ ∃ Ω : N.Cycle, Ω.components = [{0, 1}, {2}, {3}] ∧ N.Detectable Ω := by
+  sorry
+
 /-- **The sufficient conditions for `k = 3`** (`snaq:idnK`; S1 Text, §2.2), with the hypothesis that
 at least two of the three subtrees have two taxa or more (E10: without it the printed conditions do
 not suffice; the main text, "It is, if instead at least two subtrees contain more than one taxon"),

@@ -248,6 +248,54 @@ theorem Net.pairSep_tree {X : Type*} [DecidableEq X] (ℓ₁ ℓ₂ b : ℝ) (M�
     (by rwa [← Net.leaves_toPhylo] at hM) (by rwa [Net.taxa_toPhylo])
     (by rwa [Net.taxa_toPhylo])
 
+/-- **E4: a 3-cycle above a cherry, next to two taxa, that is detectable** (`snaq:detectN`;
+refutes the main text's "If any two of the three subtrees defined by the hybridization cycle have
+only one taxon, then the hybridization is not detectable"). The network below satisfies A1, with
+every edge positive: `γ = 1/2`, hybrid edges and the edge above the cherry `{0, 1}` of length
+`log(100/99)`, tree edge `1`. Its hybridization is detectable (`threeCycle_hybridLarge_detectable`):
+`π = 99/100`, `Y = 249/200 - e^{-1}/4` and `π Y ≈ 1.141 > 1`, so that `CF(01|23) = 1 - (2/3) π Y`
+is about `0.239`. The inequality is strict and continuous in the parameters, so the hybridization
+is detectable on an open set of parameters, of positive measure. -/
+theorem threeCycle_hybridLarge_instance :
+    let N : Net (Fin 4) := .cycle (1 / 2) (.node (1 / 2) 1 (.leaf 2) (.hyb (Real.log (100 / 99))))
+      (.node (1 / 2) 1 (.leaf 3) (.hyb (Real.log (100 / 99)))) (Real.log (100 / 99))
+      (.tree 1 (.leaf 0) 1 (.leaf 1))
+    N.A1 ∧ ∃ Ω : N.Cycle, Ω.components = [{0, 1}, {2}, {3}] ∧ N.Detectable Ω := by
+  intro N
+  have hl : 0 < Real.log (100 / 99 : ℝ) := Real.log_pos (by norm_num)
+  have he : Real.exp (-Real.log (100 / 99)) = 99 / 100 := by
+    rw [Real.exp_neg, Real.exp_log (by norm_num)]; norm_num
+  have hA : N.A1 := by
+    simp only [N, Net.A1, Net.NoRootTwoCycle, Net.Lengths, Side.Lengths, Net.subnets,
+      Side.subnets, Net.leaves, Side.leaves]
+    refine ⟨by decide, fun _ _ _ _ _ h => by simp at h, by norm_num [hl, hl.le], ?_⟩
+    intro γ S₁ S₂ ℓ B h
+    simp at h
+    obtain ⟨rfl, -⟩ := h
+    norm_num
+  let Ω : N.Cycle := ⟨1 / 2, .node (1 / 2) 1 (.leaf 2) (.hyb (Real.log (100 / 99))),
+    .node (1 / 2) 1 (.leaf 3) (.hyb (Real.log (100 / 99))), Real.log (100 / 99),
+    .tree 1 (.leaf 0) 1 (.leaf 1), by simp [N, Net.subnets]⟩
+  have hc : Ω.components = [{0, 1}, {2}, {3}] := by
+    simp [Ω, N, Net.Cycle.components, Net.Cycle.top, Side.nodes, Net.taxa, Net.leaves]
+  have he' : Ω.edges = [Real.log (100 / 99), 1, Real.log (100 / 99)] := by
+    simp [Ω, N, Net.Cycle.edges, Net.Cycle.top, Side.nodes, Side.hybLen]
+    norm_num
+  have hπ : Ω.pairSep 0 0 1 = 99 / 100 := by
+    have : Ω.pairSep 0 0 1 = (Net.tree 1 (.leaf 0) 1 (.leaf 1)).pairSep (Real.log (100 / 99)) 0 1 :=
+      by simp [Ω, Net.Cycle.pairSep, Net.Cycle.pendants]; rfl
+    rw [this, Net.pairSep_tree 1 1 _ (.leaf 0) (.leaf 1) (by decide) (by simp [Net.taxa, Net.leaves])
+      (by simp [Net.taxa, Net.leaves]), he]
+  refine ⟨hA, Ω, hc, Net.threeCycle_hybridLarge_detectable N Ω hA (by simp [Net.Cycle.size, hc])
+    (by simp [Net.Cycle.component, hc]) (by simp [Net.Cycle.component, hc]) (h := 0) (h' := 1)
+    (by simp [Net.Cycle.component, hc]) (by simp [Net.Cycle.component, hc]) (by decide) ?_⟩
+  simp only [Net.Cycle.edgeLen, he', hπ]
+  have h1 : Real.exp (-1) ≤ 1 / 2 := by
+    rw [Real.exp_neg, inv_le_comm₀ (Real.exp_pos 1) (by norm_num)]
+    linarith [Real.add_one_le_exp (1 : ℝ)]
+  simp only [List.getD_cons_zero, List.getD_cons_succ, he, show Ω.γ = 1 / 2 from rfl]
+  nlinarith
+
 /-- The cycle whose top node is the root of the network. -/
 def Net.Cycle.ofRoot {X : Type*} (γ : ℝ) (S₁ S₂ : Side X) (ℓ : ℝ) (B : Net X) :
     (Net.cycle γ S₁ S₂ ℓ B).Cycle :=

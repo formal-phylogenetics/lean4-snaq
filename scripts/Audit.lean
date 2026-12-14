@@ -573,6 +573,7 @@ meta def solutionResults : List Name :=
    ``SnaqChallenge.twoCycle_not_detectable,
    ``SnaqChallenge.threeCycle_hybridSingle_not_detectable,
    ``SnaqChallenge.threeCycle_hybridLarge_detectable,
+   ``SnaqChallenge.threeCycle_hybridLarge_instance,
    ``SnaqChallenge.threeCycle_detectable,
    ``SnaqChallenge.cycle_detectable,
    ``SnaqChallenge.cycle_identifiable,
