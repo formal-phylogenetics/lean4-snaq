@@ -623,4 +623,109 @@ theorem quartetCF_eq_root_pair {X : Type u} [DecidableEq X] (N : PNet X) (hN : N
   · rw [ite_eq_right (mt hmaj.1 hmj), ite_eq_right hmj]
     ring
 
+/-! ### The position of the component of the root in `pairCycleCF` -/
+
+/-- A cluster of two lineages and its complement are both or neither `{0, 1}` or `{2, 3}`. -/
+theorem compl_major_iff : ∀ C : Finset (Fin 4),
+    (Cᶜ = {0, 1} ∨ Cᶜ = {2, 3}) ↔ (C = {0, 1} ∨ C = {2, 3}) := by
+  decide
+
+/-- The score of a quartet with the cherry at position `r` and its complement. -/
+theorem quartetScore_union_sing {F R : Forest} (hR : ∀ D ∈ R, #D = 1) :
+    quartetScore (F ∪ R) = quartetScore F := by
+  have h01 : ({0, 1} : Finset (Fin 4)) ∈ F ∪ R ↔ ({0, 1} : Finset (Fin 4)) ∈ F :=
+    ⟨fun h => (mem_union.1 h).resolve_right fun h' => absurd (hR _ h') (by decide),
+      fun h => mem_union_left _ h⟩
+  have h23 : ({2, 3} : Finset (Fin 4)) ∈ F ∪ R ↔ ({2, 3} : Finset (Fin 4)) ∈ F :=
+    ⟨fun h => (mem_union.1 h).resolve_right fun h' => absurd (hR _ h') (by decide),
+      fun h => mem_union_left _ h⟩
+  have h2 : (∃ C ∈ F ∪ R, #C = 2) ↔ ∃ C ∈ F, #C = 2 := by
+    constructor
+    · rintro ⟨C, hC, h⟩
+      rcases mem_union.1 hC with hC | hC
+      · exact ⟨C, hC, h⟩
+      · exact absurd (hR C hC) (by omega)
+    · rintro ⟨C, hC, h⟩
+      exact ⟨C, mem_union_left _ hC, h⟩
+  unfold quartetScore
+  simp only [h01, h23, h2]
+
+/-- Setting `π r = 1` in a sum over the subsets of `insert r Q'` of the shape of `pairCycleCF`,
+when the value is `ps` on the subsets containing `r`. -/
+theorem sum_powerset_update {Q' : Finset ℕ} {r : ℕ} (hrQ' : r ∉ Q') (π : ℕ → ℝ)
+    (val : Finset ℕ → ℝ) (ps : ℝ) (hval : ∀ M ⊆ Q', val (insert r M) = ps) :
+    ∑ M ∈ (insert r Q').powerset, (∏ i ∈ M, (1 - π i)) * (∏ i ∈ insert r Q' \ M, π i) * val M =
+      (1 - π r) * ps + π r * ∑ M ∈ (insert r Q').powerset,
+        (∏ i ∈ M, (1 - Function.update π r 1 i)) *
+          (∏ i ∈ insert r Q' \ M, Function.update π r 1 i) * val M := by
+  have hupd : ∀ i ∈ Q', Function.update π r 1 i = π i := fun i hi =>
+    Function.update_of_ne (ne_of_mem_of_not_mem hi hrQ') _ _
+  rw [Finset.sum_powerset_insert hrQ', Finset.sum_powerset_insert hrQ']
+  have h1 : ∑ M ∈ Q'.powerset, (∏ i ∈ insert r M, (1 - π i)) *
+      (∏ i ∈ insert r Q' \ insert r M, π i) * val (insert r M) = (1 - π r) * ps := by
+    have hsum1 : ∑ M ∈ Q'.powerset, (∏ i ∈ M, (1 - π i)) * ∏ i ∈ Q' \ M, π i = 1 := by
+      rw [← Finset.prod_add]
+      exact Finset.prod_eq_one fun i _ => by ring
+    have hterm : ∀ M ∈ Q'.powerset, (∏ i ∈ insert r M, (1 - π i)) *
+        (∏ i ∈ insert r Q' \ insert r M, π i) * val (insert r M) =
+          (1 - π r) * ps * ((∏ i ∈ M, (1 - π i)) * ∏ i ∈ Q' \ M, π i) := by
+      intro M hM
+      have hrM : r ∉ M := fun h => hrQ' (mem_powerset.1 hM h)
+      rw [hval M (mem_powerset.1 hM), prod_insert hrM, insert_sdiff_insert,
+        sdiff_insert_of_notMem hrQ']
+      ring
+    rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum, hsum1, mul_one]
+  have h2 : ∑ M ∈ Q'.powerset, (∏ i ∈ insert r M, (1 - Function.update π r 1 i)) *
+      (∏ i ∈ insert r Q' \ insert r M, Function.update π r 1 i) * val (insert r M) = 0 := by
+    refine Finset.sum_eq_zero fun M hM => ?_
+    have hrM : r ∉ M := fun h => hrQ' (mem_powerset.1 hM h)
+    rw [prod_insert hrM, Function.update_self, sub_self, zero_mul, zero_mul, zero_mul]
+  rw [h1, h2, add_zero, add_comm, Finset.mul_sum]
+  congr 1
+  refine Finset.sum_congr rfl fun M hM => ?_
+  have hMQ' : M ⊆ Q' := mem_powerset.1 hM
+  have hrM : r ∉ M := fun h => hrQ' (hMQ' h)
+  have e1 : ∏ i ∈ M, (1 - Function.update π r 1 i) = ∏ i ∈ M, (1 - π i) :=
+    Finset.prod_congr rfl fun i hi => by rw [hupd i (hMQ' hi)]
+  have e2 : ∏ i ∈ Q' \ M, Function.update π r 1 i = ∏ i ∈ Q' \ M, π i :=
+    Finset.prod_congr rfl fun i hi => hupd i (mem_sdiff.1 hi).1
+  rw [insert_sdiff_of_notMem _ hrM, prod_insert (fun h => hrQ' (mem_sdiff.1 h).1),
+    prod_insert (fun h => hrQ' (mem_sdiff.1 h).1), Function.update_self, e1, e2]
+  ring
+
+/-- **The pair at one position of `pairCycleCF`.** If two lineages share the position `r`, then
+`pairCycleCF` is `1 - π r` times the score of their cherry, plus `π r` times `pairCycleCF` with
+`π r = 1`. -/
+theorem pairCycleCF_update (d : ℕ) (γ : ℝ) (w π : ℕ → ℝ) (pos : Fin 4 → ℕ) (r : ℕ)
+    (hr : #(univ.filter fun l => pos l = r) = 2) :
+    pairCycleCF d γ w π pos =
+      (1 - π r) * (if (univ.filter fun l => pos l = r) = {0, 1} ∨
+          (univ.filter fun l => pos l = r) = {2, 3} then 1 else 0) +
+        π r * pairCycleCF d γ w (Function.update π r 1) pos := by
+  have hrQ : r ∈ (univ.image pos).filter fun i => #(univ.filter fun l => pos l = i) = 2 := by
+    refine mem_filter.2 ⟨?_, hr⟩
+    obtain ⟨l, hl⟩ := card_pos.1 (by rw [hr]; norm_num : 0 < #(univ.filter fun l => pos l = r))
+    exact mem_image.2 ⟨l, mem_univ _, (mem_filter.1 hl).2⟩
+  have hQeq := (insert_erase hrQ).symm
+  rw [pairCycleCF_def, pairCycleCF_def, hQeq]
+  refine sum_powerset_update (notMem_erase r _) π _ _ fun M hM => ?_
+  rw [ite_eq_left (insert_nonempty r M)]
+  congr 1
+  apply propext
+  constructor
+  · rintro ⟨i, hi, h⟩
+    rcases mem_insert.1 hi with rfl | hi
+    · exact h
+    · have hir : i ≠ r := ne_of_mem_erase (hM hi)
+      have hi2 : #(univ.filter fun l => pos l = i) = 2 := (mem_filter.1 (mem_of_mem_erase (hM hi))).2
+      have hc : (univ.filter fun l => pos l = i) = (univ.filter fun l => pos l = r)ᶜ := by
+        refine eq_of_subset_of_card_le (fun l hl => mem_compl.2 fun hl' => hir ?_) ?_
+        · exact (mem_filter.1 hl).2.symm.trans (mem_filter.1 hl').2
+        · rw [card_compl, hr, hi2]
+          rfl
+      rw [hc] at h
+      exact (compl_major_iff _).1 h
+  · intro h
+    exact ⟨r, mem_insert_self _ _, h⟩
+
 end Snaq
