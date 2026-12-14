@@ -5,6 +5,7 @@ public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Topology.Instances.Matrix
 
 /-! # The definitions of the Challenge
@@ -515,6 +516,14 @@ probability, has the quartet CFs of `N`. -/
 def Net.NotIdentifiable (N : Net X) (Ω : N.Cycle) : Prop :=
   ∃ (N₂ : Net X) (Ω₂ : N₂.Cycle), N.SameTopology N₂ ∧ N₂.A1 ∧ Ω₂.components = Ω.components ∧
     N.SameCFs N₂ ∧ Ω₂.γ ≠ Ω.γ
+
+/-- The quantity whose zero set makes the parameters of a 4-cycle with two taxa or more below its
+hybrid node degenerate: `(1-γ)((1 - e^{-w₂}) + (1 - e^{-w₃})) - γ((1 - e^{-w₀}) + (1 - e^{-w₁}))`,
+the edges of the cycle being `w₀` (hybrid edge of `γ`), `w₁`, `w₂` and `w₃` (hybrid edge of
+`1 - γ`). -/
+def Net.diamondD (γ w₀ w₁ w₂ w₃ : ℝ) : ℝ :=
+  (1 - γ) * ((1 - Real.exp (-w₂)) + (1 - Real.exp (-w₃))) -
+    γ * ((1 - Real.exp (-w₀)) + (1 - Real.exp (-w₁)))
 
 end Identifiability
 

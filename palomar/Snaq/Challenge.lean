@@ -5,6 +5,7 @@ public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Topology.Instances.Matrix
 
 /-! # SNaQ (Solís-Lemus, Ané 2016): the statements of record
@@ -557,6 +558,14 @@ def Net.NotIdentifiable (N : Net X) (Ω : N.Cycle) : Prop :=
   ∃ (N₂ : Net X) (Ω₂ : N₂.Cycle), N.SameTopology N₂ ∧ N₂.A1 ∧ Ω₂.components = Ω.components ∧
     N.SameCFs N₂ ∧ Ω₂.γ ≠ Ω.γ
 
+/-- The quantity whose zero set makes the parameters of a 4-cycle with two taxa or more below its
+hybrid node degenerate: `(1-γ)((1 - e^{-w₂}) + (1 - e^{-w₃})) - γ((1 - e^{-w₀}) + (1 - e^{-w₁}))`,
+the edges of the cycle being `w₀` (hybrid edge of `γ`), `w₁`, `w₂` and `w₃` (hybrid edge of
+`1 - γ`). -/
+def Net.diamondD (γ w₀ w₁ w₂ w₃ : ℝ) : ℝ :=
+  (1 - γ) * ((1 - Real.exp (-w₂)) + (1 - Real.exp (-w₃))) -
+    γ * ((1 - Real.exp (-w₀)) + (1 - Real.exp (-w₁)))
+
 end Identifiability
 
 /-! ### The separation of two taxa of a component of a cycle (S1 Text, §2.2, §3.3) -/
@@ -691,6 +700,23 @@ theorem network3_quartetCF (r : Root3) (s γ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p :
         (1 - γ) * (1 / 3 * Real.exp (-t₁)) + γ * (1 - 2 / 3 * Real.exp (-t₂)) := by
   sorry
 
+/-- **When Network 1 is tree-like** (`snaq:undetect4`, corrected; E3). For `γ ∈ [0, 1]` and
+`t₃ ≥ 0`, Network 1 has the quartet CFs of the quartet tree `AB|CD` with some internal edge `t ≥ 0`
+if and only if `e^{-t₁} e^{-t̃₁} ≤ 1`, that is, `t₁ + t̃₁ ≥ 0` for the transformed length
+`e^{-t̃₁} = network1Transform γ t₂ t₃ t₄` of S1 Text; then `t = t₁ + t̃₁`. Where
+`e^{-t₁} e^{-t̃₁} > 1`, an open set of parameters, it has the CFs of no quartet tree `AB|CD`. -/
+theorem network1_treelike_iff (r : Root1) (r' : RootTree) (s s' γ t₁ t₂ t₃ t₄ : ℝ)
+    (p p' : Fin 4 → ℝ) (hγ₀ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (ht₃ : 0 ≤ t₃) :
+    (∃ t, 0 ≤ t ∧
+      (network1 r s γ t₁ t₂ t₃ t₄ p).quartetCF 0 1 2 3 =
+        (quartetTree r' s' t p').quartetCF 0 1 2 3 ∧
+      (network1 r s γ t₁ t₂ t₃ t₄ p).quartetCF 0 2 1 3 =
+        (quartetTree r' s' t p').quartetCF 0 2 1 3 ∧
+      (network1 r s γ t₁ t₂ t₃ t₄ p).quartetCF 0 3 1 2 =
+        (quartetTree r' s' t p').quartetCF 0 3 1 2) ↔
+    exp (-t₁) * network1Transform γ t₂ t₃ t₄ ≤ 1 := by
+  sorry
+
 /-- **E3: Network 1 is not always tree-like** (`snaq:undetect4`; refutes the main text's "the same
 holds true for all 4-taxon networks with `k = 2` or `3`" and the "type 1" equivalence of
 Subnetwork 1 in S1 Text). With `γ = 1/2`, `t₁ = log(10/9)`, `t₃ = log 2` and hybrid edges
@@ -804,6 +830,31 @@ theorem fourCycle_identifiable {X : Type*} [DecidableEq X] (N : Net X) (Ω : N.C
       (2 ≤ (Ω.component 0).card → Ω₂.edgeLen 0 = Ω.edgeLen 0 ∧ Ω₂.edgeLen 3 = Ω.edgeLen 3) ∧
       ∀ i < 4, ∀ a ∈ Ω.component i, ∀ b ∈ Ω.component i, a ≠ b →
         Ω₂.pairSep i a b = Ω.pairSep i a b := by
+  sorry
+
+/-- **A good diamond with large opposite components is identifiable off a null set**
+(`snaq:paramsN`, `snaq:parK`; main text, "If `k = 4`, parameters are identifiable if ... or if both
+`n₁` and `n₃ ≥ 2`"; S1 Text, §3.2): for `k = 4`, if the hybrid component and the component
+opposite the hybrid node (positions `0` and `2`, the paper's `n₃` and `n₁`) have two taxa or more,
+the inheritance probability, the edges of the cycle and the separations are identifiable wherever
+`Net.diamondD ≠ 0`. The paper's claim holds in this case in its generic sense, off the zero set of
+`Net.diamondD`, which is null (`diamondD_null`). -/
+theorem fourCycle_identifiable_of_opposite {X : Type*} [DecidableEq X] (N : Net X)
+    (Ω : N.Cycle) (hA : N.A1) (hk : Ω.size = 4) (h0 : 2 ≤ (Ω.component 0).card)
+    (h2 : 2 ≤ (Ω.component 2).card)
+    (hD : Net.diamondD Ω.γ (Ω.edgeLen 0) (Ω.edgeLen 1) (Ω.edgeLen 2) (Ω.edgeLen 3) ≠ 0)
+    (N₂ : Net X) (Ω₂ : N₂.Cycle) (hA₂ : N₂.A1) (hc : Ω₂.components = Ω.components)
+    (h : N.SameCFs N₂) :
+    Ω₂.γ = Ω.γ ∧ (∀ m < 4, Ω₂.edgeLen m = Ω.edgeLen m) ∧
+      ∀ i < 4, ∀ a ∈ Ω.component i, ∀ b ∈ Ω.component i, a ≠ b →
+        Ω₂.pairSep i a b = Ω.pairSep i a b := by
+  sorry
+
+/-- **The zero set of `Net.diamondD` is null** (`snaq:paramsN`; the paper's generic sense, "all
+these conditions are met except on a subset of measure zero"): its set of zeros in the coordinates
+`(γ, w₀, w₁, w₂, w₃)` has Lebesgue measure `0`. -/
+theorem diamondD_null :
+    MeasureTheory.volume {v : Fin 5 → ℝ | Net.diamondD (v 0) (v 1) (v 2) (v 3) (v 4) = 0} = 0 := by
   sorry
 
 /-- **For `k = 3` the parameters are not identifiable** (`snaq:paramsN`, `snaq:parK`; main text,

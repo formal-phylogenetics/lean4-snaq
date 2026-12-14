@@ -148,6 +148,39 @@ theorem Net.fourCycle_identifiable {X : Type*} [DecidableEq X] (N : Net X) (Ω :
       (by rw [Net.Cycle.components_toPhylo, Net.Cycle.components_toPhylo, hc])
       ((Net.sameCFs_toPhylo N N₂).2 h)
 
+/-- **A good diamond with large opposite components is identifiable off a null set**
+(`snaq:paramsN`, `snaq:parK`; main text, "If `k = 4`, parameters are identifiable if ... or if both
+`n₁` and `n₃ ≥ 2`"; S1 Text, §3.2): for `k = 4`, if the hybrid component and the component
+opposite the hybrid node (positions `0` and `2`, the paper's `n₃` and `n₁`) have two taxa or more,
+the inheritance probability, the edges of the cycle and the separations are identifiable wherever
+`Net.diamondD ≠ 0`. The paper's claim holds in this case in its generic sense, off the zero set of
+`Net.diamondD`, which is null (`diamondD_null`). -/
+theorem Net.fourCycle_identifiable_of_opposite {X : Type*} [DecidableEq X] (N : Net X)
+    (Ω : N.Cycle) (hA : N.A1) (hk : Ω.size = 4) (h0 : 2 ≤ (Ω.component 0).card)
+    (h2 : 2 ≤ (Ω.component 2).card)
+    (hD : Net.diamondD Ω.γ (Ω.edgeLen 0) (Ω.edgeLen 1) (Ω.edgeLen 2) (Ω.edgeLen 3) ≠ 0)
+    (N₂ : Net X) (Ω₂ : N₂.Cycle) (hA₂ : N₂.A1) (hc : Ω₂.components = Ω.components)
+    (h : N.SameCFs N₂) :
+    Ω₂.γ = Ω.γ ∧ (∀ m < 4, Ω₂.edgeLen m = Ω.edgeLen m) ∧
+      ∀ i < 4, ∀ a ∈ Ω.component i, ∀ b ∈ Ω.component i, a ≠ b →
+        Ω₂.pairSep i a b = Ω.pairSep i a b := by
+  simpa only [Net.Cycle.γ_toPhylo, Net.Cycle.edgeLen_toPhylo, Net.Cycle.component_toPhylo,
+    Net.Cycle.pairSep_toPhylo] using
+    Snaq.fourCycle_identifiable_of_opposite N.toPhylo Ω.toPhylo ((Net.a1_toPhylo N).2 hA)
+      (by rwa [Net.Cycle.size_toPhylo]) (by rwa [Net.Cycle.component_toPhylo])
+      (by rwa [Net.Cycle.component_toPhylo])
+      (by simp only [Net.Cycle.γ_toPhylo, Net.Cycle.edgeLen_toPhylo]; exact hD)
+      N₂.toPhylo Ω₂.toPhylo ((Net.a1_toPhylo N₂).2 hA₂)
+      (by rw [Net.Cycle.components_toPhylo, Net.Cycle.components_toPhylo, hc])
+      ((Net.sameCFs_toPhylo N N₂).2 h)
+
+/-- **The zero set of `Net.diamondD` is null** (`snaq:paramsN`; the paper's generic sense, "all
+these conditions are met except on a subset of measure zero"): its set of zeros in the coordinates
+`(γ, w₀, w₁, w₂, w₃)` has Lebesgue measure `0`. -/
+theorem Net.diamondD_null :
+    MeasureTheory.volume {v : Fin 5 → ℝ | Net.diamondD (v 0) (v 1) (v 2) (v 3) (v 4) = 0} = 0 :=
+  Snaq.diamondD_null
+
 /-- **For `k = 3` the parameters are not identifiable** (`snaq:paramsN`, `snaq:parK`; main text,
 "If `k ≤ 3`, parameters are not identifiable"; S1 Text, §3.2), whatever the sizes of the
 components: for every network under A1 with edges of positive length, a network with the same
