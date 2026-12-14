@@ -186,7 +186,11 @@ theorem Net.diamondD_null :
 "If `k ≤ 3`, parameters are not identifiable"; S1 Text, §3.2), whatever the sizes of the
 components: for every network under A1 with edges of positive length, a network with the same
 topology under A1, whose cycle has the same components and another inheritance probability, has
-the same quartet CFs. -/
+the same quartet CFs. The assumption `A1Pos` asks for positive hybrid edges, where A1 allows length
+`0`. The other network is found on the curve of parameters with the same quartet CFs through those
+of `N`, near `γ`; along it the two hybrid edges change in opposite directions (numerically, with two
+taxa in each component), so that when both have length `0` and the hybrid component has two taxa or
+more, the curve leaves A1 on both sides of `γ`. -/
 theorem Net.threeCycle_not_identifiable {X : Type*} [DecidableEq X] (N : Net X) (Ω : N.Cycle)
     (hA : N.A1Pos) (hk : Ω.size = 3) : N.NotIdentifiable Ω :=
   (Net.notIdentifiable_toPhylo N Ω).1 <| Snaq.threeCycle_not_identifiable N.toPhylo Ω.toPhylo
@@ -210,7 +214,12 @@ theorem Net.badDiamond1_not_identifiable {X : Type*} [DecidableEq X] (N : Net X)
 parameters are needed around the hybridization and we found only 5 algebraically independent
 equations"): for `k = 4`, with two taxa or more in the hybrid component and one taxon in each other
 component, every network under A1 with edges of positive length has the quartet CFs of a network
-of the same topology under A1 with another inheritance probability. -/
+of the same topology under A1 with another inheritance probability. The assumption `A1Pos` asks for
+positive hybrid edges, where A1 allows length `0`: the other network is found on the curve of
+parameters with the same quartet CFs through those of `N`, near `γ`, and continuity keeps its edges
+positive. Along that curve the two hybrid edges change in the same direction (numerically), so one
+side of `γ` keeps them nonnegative even when both have length `0`: the statement is expected under
+A1 alone, but is proved under `A1Pos`. -/
 theorem Net.badDiamond2_not_identifiable {X : Type*} [DecidableEq X] (N : Net X) (Ω : N.Cycle)
     (hA : N.A1Pos) (hk : Ω.size = 4) (h0 : 2 ≤ (Ω.component 0).card)
     (h1 : (Ω.component 1).card = 1) (h2 : (Ω.component 2).card = 1)
@@ -255,7 +264,8 @@ edge `c`, the separation of `a` and `a'` above `C` is `e^{-(b + c)}`, the probab
 lineages do not coalesce along the path of length `b + c` from the top of `C` to the cherry. -/
 theorem Net.rootPairSep_cherry {X : Type*} [DecidableEq X] (p p' b c : ℝ) (C : Net X) {a a' : X}
     (hN : (Net.tree b (.tree p (.leaf a) p' (.leaf a')) c C).leaves.Nodup) :
-    (Net.tree b (.tree p (.leaf a) p' (.leaf a')) c C).rootPairSep C a a' = Real.exp (-(b + c)) := by
+    (Net.tree b (.tree p (.leaf a) p' (.leaf a')) c C).rootPairSep C a a' =
+      Real.exp (-(b + c)) := by
   rw [← Net.rootPairSep_toPhylo]
   exact Snaq.rootPairSep_cherry p p' b c C.toPhylo (by rwa [← Net.leaves_toPhylo] at hN)
 

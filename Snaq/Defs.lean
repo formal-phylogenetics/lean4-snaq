@@ -562,7 +562,8 @@ end
 of `C`, with one gene lineage sampled from each of `w` and `w'` and two from the leaf `none` that
 replaces `C`, the quartet CF of `w w' | ∙∙` is `1 - (2/3) N.rootPairSep C w w'`. If the part of `N`
 above `C` is a tree, it is `e^{-D}`, `D` the length of the path from the top of `C` to the path
-between `w` and `w'`. -/
+between `w` and `w'`; it is not a probability, and exceeds `1` for some networks under A1 whose part
+above `C` has a cycle (E12). -/
 def Net.rootPairSep (N C : Net X) (w w' : X) : ℝ :=
   3 / 2 * (1 - (Net.context C N).quartetCF (some w) (some w') none none)
 
@@ -581,7 +582,7 @@ def pendants : List (Option (ℝ × Net X)) :=
 
 /-- The separation `π_i(a, b)` of two taxa `a, b` of the component at position `i` of `Ω`: for a
 subnetwork attached to the cycle, the probability that their lineages reach the cycle apart
-(`Net.pairSep`); for the component of the root, `Net.rootPairSep`. -/
+(`Net.pairSep`); for the component of the root, `Net.rootPairSep`, which can exceed `1`. -/
 def pairSep (i : ℕ) (a b : X) : ℝ :=
   match Ω.pendants.getD i none with
   | some (ℓ, M) => M.pairSep ℓ a b
