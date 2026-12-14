@@ -1,0 +1,337 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Inferring phylogenetic networks with maximum pseudolikelihood under incomplete lineage sorting"
+  description: >-
+    A Lean 4 formalization of Claudia Solís-Lemus and Cécile Ané (2016), "Inferring Phylogenetic
+    Networks with Maximum Pseudolikelihood under Incomplete Lineage Sorting", PLoS Genetics 12(3),
+    e1005896, with its S1 Text. The paper estimates level-1 phylogenetic networks from the quartet
+    concordance factors (CFs) of gene trees under the network multispecies coalescent, and studies
+    which hybridizations and which parameters the CFs identify.
+
+
+    Proved: every mathematical claim of the paper. The quartet CFs of every 4-taxon network of the
+    main text and of S1 Text, for every placement of the root and all real parameters, and their
+    reductions to trees; the reduction of 4-taxon networks with several hybridizations; detection
+    of a hybridization and identifiability of its parameters on four, five and n taxa (2-cycles,
+    3-cycles by the sizes of their subtrees, good and bad diamonds, cycles with five nodes or more,
+    the good triangle), on level-1 networks with any number of cycles; the reduction to quartets
+    with at most two taxa per subnetwork; the root invariance of quartet CFs on n taxa; the
+    independence of quartets in the Discussion; the outgroups of Fig. 1, the count of 4-taxon
+    networks, the networks of the simulations; the pseudolikelihood, the starting branch length and
+    the limits of the search. The cited quartet CFs of species trees (Allman, Degnan, Rhodes 2011)
+    are proved from lean4-allman2011. Not formalized: the search algorithm beyond its arithmetic,
+    the simulation results, the data analyses, and the citations that give context only.
+
+
+    The audit records E1-E17. False as printed, with counterexamples and corrected versions: the
+    outgroups of Fig. 1, the count of 4-taxon networks with one hybridization, the claim that
+    4-taxon networks with 3-cycles are tree-like, the rule for 3-cycles with two one-taxon
+    subtrees, the role of taxon sampling, the identifiability of the good triangle with t12 = 0
+    (at most 2-to-1, and 2-to-1 on an open set), the starting branch length, the identifiability
+    of every 5-taxon network with k >= 3 from the tree, the count of internal edges. The sufficient
+    conditions for k = 3 need two subtrees of two taxa or more; the independence of quartets holds
+    in one reading of its hypothesis and not in the other; finitely many solutions are taken for
+    generic identifiability. The paper's n-taxon claims rest on Macaulay2 computations it does not
+    show; their proofs are the formalization's own. No result of the literature is assumed. No
+    person has reviewed the proofs.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["q-bio.PE", "math.ST"]
+  msc2020: ["92D15", "92B10", "60J90", "62P10", "62F10"]
+
+sources:
+  - title: "Inferring Phylogenetic Networks with Maximum Pseudolikelihood under Incomplete Lineage Sorting"
+    authors:
+      - "Claudia Solís-Lemus"
+      - "Cécile Ané"
+    id: "doi:10.1371/journal.pgen.1005896"
+    type: "article"
+    location: "https://doi.org/10.1371/journal.pgen.1005896"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+    note: >-
+      PLoS Genetics 12(3) (2016) e1005896, with its S1 Text; read in the LaTeX source of
+      arXiv:1509.06075v3, which contains both. No erratum was found.
+  - title: "Identifying the rooted species tree from the distribution of unrooted gene trees under the coalescent"
+    authors:
+      - "Elizabeth S. Allman"
+      - "James H. Degnan"
+      - "John A. Rhodes"
+    id: "doi:10.1007/s00285-010-0355-7"
+    type: "article"
+    location: "https://doi.org/10.1007/s00285-010-0355-7"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Cited for the quartet CFs of a species tree. Stated in Snaq/External/AllmanDegnanRhodes2011
+      and proved from the theorems of lean4-allman2011 for the source's Section 4.1, which
+      formalizes the source by its own arguments.
+  - title: "Identifying species network features from gene tree quartets under the coalescent model"
+    authors:
+      - "Hector Baños"
+    id: "doi:10.1007/s11538-018-0485-4"
+    type: "article"
+    location: "https://doi.org/10.1007/s11538-018-0485-4"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Not cited by the paper, which states the root invariance of quartet CFs as known. The
+      formalization proves that claim on n taxa by this source's argument (Theorem 2 and
+      Proposition 5), from lean4-banos2019, which formalizes it.
+
+related_formalizations:
+  - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
+    relationship: "builds-on"
+    note: >-
+      Required at commit 3fcabfd7d191990dda268b0b3968d945b65eb59a: the network multispecies
+      coalescent on level-1 network terms and on rooted networks, Kingman's coalescent, the quartet
+      CFs of the components of a cycle, the expected-score computation of CFs, analytic null sets.
+      The Challenge restates the definitions it needs in Mathlib's vocabulary, and Snaq/Model.lean
+      and Snaq/Bridge prove that they are the library's.
+  - id: "https://github.com/formal-phylogenetics/lean4-phylo-network"
+    relationship: "builds-on"
+    note: >-
+      The library of the hub of this paper, required at commit
+      4ed2bb0f7085acbf1326f43e2a5c582ba4566125.
+  - id: "https://github.com/formal-phylogenetics/lean4-allman2011"
+    relationship: "builds-on"
+    note: >-
+      Allman, Degnan, Rhodes 2011, required at commit d4ada2c6cbbb5b8629eb9740dc5d5a9984a06a78; the
+      cited quartet CFs of species trees are proved from its theorems.
+  - id: "https://github.com/formal-phylogenetics/lean4-banos2019"
+    relationship: "builds-on"
+    note: >-
+      Baños 2019, required at commit d447715a679b394d66e9fb640d6e6db00486ef3a; the root invariance
+      of quartet CFs on n taxa is proved from its Theorem 2 and Proposition 5.
+
+status:
+  scope: >-
+    Unconditional: no result of the literature is assumed. Every mathematical claim of the paper
+    is proved: the quartet CFs of the 4-taxon networks (main text, S1 Text Section 1), detection
+    and identifiability on four, five and n taxa (main text; S1 Text Sections 2 and 3), the
+    Discussion's independence of quartets, Fig. 1, Fig. S1, Fig. S5, S1 Text Sections 4 and 5, and
+    the numbers of the method. False statements are proved false and, where there is one, in a
+    corrected form (docs/Snaq/REPORT.md, Sections 3, 4 and 6). Not formalized: the search
+    algorithm beyond its arithmetic, the simulation results, the data analyses, and the citations
+    that give context only. The Challenge states the main results on four and n taxa with checks of
+    its definitions; the other results are in the library.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "claude-opus-5-5"
+      framework: "Claude Code (VS Code extension), 2.1.327 in round 1 and 2.1.346 in round 2"
+      tool_setup: "formalize-math-paper skill (https://github.com/vltanh/formalize-math-paper), version 4.6.3 in round 1 and 4.8.1 in round 2, under the conventions of lean4-phylogenetics; one session per round, with 7 sub-agents in round 1 and 19 in round 2 (at most 7 at once)."
+      cost:
+        wall_time: "Round 1: from 2026-11-24 18:38 (UTC-6), run log entries to 21:04, closed by the commit d502d24 of 2026-11-29; its transcript is lost. Round 2: 12.3 h elapsed, from 2026-12-13 19:05 (UTC-8) to the commit 52ff5a4 of 2026-12-14 07:24, of which about 6 h a Comparator run that ran out of memory; 13.6 h of sub-agent work."
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: >-
+        The maintainer asked for the paper to be formalized with the skill under the collection's
+        conventions, then to finish it, and decided that everything in the paper be formalized,
+        including the independence of quartets, the outgroups of Fig. 1, the root invariance on n
+        taxa, infinite branch lengths and the networks of the simulations.
+  spend_usd: "not tracked"
+  notes: >-
+    The maintainer chose the paper and its scope. AI systems wrote the statements, the proofs, the
+    audit and the documents, in two rounds. The audit checks every declaration of this repository
+    and of the libraries it requires, all on the standard axioms; the route check compares each
+    proof with the paper's argument. See docs/Snaq/CREDITS.md.
+
+fidelity:
+  divergences: >-
+    Statements corrected or refuted (Sections 3, 4 and 6 of docs/Snaq/REPORT.md): Fig. 1's
+    outgroups (E1); the count of 4-taxon networks (E2); the tree-likeness of 4-taxon networks with
+    3-cycles and of Fig. S1, which needs a possibly negative transformed length (E3); taxon sampling
+    (E4); 3-cycles with two one-taxon subtrees, refuted when the hybrid node is above the large
+    subtree (E5); the good triangle with t12 = 0, not identifiable, at most 2-to-1 (E6); the
+    starting branch length (E7); the independence of quartets, proved when the 4-taxon subnetworks
+    share no internal edge of the network and refuted when only the internal edges of the 4-taxon
+    networks are disjoint (E8); the labels and a sign of Network 3 and Subnetwork 3 (E9, E10); the
+    5-taxon networks with k >= 3 (E11); the sufficient conditions for k = 3, with the hypothesis
+    of two subtrees of two taxa or more (E13); the count of internal edges (E16); table labels
+    (E17). Readings (Section 6): semi-directed networks as families of rootings on four and five
+    taxa, and root invariance on n taxa; lengths as real numbers, so t < infinity always holds and
+    t = infinity is a limit; A1 with hybrid edges of length >= 0, and A1Pos (all edges positive)
+    for the non-identifiability of 2-cycles, 3-cycles, the bad diamond II and the good diamond on
+    the zero set of diamondD; "generically" as every parameter of A1 or off an explicit null set;
+    detection and identifiability relative to networks whose cycle has the same components.
+
+
+    Departures from the paper's proofs, each in Section 7 of the report: the identifiability of
+    the 5-taxon bad diamond I and of n-taxon cycles is proved by inverting CFs where the paper
+    counts algebraically independent equations, which gives finitely many solutions, not
+    identifiability (E14); hybridizations inside a subnetwork of two taxa are replaced by the
+    separation of the pair where the paper uses a transformed length, which can be negative for the
+    component of the root (E12). The claims the paper rests on unshown Macaulay2 computations, the
+    good triangle, the root invariance on n taxa and the independence of quartets have proofs of
+    the formalization's own (the root invariance by Baños 2019's argument).
+    docs/Snaq/route_differences.tsv records every difference of route.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "none (no human review)"
+  notes: >-
+    No person has reviewed the proofs. Independent AI agents (claude-opus-5-5), which did not write
+    what they checked, made these reviews: in round 1 (2026-11-24), the Challenge's definitions and
+    statements against the paper and its figures, and the report's account of the literature; in
+    round 2 (2026-12-13), the statements of the n-taxon results against the TeX source, the
+    Challenge against the paper and the library's definitions, and the report's findings, index
+    translations and departures against the TeX source and the Lean code. The axiom audit and the
+    route check run locally and in CI; Comparator ran locally.
+
+alignment:
+  namespace: "SnaqChallenge"
+  statements:
+    - source: "Main text, quartet CFs of a species tree (Allman, Degnan, Rhodes 2011)"
+      lean: "SnaqChallenge.quartetTree_quartetCF_all"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "For every placement of the root and all real lengths."
+    - source: "S1 Text, Section 1.1, Network 1"
+      lean: "SnaqChallenge.network1_quartetCF"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "As printed, for every placement of the root and all real parameters."
+    - source: "S1 Text, Section 1.1, Network 3"
+      lean: "SnaqChallenge.network3_quartetCF"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "Corrected: two CFs that S1 Text exchanges (E9)."
+    - source: "S1 Text, Section 1.2, Subnetwork 1 (corrected)"
+      lean: "SnaqChallenge.network1_treelike_iff"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "Network 1 is tree-like exactly when its transformed length gives t1 + t~1 >= 0 (E3)."
+    - source: "Main text, 4-taxon networks with k = 3 are not detectable (refuted)"
+      lean: "SnaqChallenge.network1_not_treelike"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "A counterexample under A1 with all edges positive (E3)."
+    - source: "Main text, k = 2 is never detectable"
+      lean: "SnaqChallenge.twoCycle_not_detectable"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "On n taxa, under A1."
+    - source: "Main text, 3-cycles with two one-taxon subtrees, hybrid above one of them"
+      lean: "SnaqChallenge.threeCycle_hybridSingle_not_detectable"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "On n taxa; on five taxa it refutes S1 Text, Section 2.1 (E11)."
+    - source: "Main text, 3-cycles with two one-taxon subtrees, hybrid above the large one (refuted)"
+      lean: "SnaqChallenge.threeCycle_hybridLarge_detectable"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "Detectable where pi Y > 1 (E5)."
+    - source: "Main text, 3-cycles with two one-taxon subtrees (refuted)"
+      lean: "SnaqChallenge.threeCycle_hybridLarge_instance"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "A network under A1 where pi Y > 1, an open condition (E5)."
+    - source: "S1 Text, Section 2.2, sufficient conditions for k = 3"
+      lean: "SnaqChallenge.threeCycle_detectable"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "With the missing hypothesis of two subtrees of two taxa or more (E13)."
+    - source: "Main text, k >= 4 is detectable"
+      lean: "SnaqChallenge.cycle_detectable"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "Under A1, for every parameter (the paper: generically)."
+    - source: "Main text and S1 Text, Section 3.2, k >= 5 identifiable"
+      lean: "SnaqChallenge.cycle_identifiable"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "gamma, the edges of the cycle and the separations of pairs, under A1."
+    - source: "Main text and S1 Text, Section 3.2, good diamond (n0 or n2 >= 2)"
+      lean: "SnaqChallenge.fourCycle_identifiable"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "Under A1."
+    - source: "Main text and S1 Text, Section 3.2, good diamond (n1 and n3 >= 2)"
+      lean: "SnaqChallenge.fourCycle_identifiable_of_opposite"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "Off the zero set of diamondD, which is null: the paper's claim in its generic sense."
+    - source: "Main text, the generic sense"
+      lean: "SnaqChallenge.diamondD_null"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "The exceptional set of the good diamond with large opposite components has measure 0."
+    - source: "Main text and S1 Text, Section 3.2, good diamond (n1 and n3 >= 2)"
+      lean: "SnaqChallenge.fourCycle_not_identifiable_of_diamondD"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "On the zero set of diamondD, under A1Pos: the claim holds off it only."
+    - source: "Main text and S1 Text, Section 3.2, k = 3 not identifiable"
+      lean: "SnaqChallenge.threeCycle_not_identifiable"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "Under A1Pos, whatever the sizes of the subtrees."
+    - source: "Main text, Practical consequences, bad diamond I reparametrized"
+      lean: "SnaqChallenge.badDiamond1_identifiable"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "gamma(1 - e^{-t0}), (1 - gamma)(1 - e^{-t1}) and the separations are identifiable."
+    - source: "Main text and S1 Text, Section 3.2, bad diamond I"
+      lean: "SnaqChallenge.badDiamond1_not_identifiable"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "(gamma, t0, t1) is not identifiable, under A1."
+    - source: "Main text and S1 Text, Section 3.2, bad diamond II"
+      lean: "SnaqChallenge.badDiamond2_not_identifiable"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "Under A1Pos."
+    - source: "Main text, Practical consequences and Fig. 5, good triangle with t12 = 0 (refuted)"
+      lean: "SnaqChallenge.goodTriangle_not_identifiable"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "Not identifiable on an open set of parameters (E6)."
+    - source: "S1 Text, Section 1.1, Network 1"
+      lean: "SnaqChallenge.network1_cycle"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "A check of the definitions: the cycle of Network 1, its components, gamma and edges."
+    - source: "S1 Text, Section 1.1, Network 3"
+      lean: "SnaqChallenge.network3_cycle"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "A check of the definitions: the cycle of Network 3, its components, gamma and edges."
+    - source: "Fig. 5, the good triangle"
+      lean: "SnaqChallenge.goodTriangle6_cycle"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "A check of the definitions: the cycle of the good triangle on six taxa."
+    - source: "Main text, assumption A1"
+      lean: "SnaqChallenge.network3_A1_iff"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "A check of the definitions: A1 for Network 3 is the paper's condition."
+    - source: "S1 Text, Sections 3.2-3.3, the length of the edge to a subnetwork"
+      lean: "SnaqChallenge.pairSep_tree"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "A check of the definitions: the separation of two taxa across a tree node is e^{-b}."
+    - source: "S1 Text, Section 3.3, the component of the root"
+      lean: "SnaqChallenge.rootPairSep_cherry"
+      module: "Snaq.Challenge"
+      status: "proved"
+      note: "A check of the definitions: the separation of a cherry at the root is e^{-(b + c)}."
+
+acknowledgements: >-
+  Mathlib; the libraries of the collection (lean4-phylogenetics, lean4-phylo-network) and the
+  formalizations of Allman, Degnan, Rhodes 2011 and Baños 2019; Comparator; the formalize-math-paper
+  procedure (https://github.com/vltanh/formalize-math-paper).
