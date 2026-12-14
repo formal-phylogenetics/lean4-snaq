@@ -339,11 +339,14 @@ import all PhyloNetwork.Testing.Trinomial.Whiten
 import all PhyloNetwork.Wedge
 import all Snaq.Components.Arms
 import all Snaq.Components.Context
+import all Snaq.Components.Cover
 import all Snaq.Components.Defs
 import all Snaq.Components.Pairs
 import all Snaq.Components.Pendants
 import all Snaq.Components.Root
+import all Snaq.Components.Swap
 import all Snaq.Components.Top
+import all Snaq.Components.Transformed
 import all Snaq.Defs
 import all Snaq.External.AllmanDegnanRhodes2011.Compute
 import all Snaq.External.AllmanDegnanRhodes2011.QuartetTrees
@@ -359,6 +362,7 @@ import all Snaq.Identifiability.FiveTaxa
 import all Snaq.Identifiability.FourTaxa
 import all Snaq.Identifiability.GoodTriangle
 import all Snaq.Identifiability.Parameters
+import all Snaq.Identifiability.Positivity
 import all Snaq.Identifiability.Reduction
 import all Snaq.Identifiability.Reparametrization
 import all Snaq.Identifiability.RootInvariance
