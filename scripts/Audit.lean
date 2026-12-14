@@ -375,6 +375,7 @@ import all Snaq.FiveTaxa.BadDiamond5
 import all Snaq.FiveTaxa.FiveTaxonTree
 import all Snaq.FiveTaxa.GoodDiamond5
 import all Snaq.FiveTaxa.ThreeCycle5
+import all Snaq.Identifiability.BadDiamondReduction
 import all Snaq.Identifiability.Closed
 import all Snaq.Identifiability.Defs
 import all Snaq.Identifiability.Detection
@@ -502,13 +503,12 @@ meta def paperResults : List (String × Name) :=
    ("snaq:paramsN: 2-cycles", ``Snaq.twoCycle_not_identifiable),
    ("snaq:parK: 3-cycles", ``Snaq.threeCycle_not_identifiable),
    ("snaq:practical: the good triangle with t₁₂ = 0 is not identifiable", ``Snaq.goodTriangle_not_identifiable),
-   ("snaq:practical: the good triangle with t₁₂ = 0 is 2-to-1", ``Snaq.goodTriangle_two_to_one),
+   ("snaq:practical: the good triangle with t₁₂ = 0 is at most 2-to-1", ``Snaq.goodTriangle_two_to_one),
    ("snaq:practical: the good triangle with t₁₂ = 0 and γ known", ``Snaq.goodTriangle_eq_of_gamma),
-   ("snaq:practical: bad diamond I, the reparametrization", ``Snaq.badDiamond1_reparam),
    ("snaq:practical: bad diamond I, identifiable", ``Snaq.badDiamond1_identifiable),
    ("snaq:practical: bad diamond II with t₁₃ = 0", ``Snaq.badDiamond2_identifiable),
-   ("snaq:simnets: Fig. 6 (a)", ``Snaq.simNet6a_spec),
-   ("snaq:simnets: Fig. 6 (b)", ``Snaq.simNet6b_spec),
+   ("snaq:simnets: Fig. S5 (a)", ``Snaq.simNet6a_spec),
+   ("snaq:simnets: Fig. S5 (b)", ``Snaq.simNet6b_spec),
    ("snaq:simnets: the network of 10 taxa", ``Snaq.simNet10_spec),
    ("snaq:simnets: the network of 15 taxa", ``Snaq.simNet15_spec),
    ("snaq:direction: the good diamond on five taxa", ``Snaq.goodDiamond5_quartetCF),
@@ -539,9 +539,9 @@ meta def paperResults : List (String × Name) :=
    ("snaq:sub4: Subnetwork 4 on a cycle of any size", ``Snaq.pairCycleCF_twoPairs_hybrid),
    ("snaq:sub4: Subnetwork 4 on a cycle of any size, the other side", ``Snaq.pairCycleCF_twoPairs_hybrid'),
    ("snaq:morehyb: Fig. S1 (left) is tree-like", ``Snaq.figureS1Left_treelike),
-   ("snaq:morehyb: Fig. S1 (left), the printed lengths", ``Snaq.figureS1Left_not_treelike),
+   ("snaq:morehyb: Fig. S1 (left), not tree-like for some lengths", ``Snaq.figureS1Left_not_treelike),
    ("snaq:morehyb: Fig. S1 (right) is tree-like", ``Snaq.figureS1Right_treelike),
-   ("snaq:morehyb: Fig. S1 (right), the printed lengths", ``Snaq.figureS1Right_not_treelike),
+   ("snaq:morehyb: Fig. S1 (right), not tree-like for some lengths", ``Snaq.figureS1Right_not_treelike),
    ("snaq:morehyb: a quartet of the network of 15 taxa", ``Snaq.simNet15_quartetCF),
    ("snaq:net5taxa: Table S1", ``Snaq.badDiamond5_quartetCF),
    ("snaq:net5taxa: Table S2", ``Snaq.fiveTaxonTree_quartetCF),
@@ -567,6 +567,7 @@ meta def paperResults : List (String × Name) :=
    ("snaq:idnK: k = 5", ``Snaq.fiveCycle_detectable),
    ("snaq:parK: 3-cycles, six quantities", ``Snaq.threeCycle_reparam),
    ("snaq:parK: bad diamond II, five quantities", ``Snaq.badDiamond2_reparam),
+   ("snaq:parK: bad diamond I, three quantities", ``Snaq.badDiamond1_reparam),
    ("snaq:parLevel1: the separation across a tree node", ``Snaq.pairSep_tree),
    ("snaq:parLevel1: the stem of a subnetwork", ``Snaq.stem_eq_of_cyclePairSep),
    ("snaq:parLevel1: the results apply to the untransformed length", ``Snaq.cycle_stem_identifiable),

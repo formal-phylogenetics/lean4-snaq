@@ -10,7 +10,7 @@ probability, for the cycles of `Snaq.twoCycle_not_identifiable` and
 `Snaq.badDiamond1_not_identifiable`. The constructions are the formalization's own (the paper
 counts algebraically independent equations with Macaulay2): the inheritance probability moves to
 `γ'`, and the edges of the cycle follow so that the quantities the CFs depend on stay
-(`Snaq.pcf_two`, `Snaq.pcf_badDiamond1`). -/
+(`Snaq.pcf_two`; `Snaq.badDiamond1_witness`, `Snaq.pcf_badDiamond1`). -/
 
 @[expose] public noncomputable section
 
@@ -58,13 +58,14 @@ theorem twoCycle_notIdentifiable (hA : A1Pos N) (hk : Ω.size = 2) : NotIdentifi
   field_simp
   ring
 
-/-- **Bad diamond I: `(γ, t₀, t₁)` is not identifiable** (`Snaq.badDiamond1_not_identifiable`):
-with `X = γ(1 - x₁)` and `Y = (1-γ)(1 - x₂)`, any `γ' ∈ (X, 1 - Y)` with the tree edges
-`x₁' = 1 - X/γ'` and `x₂' = 1 - Y/(1-γ')` gives the same CFs (`Snaq.pcf_badDiamond1`); the witness
-takes `γ' = (γ + X)/2`. -/
-theorem badDiamond1_notIdentifiable (hA : A1 N) (hk : Ω.size = 4)
-    (h0 : #(Ω.component 0) = 1) (h1 : #(Ω.component 1) = 1) (h3 : #(Ω.component 3) = 1) :
-    NotIdentifiable N Ω := by
+/-- **The parameters of a witness for a bad diamond I**: with `X = γ(1 - x₁)` and
+`Y = (1-γ)(1 - x₂)`, the inheritance probability `γ' = (γ + X)/2` and the tree edges
+`x₁' = 1 - X/γ'` and `x₂' = 1 - Y/(1-γ')` keep `X` and `Y`. -/
+theorem badDiamond1_witness (hA : A1 N) (hk : Ω.size = 4) :
+    ∃ (g : ℝ) (w' : ℕ → ℝ), (0 < g ∧ g < 1) ∧ g ≠ Ω.γ ∧
+      (∀ m < Ω.size, w' m = Ω.edgeLen m ∨ 0 < w' m) ∧
+      Real.exp (-w' 1) = 1 - Ω.γ * (1 - Real.exp (-Ω.edgeLen 1)) / g ∧
+      Real.exp (-w' 2) = 1 - (1 - Ω.γ) * (1 - Real.exp (-Ω.edgeLen 2)) / (1 - g) := by
   set γ := Ω.γ with hγdef
   obtain ⟨hγ0, hγ1⟩ := gamma_mem_A1 Ω hA
   have hx1 : 0 < Real.exp (-Ω.edgeLen 1) := Real.exp_pos _
@@ -96,20 +97,27 @@ theorem badDiamond1_notIdentifiable (hA : A1 N) (hk : Ω.size = 4)
     else Ω.edgeLen m with hw'
   have hw1 : w' 1 = -Real.log y1 := by simp [hw']
   have hw2 : w' 2 = -Real.log y2 := by simp [hw']
-  refine notIdentifiable_of_reparam Ω hA g ⟨hg0, hg1⟩ (by linarith) w' (fun _ => 1)
-    (fun m _ => ?_) (fun _ => one_pos) (lam_one Ω hA).1 (lam_one Ω hA).2
-    fun pos π hpos htwo hle => ?_
+  refine ⟨g, w', ⟨hg0, hg1⟩, by linarith, fun m _ => ?_, ?_, ?_⟩
   · simp only [hw']
     split_ifs
     · exact Or.inr (neg_pos.2 (Real.log_neg hy10 hy11))
     · exact Or.inr (neg_pos.2 (Real.log_neg hy20 hy21))
     · exact Or.inl rfl
-  · rw [hk] at hpos ⊢
-    refine pcf_badDiamond1 γ g _ _ hg0.ne' (by linarith) ?_ ?_ pos hpos
-      ⟨(hle 0).trans_eq h0, (hle 1).trans_eq h1, htwo 2, (hle 3).trans_eq h3⟩ π
-    · show Real.exp (-w' 1) = _
-      rw [hw1, neg_neg, Real.exp_log hy10]
-    · show Real.exp (-w' 2) = _
-      rw [hw2, neg_neg, Real.exp_log hy20]
+  · rw [hw1, neg_neg, Real.exp_log hy10]
+  · rw [hw2, neg_neg, Real.exp_log hy20]
+
+/-- **Bad diamond I: `(γ, t₀, t₁)` is not identifiable** (`Snaq.badDiamond1_not_identifiable`):
+with `X = γ(1 - x₁)` and `Y = (1-γ)(1 - x₂)`, any `γ' ∈ (X, 1 - Y)` with the tree edges
+`x₁' = 1 - X/γ'` and `x₂' = 1 - Y/(1-γ')` gives the same CFs (`Snaq.pcf_badDiamond1`); the witness
+takes `γ' = (γ + X)/2` (`Snaq.badDiamond1_witness`). -/
+theorem badDiamond1_notIdentifiable (hA : A1 N) (hk : Ω.size = 4)
+    (h0 : #(Ω.component 0) = 1) (h1 : #(Ω.component 1) = 1) (h3 : #(Ω.component 3) = 1) :
+    NotIdentifiable N Ω := by
+  obtain ⟨g, w', ⟨hg0, hg1⟩, hne, hw', e1, e2⟩ := badDiamond1_witness Ω hA hk
+  refine notIdentifiable_of_reparam Ω hA g ⟨hg0, hg1⟩ hne w' (fun _ => 1) hw' (fun _ => one_pos)
+    (lam_one Ω hA).1 (lam_one Ω hA).2 fun pos π hpos htwo hle => ?_
+  rw [hk] at hpos ⊢
+  exact pcf_badDiamond1 Ω.γ g _ _ hg0.ne' (by linarith) e1 e2 pos hpos
+    ⟨(hle 0).trans_eq h0, (hle 1).trans_eq h1, htwo 2, (hle 3).trans_eq h3⟩ π
 
 end Snaq
