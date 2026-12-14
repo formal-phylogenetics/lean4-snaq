@@ -347,6 +347,7 @@ import all Snaq.Components.Root
 import all Snaq.Components.Swap
 import all Snaq.Components.Top
 import all Snaq.Components.Transformed
+import all Snaq.Components.TypeOne
 import all Snaq.Defs
 import all Snaq.External.AllmanDegnanRhodes2011.Compute
 import all Snaq.External.AllmanDegnanRhodes2011.QuartetTrees
