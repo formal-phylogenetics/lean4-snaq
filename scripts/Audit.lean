@@ -239,10 +239,15 @@ import all Snaq.FiveTaxa.BadDiamond5
 import all Snaq.FiveTaxa.FiveTaxonTree
 import all Snaq.FiveTaxa.GoodDiamond5
 import all Snaq.FiveTaxa.ThreeCycle5
+import all Snaq.Identifiability.Defs
+import all Snaq.Identifiability.Detection
 import all Snaq.Identifiability.FiveTaxa
 import all Snaq.Identifiability.FourTaxa
+import all Snaq.Identifiability.Parameters
+import all Snaq.Identifiability.Reduction
 import all Snaq.Model
 import all Snaq.Pseudolikelihood
+import all Snaq.Quartets.Count
 import all Snaq.Quartets.Displayed
 import all Snaq.Quartets.Induced
 import all Snaq.Quartets.MainText

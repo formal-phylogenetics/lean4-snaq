@@ -223,15 +223,15 @@ theorem quartetCF_eq_sum_subnet (N : PNet X) (hN : N.leaves.Nodup) (C : PNet X)
   obtain ⟨hGg, hGu⟩ := hfinal F G hFg hFS hFu hG
   rw [quartetScore_eq_of_univ_mem hGg hGu]
 
-/-- **Three taxa above a subnetwork** (`snaq:idnReduce`; S1 Text, §2.2). If at most one of the four
-taxa lies in the subnetwork `C` of `N`, their quartet CF is that of the network in which `C` is
+/-- **Three taxa above a subnetwork** (`snaq:idnReduce`; S1 Text, §2.2). If at most one of four taxa
+of `N` lies in the subnetwork `C` of `N`, their quartet CF is that of the network in which `C` is
 replaced by a single leaf, labelled by that taxon if there is one: what lies below `C` does not
 affect it. -/
-theorem quartetCF_eq_punch_leaf (N : PNet X) (hN : N.leaves.Nodup) (C : PNet X)
-    (hC : C ∈ N.subnets) (x : Fin 4 → X) (hx : Function.Injective x) (y : X)
+theorem quartetCF_eq_punch_leaf (N : PNet X) (C : PNet X) (x : Fin 4 → X)
+    (hx : Function.Injective x) (hxN : ∀ l, x l ∈ N.taxa) (y : X)
     (hy : ∀ l, x l ∈ C.taxa → x l = y) (hyN : y ∉ N.taxa ∨ y ∈ C.taxa) :
     N.quartetCF (x 0) (x 1) (x 2) (x 3) =
-      ((Net.punch C N).bind fun o => o.elim (.leaf y) .leaf).quartetCF (x 0) (x 1) (x 2) (x 3) := by
-  sorry
+      ((Net.punch C N).bind fun o => o.elim (.leaf y) .leaf).quartetCF (x 0) (x 1) (x 2) (x 3) :=
+  quartetCF_eq_punch_leaf_of_mem N C x hx hxN y hy hyN
 
 end Snaq

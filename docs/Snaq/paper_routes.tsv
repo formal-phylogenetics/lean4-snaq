@@ -36,9 +36,9 @@ snaq:detectN	claim	1	snaq:idnReduce,snaq:idnK
 snaq:direction	claim	1	snaq:net5taxa
 snaq:fig1	claim	0
 # S1 Text, §2.1 and §3.1: the 5-taxon example.
-snaq:net5taxa	claim	1	snaq:net1,snaq:net2,snaq:net3,snaq:net4,snaq:net5,snaq:treeCF
+snaq:net5taxa	claim	1	snaq:net2,snaq:net3,snaq:treeCF
 snaq:id5	claim	1	snaq:net5taxa
-snaq:id5all	claim	1	snaq:net5taxa
+snaq:id5all	claim	1	snaq:net2,snaq:net5,snaq:treeCF
 snaq:inv	claim	1	snaq:net5taxa
 snaq:alg	cited	0
 snaq:par5	claim	1	snaq:net5taxa,snaq:alg
