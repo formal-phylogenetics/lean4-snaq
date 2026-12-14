@@ -5,6 +5,7 @@ public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Topology.Instances.Matrix
 
 /-! # SNaQ (Solís-Lemus, Ané 2016): the statements of record
@@ -12,7 +13,7 @@ public import Mathlib.Topology.Instances.Matrix
 C. Solís-Lemus, C. Ané, *Inferring Phylogenetic Networks with Maximum Pseudolikelihood under
 Incomplete Lineage Sorting*, PLoS Genet. 12(3) (2016) e1005896,
 <https://doi.org/10.1371/journal.pgen.1005896> (arXiv:1509.06075v3, with its S1 Text). E3, E4, E5,
-E7, E9 and E10 are findings of the formalization's report.
+E7, E9, E10 and E12 are findings of the formalization's report.
 
 ## Conventions
 
@@ -37,9 +38,10 @@ hybrid component, below the hybrid node, at position `0`, through the hybrid edg
 number `Ω.size` is the paper's `k`. `Ω.edgeLen m` is the length of the edge between the positions
 `m` and `m + 1`: index `0` is the hybrid edge of `γ`, index `k - 1` that of `1 - γ`. The paper's
 `n₀, …, n_{k-2}` (Fig. 5) are the components at positions `1, …, k - 1`, `n_{k-1}` is the hybrid
-component, and its tree edges `t₀, …, t_{k-3}` are `Ω.edgeLen 1, …, Ω.edgeLen (k - 2)`.
-`Ω.pairSep i a b` is the probability that the lineages of two taxa of the component at position `i`
-reach the cycle apart.
+component, and its tree edges `t₀, …, t_{k-3}` are `Ω.edgeLen 1, …, Ω.edgeLen (k - 2)`. The
+separation `Ω.pairSep i a b` of two taxa of the component at position `i` is the probability that
+their lineages reach the cycle apart, except for the component of the root, where it is read from a
+quartet CF of the context of the cycle (`Net.rootPairSep`) and can exceed `1` (E12).
 
 `N.A1` is the paper's assumption A1: tree edges positive, hybrid edges nonnegative, every `γ` in
 `(0, 1)`, distinct leaf labels, and the root not on two parallel hybrid edges; `N.A1Pos` asks also
@@ -52,29 +54,30 @@ A1, with a cycle of the same components and another `γ`, has the CFs of `N`.
 
 ## The statements
 
-* Quartet CFs: of the quartet tree `AB|CD` (`quartetTree_quartetCF_all`), of Network 1, a 3-cycle
-  above the cherry `AB` (`network1_quartetCF`), and of Network 3, a 4-cycle above `C`
-  (`network3_quartetCF`, with two CFs of S1 Text exchanged, E7). Network 1 can have CFs that no
-  quartet tree has (`network1_not_treelike`, E3, against the main text).
-* Detection: a 2-cycle is never detectable (`twoCycle_not_detectable`), nor a 3-cycle whose hybrid
-  node is above one taxon next to another component of one taxon
-  (`threeCycle_hybridSingle_not_detectable`, E9). A 3-cycle whose hybrid node is above the large
-  component is detectable for some parameters (`threeCycle_hybridLarge_detectable`, E4, against the
-  main text). The sufficient conditions of S1 Text for `k = 3` hold once two components have two
-  taxa or more (`threeCycle_detectable`, E10). Cycles with `k ≥ 4` are detectable under A1
+* Four taxa: the quartet CFs of the quartet tree `AB|CD` (`quartetTree_quartetCF_all`), of
+  Network 1, a 3-cycle above the cherry `AB` (`network1_quartetCF`), and of Network 3, a 4-cycle
+  above `C` (`network3_quartetCF`, two CFs of S1 Text exchanged, E7). Network 1 has the CFs of a
+  quartet tree exactly when `e^{-t₁} e^{-t̃₁} ≤ 1` (`network1_treelike_iff`), which fails under A1
+  for some parameters (`network1_not_treelike`, E3, against the main text).
+* Detection: never for a 2-cycle (`twoCycle_not_detectable`), nor for a 3-cycle whose hybrid node is
+  above one taxon next to another component of one taxon (`threeCycle_hybridSingle_not_detectable`,
+  E9); for a 3-cycle whose hybrid node is above the large component when `π Y > 1`
+  (`threeCycle_hybridLarge_detectable`, E4, against the main text), which holds on an open set
+  (`threeCycle_hybridLarge_instance`); under the conditions of S1 Text for `k = 3` once two
+  components have two taxa or more (`threeCycle_detectable`, E10); always for `k ≥ 4`
   (`cycle_detectable`).
-* Identifiability: for `k ≥ 5`, or `k = 4` with two taxa or more next to a hybrid edge, `γ`, the
-  tree edges of the cycle and the separations are identifiable (`cycle_identifiable`,
-  `fourCycle_identifiable`); for `k = 3` and for the bad diamonds I and II, `γ` is not
-  (`threeCycle_not_identifiable`, `badDiamond1_not_identifiable`, `badDiamond2_not_identifiable`),
-  nor are the parameters of the good triangle with `t₁₂ = 0` (`goodTriangle_not_identifiable`, E5,
-  against the main text).
-* Compared theorems: Networks 1 and 3 have cycles of three and four components, with inheritance
-  probability `γ` and the expected edges (`network1_cycle`, `network3_cycle`); the good triangle has
-  a cycle whose components are its three cherries (`goodTriangle6_cycle`); A1 for Network 3 rooted
-  on its internal edge is the positivity of its tree edges, the nonnegativity of its hybrid edges
-  and `γ ∈ (0, 1)` (`network3_A1_iff`); two taxa on the two sides of a tree node reach the top of an
-  edge of length `b` above it apart with probability `e^{-b}` (`pairSep_tree`). -/
+* Identifiability: `γ`, the edges of the cycle and the separations are identifiable for `k ≥ 5` and
+  for `k = 4` with two taxa or more next to a hybrid edge (`cycle_identifiable`,
+  `fourCycle_identifiable`), and for `k = 4` with large hybrid and opposite components off the null
+  zero set of `Net.diamondD` (`fourCycle_identifiable_of_opposite`, `diamondD_null`). `γ` is not,
+  for `k = 3` and the bad diamonds I and II (`threeCycle_not_identifiable`,
+  `badDiamond1_not_identifiable`, `badDiamond2_not_identifiable`), but `γ(1-e^{-t₀})` and
+  `(1-γ)(1-e^{-t₁})` of a bad diamond I are (`badDiamond1_identifiable`); nor are the parameters of
+  the good triangle with `t₁₂ = 0` (`goodTriangle_not_identifiable`, E5, against the main text).
+* Compared theorems: the cycles of Networks 1 and 3 and of the good triangle, with their components,
+  `γ` and edges (`network1_cycle`, `network3_cycle`, `goodTriangle6_cycle`); A1 for Network 3
+  (`network3_A1_iff`); the separation of two taxa below a tree node, `e^{-b}` (`pairSep_tree`), and
+  of the two taxa of a cherry at the root, `e^{-(b + c)}` (`rootPairSep_cherry`). -/
 
 @[expose] public noncomputable section
 
@@ -396,17 +399,14 @@ variable [DecidableEq X]
 def Net.taxa (N : Net X) : Finset X := N.leaves.toFinset
 
 /-- A cycle `Ω` of the network `N`: `.cycle Ω.γ Ω.side₁ Ω.side₂ Ω.ℓ Ω.below`, the subnetwork below
-the top node of the cycle, is a subnetwork of `N`. -/
+the top node of the cycle, is a subnetwork of `N`. The side `side₁` ends with the hybrid edge of
+inheritance probability `γ`, `side₂` with that of `1 - γ`; `ℓ` is the length of the child edge of
+the hybrid node and `below` the network below it. -/
 structure Net.Cycle (N : Net X) where
-  /-- The inheritance probability of the hybrid edge ending `side₁`. -/
   γ : ℝ
-  /-- The side whose hybrid edge has inheritance probability `γ`. -/
   side₁ : Side X
-  /-- The side whose hybrid edge has inheritance probability `1 - γ`. -/
   side₂ : Side X
-  /-- The length of the child edge of the hybrid node. -/
   ℓ : ℝ
-  /-- The network below the hybrid node. -/
   below : Net X
   mem : Net.cycle γ side₁ side₂ ℓ below ∈ N.subnets
 
@@ -557,6 +557,14 @@ def Net.NotIdentifiable (N : Net X) (Ω : N.Cycle) : Prop :=
   ∃ (N₂ : Net X) (Ω₂ : N₂.Cycle), N.SameTopology N₂ ∧ N₂.A1 ∧ Ω₂.components = Ω.components ∧
     N.SameCFs N₂ ∧ Ω₂.γ ≠ Ω.γ
 
+/-- The quantity whose zero set makes the parameters of a 4-cycle with two taxa or more below its
+hybrid node degenerate: `(1-γ)((1 - e^{-w₂}) + (1 - e^{-w₃})) - γ((1 - e^{-w₀}) + (1 - e^{-w₁}))`,
+the edges of the cycle being `w₀` (hybrid edge of `γ`), `w₁`, `w₂` and `w₃` (hybrid edge of
+`1 - γ`). -/
+def Net.diamondD (γ w₀ w₁ w₂ w₃ : ℝ) : ℝ :=
+  (1 - γ) * ((1 - Real.exp (-w₂)) + (1 - Real.exp (-w₃))) -
+    γ * ((1 - Real.exp (-w₀)) + (1 - Real.exp (-w₁)))
+
 end Identifiability
 
 /-! ### The separation of two taxa of a component of a cycle (S1 Text, §2.2, §3.3) -/
@@ -594,7 +602,8 @@ end
 of `C`, with one gene lineage sampled from each of `w` and `w'` and two from the leaf `none` that
 replaces `C`, the quartet CF of `w w' | ∙∙` is `1 - (2/3) N.rootPairSep C w w'`. If the part of `N`
 above `C` is a tree, it is `e^{-D}`, `D` the length of the path from the top of `C` to the path
-between `w` and `w'`. -/
+between `w` and `w'`; it is not a probability, and exceeds `1` for some networks under A1 whose part
+above `C` has a cycle (E12). -/
 def Net.rootPairSep (N C : Net X) (w w' : X) : ℝ :=
   3 / 2 * (1 - (Net.context C N).quartetCF (some w) (some w') none none)
 
@@ -613,7 +622,7 @@ def pendants : List (Option (ℝ × Net X)) :=
 
 /-- The separation `π_i(a, b)` of two taxa `a, b` of the component at position `i` of `Ω`: for a
 subnetwork attached to the cycle, the probability that their lineages reach the cycle apart
-(`Net.pairSep`); for the component of the root, `Net.rootPairSep`. -/
+(`Net.pairSep`); for the component of the root, `Net.rootPairSep`, which can exceed `1`. -/
 def pairSep (i : ℕ) (a b : X) : ℝ :=
   match Ω.pendants.getD i none with
   | some (ℓ, M) => M.pairSep ℓ a b
@@ -691,27 +700,46 @@ theorem network3_quartetCF (r : Root3) (s γ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p :
         (1 - γ) * (1 / 3 * Real.exp (-t₁)) + γ * (1 - 2 / 3 * Real.exp (-t₂)) := by
   sorry
 
+/-- **When Network 1 is tree-like** (`snaq:undetect4`, corrected; E3). For `γ ∈ [0, 1]` and
+`t₃ ≥ 0`, Network 1 has the quartet CFs of the quartet tree `AB|CD` with some internal edge `t ≥ 0`
+if and only if `e^{-t₁} e^{-t̃₁} ≤ 1`, that is, `t₁ + t̃₁ ≥ 0` for the transformed length
+`e^{-t̃₁} = network1Transform γ t₂ t₃ t₄` of S1 Text; then `t = t₁ + t̃₁`. Where
+`e^{-t₁} e^{-t̃₁} > 1`, an open set of parameters, it has the CFs of no quartet tree `AB|CD`. -/
+theorem network1_treelike_iff (r : Root1) (r' : RootTree) (s s' γ t₁ t₂ t₃ t₄ : ℝ)
+    (p p' : Fin 4 → ℝ) (hγ₀ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (ht₃ : 0 ≤ t₃) :
+    (∃ t, 0 ≤ t ∧
+      (network1 r s γ t₁ t₂ t₃ t₄ p).quartetCF 0 1 2 3 =
+        (quartetTree r' s' t p').quartetCF 0 1 2 3 ∧
+      (network1 r s γ t₁ t₂ t₃ t₄ p).quartetCF 0 2 1 3 =
+        (quartetTree r' s' t p').quartetCF 0 2 1 3 ∧
+      (network1 r s γ t₁ t₂ t₃ t₄ p).quartetCF 0 3 1 2 =
+        (quartetTree r' s' t p').quartetCF 0 3 1 2) ↔
+    exp (-t₁) * network1Transform γ t₂ t₃ t₄ ≤ 1 := by
+  sorry
+
 /-- **E3: Network 1 is not always tree-like** (`snaq:undetect4`; refutes the main text's "the same
 holds true for all 4-taxon networks with `k = 2` or `3`" and the "type 1" equivalence of
-Subnetwork 1 in S1 Text). With `γ = 1/2`, `t₁ = log(10/9)`, `t₃ = log 2` and hybrid edges of
-length `0` (A1 holds: the tree edges `t₁, t₃` are positive), Network 1 has the quartet CFs
-`13/40, 27/80, 27/80`, for every placement of the root. No quartet tree has them: not `AB|CD` with
-internal edge `≥ 0`, whose two equal CFs are at most `1/3`, and not `AC|BD` or `AD|BC`, with any
-internal edge. The transformed length of S1 Text has `e^{-t̃₁} = 9/8`, so that `t₁ + t̃₁ < 0`. -/
+Subnetwork 1 in S1 Text). With `γ = 1/2`, `t₁ = log(10/9)`, `t₃ = log 2` and hybrid edges
+`t₂ = t₄ = log(100/99)`, Network 1 has the quartet CFs `41/125, 42/125, 42/125`, for every placement
+of the root. Every edge is positive, so A1 holds for every placement of the root inside its edge
+with positive pendant edges. No quartet tree has these CFs: not `AB|CD` with internal edge `≥ 0`,
+whose two equal CFs are at most `1/3`, and not `AC|BD` or `AD|BC`, with any internal edge. The
+transformed length of S1 Text has `e^{-t̃₁} = 28/25`, so that `t₁ + t̃₁ < 0`. -/
 theorem network1_not_treelike (r : Root1) (s : ℝ) (p : Fin 4 → ℝ) :
-    (network1 r s (1 / 2) (log (10 / 9)) 0 (log 2) 0 p).quartetCF 0 1 2 3 = 13 / 40 ∧
-    (network1 r s (1 / 2) (log (10 / 9)) 0 (log 2) 0 p).quartetCF 0 2 1 3 = 27 / 80 ∧
-    (network1 r s (1 / 2) (log (10 / 9)) 0 (log 2) 0 p).quartetCF 0 3 1 2 = 27 / 80 ∧
+    let N := network1 r s (1 / 2) (log (10 / 9)) (log (100 / 99)) (log 2) (log (100 / 99)) p
+    N.quartetCF 0 1 2 3 = 41 / 125 ∧ N.quartetCF 0 2 1 3 = 42 / 125 ∧
+    N.quartetCF 0 3 1 2 = 42 / 125 ∧
     (∀ (r' : RootTree) (s' t : ℝ) (p' : Fin 4 → ℝ), 0 ≤ t →
-      (quartetTree r' s' t p').quartetCF 0 2 1 3 ≠ 27 / 80) ∧
+      (quartetTree r' s' t p').quartetCF 0 2 1 3 ≠ 42 / 125) ∧
     (∀ (r' : RootTree) (s' t : ℝ) (p' : Fin 4 → ℝ),
-      (quartetTreeAC r' s' t p').quartetCF 0 1 2 3 ≠ 13 / 40 ∨
-        (quartetTreeAC r' s' t p').quartetCF 0 3 1 2 ≠ 27 / 80) ∧
+      (quartetTreeAC r' s' t p').quartetCF 0 1 2 3 ≠ 41 / 125 ∨
+        (quartetTreeAC r' s' t p').quartetCF 0 3 1 2 ≠ 42 / 125) ∧
     (∀ (r' : RootTree) (s' t : ℝ) (p' : Fin 4 → ℝ),
-      (quartetTreeAD r' s' t p').quartetCF 0 1 2 3 ≠ 13 / 40 ∨
-        (quartetTreeAD r' s' t p').quartetCF 0 2 1 3 ≠ 27 / 80) ∧
-    network1Transform (1 / 2) 0 (log 2) 0 = 9 / 8 ∧
-    log (10 / 9) + -log (network1Transform (1 / 2) 0 (log 2) 0) < 0 := by
+      (quartetTreeAD r' s' t p').quartetCF 0 1 2 3 ≠ 41 / 125 ∨
+        (quartetTreeAD r' s' t p').quartetCF 0 2 1 3 ≠ 42 / 125) ∧
+    network1Transform (1 / 2) (log (100 / 99)) (log 2) (log (100 / 99)) = 28 / 25 ∧
+    log (10 / 9) + -log (network1Transform (1 / 2) (log (100 / 99)) (log 2) (log (100 / 99))) <
+      0 := by
   sorry
 
 /-- **A 2-cycle is never detectable** (`snaq:detectN`; main text, "if the cycle only involves
@@ -748,14 +776,28 @@ theorem threeCycle_hybridLarge_detectable {X : Type*} [DecidableEq X] (N : Net X
     N.Detectable Ω := by
   sorry
 
+/-- **E4: a 3-cycle above a cherry, next to two taxa, that is detectable** (`snaq:detectN`;
+refutes the main text's "If any two of the three subtrees defined by the hybridization cycle have
+only one taxon, then the hybridization is not detectable"). The network below satisfies A1, with
+every edge positive: `γ = 1/2`, hybrid edges and the edge above the cherry `{0, 1}` of length
+`log(100/99)`, tree edge `1`. Its hybridization is detectable (`threeCycle_hybridLarge_detectable`):
+`π = 99/100`, `Y = 249/200 - e^{-1}/4`, `π Y ≈ 1.141 > 1` and `CF(01|23) = 1 - (2/3) π Y ≈ 0.239`.
+The inequality is strict and continuous in the parameters: it holds on an open set of them. -/
+theorem threeCycle_hybridLarge_instance :
+    let N : Net (Fin 4) := .cycle (1 / 2) (.node (1 / 2) 1 (.leaf 2) (.hyb (Real.log (100 / 99))))
+      (.node (1 / 2) 1 (.leaf 3) (.hyb (Real.log (100 / 99)))) (Real.log (100 / 99))
+      (.tree 1 (.leaf 0) 1 (.leaf 1))
+    N.A1 ∧ ∃ Ω : N.Cycle, Ω.components = [{0, 1}, {2}, {3}] ∧ N.Detectable Ω := by
+  sorry
+
 /-- **The sufficient conditions for `k = 3`** (`snaq:idnK`; S1 Text, §2.2), with the hypothesis that
 at least two of the three subtrees have two taxa or more (E10: without it the printed conditions do
 not suffice; the main text, "It is, if instead at least two subtrees contain more than one taxon"),
 for any parameters of the model that satisfy the paper's conditions in place of A1: `t₀ > 0`,
 `γ ∈ (0, 1)`, `(1-γ)(1 - e^{-t₁}) ≠ γ((1 - e^{-t₂}) + (1 - e^{-t₀}))` and
 `γ(1 - e^{-t₂}) ≠ (1-γ)((1 - e^{-t₀}) + (1 - e^{-t₁}))`, with `t₀ = Ω.edgeLen 1`, `t₁ = Ω.edgeLen 2`
-(hybrid edge of `1 - γ`) and `t₂ = Ω.edgeLen 0` (hybrid edge of `γ`). Lengths are real numbers, so
-the paper's `t₁₀, t₁₁, t₁₂ < ∞` always holds. -/
+(hybrid edge of `1 - γ`) and `t₂ = Ω.edgeLen 0` (hybrid edge of `γ`); `t₁₀, t₁₁, t₁₂ < ∞` holds
+for real lengths. -/
 theorem threeCycle_detectable {X : Type*} [DecidableEq X] (N : Net X) (Ω : N.Cycle)
     (hS : N.Stochastic) (hk : Ω.size = 3)
     (hbig : 2 ≤ ((Finset.range 3).filter fun i => 2 ≤ (Ω.component i).card).card)
@@ -804,13 +846,55 @@ theorem fourCycle_identifiable {X : Type*} [DecidableEq X] (N : Net X) (Ω : N.C
         Ω₂.pairSep i a b = Ω.pairSep i a b := by
   sorry
 
+/-- **A good diamond with large opposite components is identifiable off a null set**
+(`snaq:paramsN`, `snaq:parK`; main text, "If `k = 4`, parameters are identifiable if ... or if both
+`n₁` and `n₃ ≥ 2`"; S1 Text, §3.2): for `k = 4`, if the hybrid component and the component
+opposite the hybrid node (positions `0` and `2`, the paper's `n₃` and `n₁`) have two taxa or more,
+the inheritance probability, the edges of the cycle and the separations are identifiable wherever
+`Net.diamondD ≠ 0`. The paper's claim holds in this case in its generic sense, off the zero set of
+`Net.diamondD`, which is null (`diamondD_null`). -/
+theorem fourCycle_identifiable_of_opposite {X : Type*} [DecidableEq X] (N : Net X)
+    (Ω : N.Cycle) (hA : N.A1) (hk : Ω.size = 4) (h0 : 2 ≤ (Ω.component 0).card)
+    (h2 : 2 ≤ (Ω.component 2).card)
+    (hD : Net.diamondD Ω.γ (Ω.edgeLen 0) (Ω.edgeLen 1) (Ω.edgeLen 2) (Ω.edgeLen 3) ≠ 0)
+    (N₂ : Net X) (Ω₂ : N₂.Cycle) (hA₂ : N₂.A1) (hc : Ω₂.components = Ω.components)
+    (h : N.SameCFs N₂) :
+    Ω₂.γ = Ω.γ ∧ (∀ m < 4, Ω₂.edgeLen m = Ω.edgeLen m) ∧
+      ∀ i < 4, ∀ a ∈ Ω.component i, ∀ b ∈ Ω.component i, a ≠ b →
+        Ω₂.pairSep i a b = Ω.pairSep i a b := by
+  sorry
+
+/-- **The zero set of `Net.diamondD` is null** (`snaq:paramsN`; the paper's generic sense, "all
+these conditions are met except on a subset of measure zero"): its set of zeros in the coordinates
+`(γ, w₀, w₁, w₂, w₃)` has Lebesgue measure `0`. -/
+theorem diamondD_null :
+    MeasureTheory.volume {v : Fin 5 → ℝ | Net.diamondD (v 0) (v 1) (v 2) (v 3) (v 4) = 0} = 0 := by
+  sorry
+
 /-- **For `k = 3` the parameters are not identifiable** (`snaq:paramsN`, `snaq:parK`; main text,
 "If `k ≤ 3`, parameters are not identifiable"; S1 Text, §3.2), whatever the sizes of the
 components: for every network under A1 with edges of positive length, a network with the same
 topology under A1, whose cycle has the same components and another inheritance probability, has
-the same quartet CFs. -/
+the same quartet CFs. `A1Pos` asks also for positive hybrid edges: the other network lies on the
+curve of parameters with the same quartet CFs, near `γ`, along which the two hybrid edges change in
+opposite directions (numerically), so that with both of length `0` and two taxa or more below the
+hybrid node the curve leaves A1 on both sides of `γ`. -/
 theorem threeCycle_not_identifiable {X : Type*} [DecidableEq X] (N : Net X) (Ω : N.Cycle)
     (hA : N.A1Pos) (hk : Ω.size = 3) : N.NotIdentifiable Ω := by
+  sorry
+
+/-- **Bad diamond I: `γ(1 - e^{-t₀})`, `(1-γ)(1 - e^{-t₁})` and the separations of the large
+component are identifiable** (`snaq:practical`; main text, "we reparametrized the 3
+non-identifable values `(γ,t₁,t₀)` into 2 identifiable ones `(γ(1-e^{-t₀}),(1-γ)(1-e^{-t₁}))`";
+S1 Text, §3.1), with `t₀ = Ω.edgeLen 1` and `t₁ = Ω.edgeLen 2`. -/
+theorem badDiamond1_identifiable {X : Type*} [DecidableEq X] (N : Net X) (Ω : N.Cycle)
+    (hA : N.A1) (hk : Ω.size = 4) (h0 : (Ω.component 0).card = 1)
+    (h1 : (Ω.component 1).card = 1) (h3 : (Ω.component 3).card = 1)
+    (h2 : 2 ≤ (Ω.component 2).card) (N₂ : Net X) (Ω₂ : N₂.Cycle) (hA₂ : N₂.A1)
+    (hc : Ω₂.components = Ω.components) (h : N.SameCFs N₂) :
+    Ω₂.γ * (1 - Real.exp (-Ω₂.edgeLen 1)) = Ω.γ * (1 - Real.exp (-Ω.edgeLen 1)) ∧
+      (1 - Ω₂.γ) * (1 - Real.exp (-Ω₂.edgeLen 2)) = (1 - Ω.γ) * (1 - Real.exp (-Ω.edgeLen 2)) ∧
+      ∀ a ∈ Ω.component 2, ∀ b ∈ Ω.component 2, a ≠ b → Ω₂.pairSep 2 a b = Ω.pairSep 2 a b := by
   sorry
 
 /-- **Bad diamond I: `(γ, t₀, t₁)` is not identifiable** (`snaq:paramsN`, `snaq:parK`; main text,
@@ -828,7 +912,10 @@ theorem badDiamond1_not_identifiable {X : Type*} [DecidableEq X] (N : Net X) (Ω
 parameters are needed around the hybridization and we found only 5 algebraically independent
 equations"): for `k = 4`, with two taxa or more in the hybrid component and one taxon in each other
 component, every network under A1 with edges of positive length has the quartet CFs of a network
-of the same topology under A1 with another inheritance probability. -/
+of the same topology under A1 with another inheritance probability. `A1Pos` asks also for positive
+hybrid edges: the other network lies on the curve of parameters with the same quartet CFs, near
+`γ`, and continuity keeps its edges positive. Along that curve the two hybrid edges change in the
+same direction (numerically), so the statement is expected under A1 alone. -/
 theorem badDiamond2_not_identifiable {X : Type*} [DecidableEq X] (N : Net X) (Ω : N.Cycle)
     (hA : N.A1Pos) (hk : Ω.size = 4) (h0 : 2 ≤ (Ω.component 0).card)
     (h1 : (Ω.component 1).card = 1) (h2 : (Ω.component 2).card = 1)
@@ -847,18 +934,16 @@ theorem goodTriangle_not_identifiable :
   sorry
 
 /-- **The cycle of Network 1** (S1 Text, §1.1): for every placement of the root, Network 1 has a
-cycle of three components, the cherry `AB` below the hybrid node, then `D` (the node of the hybrid
-edge of `γ`) and `C`, with inheritance probability `γ` and edges `t₄` (the hybrid edge of `γ`),
-`t₃` and `t₂` (the hybrid edge of `1 - γ`). -/
+cycle of three components, the cherry `AB` below the hybrid node, then `D` and `C`, with
+inheritance probability `γ` and edges `t₄` (the hybrid edge of `γ`), `t₃` and `t₂`. -/
 theorem network1_cycle (r : Root1) (s γ t₁ t₂ t₃ t₄ : ℝ) (p : Fin 4 → ℝ) :
     ∃ Ω : (network1 r s γ t₁ t₂ t₃ t₄ p).Cycle, Ω.components = [{0, 1}, {3}, {2}] ∧ Ω.γ = γ ∧
       Ω.edges = [t₄, t₃, t₂] := by
   sorry
 
 /-- **The cycle of Network 3** (S1 Text, §1.1): for every placement of the root, Network 3 has a
-cycle of four components, `C` below the hybrid node, then `B` (the node of the hybrid edge of `γ`),
-`A` and `D`, with inheritance probability `γ` and edges `ℓ₂` (the hybrid edge of `γ`), `t₂`, `t₁`
-and `ℓ₁` (the hybrid edge of `1 - γ`). -/
+cycle of four components, `C` below the hybrid node, then `B`, `A` and `D`, with inheritance
+probability `γ` and edges `ℓ₂` (the hybrid edge of `γ`), `t₂`, `t₁` and `ℓ₁`. -/
 theorem network3_cycle (r : Root3) (s γ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p : Fin 4 → ℝ) :
     ∃ Ω : (network3 r s γ t₁ t₂ ℓ₁ ℓ₂ p).Cycle, Ω.components = [{2}, {1}, {0}, {3}] ∧ Ω.γ = γ ∧
       Ω.edges = [ℓ₂, t₂, t₁, ℓ₁] := by
@@ -866,8 +951,7 @@ theorem network3_cycle (r : Root3) (s γ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p : Fin
 
 /-- **The cycle of the good triangle**: `Net.goodTriangle6 θ ℓ` has a cycle whose components are
 the three cherries, `{0, 1}` below the hybrid node, then `{2, 3}` and `{4, 5}`, with inheritance
-probability `θ 0` and edges `θ 3` (the hybrid edge of `θ 0`), `θ 1` and `θ 2` (the hybrid edge of
-`1 - θ 0`). -/
+probability `θ 0` and edges `θ 3` (the hybrid edge of `θ 0`), `θ 1` and `θ 2`. -/
 theorem goodTriangle6_cycle (θ : Fin 6 → ℝ) (ℓ : ℝ) :
     ∃ Ω : (Net.goodTriangle6 θ ℓ).Cycle, Ω.components = [{0, 1}, {2, 3}, {4, 5}] ∧ Ω.γ = θ 0 ∧
       Ω.edges = [θ 3, θ 1, θ 2] := by
@@ -889,6 +973,16 @@ the probability that two lineages do not coalesce along that edge. -/
 theorem pairSep_tree {X : Type*} [DecidableEq X] (ℓ₁ ℓ₂ b : ℝ) (M₁ M₂ : Net X)
     (hM : (Net.tree ℓ₁ M₁ ℓ₂ M₂).leaves.Nodup) {a a' : X} (ha : a ∈ M₁.taxa)
     (ha' : a' ∈ M₂.taxa) : (Net.tree ℓ₁ M₁ ℓ₂ M₂).pairSep b a a' = Real.exp (-b) := by
+  sorry
+
+/-- **The separation of two taxa of the component of the root** (S1 Text, §3.3): for a network
+whose root has a cherry on `a, a'` at the end of an edge `b` and the subnetwork `C` at the end of an
+edge `c`, the separation of `a` and `a'` above `C` is `e^{-(b + c)}`, the probability that two
+lineages do not coalesce along the path of length `b + c` from the top of `C` to the cherry. -/
+theorem rootPairSep_cherry {X : Type*} [DecidableEq X] (p p' b c : ℝ) (C : Net X) {a a' : X}
+    (hN : (Net.tree b (.tree p (.leaf a) p' (.leaf a')) c C).leaves.Nodup) :
+    (Net.tree b (.tree p (.leaf a) p' (.leaf a')) c C).rootPairSep C a a' =
+      Real.exp (-(b + c)) := by
   sorry
 
 end SnaqChallenge

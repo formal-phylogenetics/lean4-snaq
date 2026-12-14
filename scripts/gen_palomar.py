@@ -20,15 +20,20 @@ THEOREMS = [
     ('Snaq/Quartets/QuartetTree.lean', 'quartetTree_quartetCF_all'),
     ('Snaq/Quartets/Network1.lean', 'network1_quartetCF'),
     ('Snaq/Quartets/Network3.lean', 'network3_quartetCF'),
+    ('Snaq/Identifiability/FourTaxa.lean', 'network1_treelike_iff'),
     ('Snaq/Identifiability/FourTaxa.lean', 'network1_not_treelike'),
     ('Snaq/Bridge/Statements.lean', 'Net.twoCycle_not_detectable'),
     ('Snaq/Bridge/Statements.lean', 'Net.threeCycle_hybridSingle_not_detectable'),
     ('Snaq/Bridge/Statements.lean', 'Net.threeCycle_hybridLarge_detectable'),
+    ('Snaq/Bridge/Statements.lean', 'threeCycle_hybridLarge_instance'),
     ('Snaq/Bridge/Statements.lean', 'Net.threeCycle_detectable'),
     ('Snaq/Bridge/Statements.lean', 'Net.cycle_detectable'),
     ('Snaq/Bridge/Statements.lean', 'Net.cycle_identifiable'),
     ('Snaq/Bridge/Statements.lean', 'Net.fourCycle_identifiable'),
+    ('Snaq/Bridge/Statements.lean', 'Net.fourCycle_identifiable_of_opposite'),
+    ('Snaq/Bridge/Statements.lean', 'Net.diamondD_null'),
     ('Snaq/Bridge/Statements.lean', 'Net.threeCycle_not_identifiable'),
+    ('Snaq/Bridge/Statements.lean', 'Net.badDiamond1_identifiable'),
     ('Snaq/Bridge/Statements.lean', 'Net.badDiamond1_not_identifiable'),
     ('Snaq/Bridge/Statements.lean', 'Net.badDiamond2_not_identifiable'),
     ('Snaq/Bridge/Statements.lean', 'Net.goodTriangle_not_identifiable'),
@@ -37,6 +42,7 @@ THEOREMS = [
     ('Snaq/Bridge/Statements.lean', 'goodTriangle6_cycle'),
     ('Snaq/Bridge/Statements.lean', 'network3_A1_iff'),
     ('Snaq/Bridge/Statements.lean', 'Net.pairSep_tree'),
+    ('Snaq/Bridge/Statements.lean', 'Net.rootPairSep_cherry'),
 ]
 
 

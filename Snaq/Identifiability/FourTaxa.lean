@@ -18,10 +18,10 @@ The 4-taxon networks with `k ≤ 3` and one hybridization are Networks 1, 2, 4 a
 * Networks 2, 4 and 5 have the quartet CFs of a quartet tree with internal edge `≥ 0`, for lengths
   `≥ 0` and `γ ∈ [0, 1]` (`network2_treelike`, `network4_treelike`, `network5_treelike`).
 * Network 1 does not always: `network1_not_treelike` gives lengths (`γ = 1/2`, `t₁ = log(10/9)`,
-  `t₃ = log 2`, hybrid edges of length `0`) for which its quartet CFs are `13/40, 27/80, 27/80`,
-  those of no quartet tree of any topology with internal edge `≥ 0`; the transformed length of
-  S1 Text is then negative, `t₁ + t̃₁ < 0`. `network1_treelike_iff` says exactly when Network 1 has
-  the CFs of a tree. The main text's statement is false for Network 1 in that region (the
+  `t₃ = log 2`, hybrid edges of length `log(100/99)`) for which its quartet CFs are
+  `41/125, 42/125, 42/125`, those of no quartet tree of any topology with internal edge `≥ 0`; the
+  transformed length of S1 Text is then negative, `t₁ + t̃₁ < 0`. `network1_treelike_iff` says
+  exactly when Network 1 has the CFs of a tree. The main text's statement is false for Network 1 in that region (the
   "anomalous" 3₂-cycle of Ané, Fogg, Allman, Baños and Rhodes 2024).
 * Network 3, the 4-cycle, under A1 (`γ ∈ (0,1)`, `t₁, t₂ > 0`), has three distinct quartet CFs,
   which no quartet tree has (`network3_detectable`).
@@ -116,34 +116,41 @@ theorem network5_treelike (r : Root5) (r' : RootTree) (s s' γ t₁ a b e₁ e�
 
 /-- **E3: Network 1 is not always tree-like** (`snaq:undetect4`; refutes the main text's "the same
 holds true for all 4-taxon networks with `k = 2` or `3`" and the "type 1" equivalence of
-Subnetwork 1 in S1 Text). With `γ = 1/2`, `t₁ = log(10/9)`, `t₃ = log 2` and hybrid edges of
-length `0` (A1 holds: the tree edges `t₁, t₃` are positive), Network 1 has the quartet CFs
-`13/40, 27/80, 27/80`, for every placement of the root. No quartet tree has them: not `AB|CD` with
-internal edge `≥ 0`, whose two equal CFs are at most `1/3`, and not `AC|BD` or `AD|BC`, with any
-internal edge. The transformed length of S1 Text has `e^{-t̃₁} = 9/8`, so that `t₁ + t̃₁ < 0`. -/
+Subnetwork 1 in S1 Text). With `γ = 1/2`, `t₁ = log(10/9)`, `t₃ = log 2` and hybrid edges
+`t₂ = t₄ = log(100/99)`, Network 1 has the quartet CFs `41/125, 42/125, 42/125`, for every placement
+of the root. Every edge is positive, so A1 holds for every placement of the root inside its edge
+with positive pendant edges. No quartet tree has these CFs: not `AB|CD` with internal edge `≥ 0`,
+whose two equal CFs are at most `1/3`, and not `AC|BD` or `AD|BC`, with any internal edge. The
+transformed length of S1 Text has `e^{-t̃₁} = 28/25`, so that `t₁ + t̃₁ < 0`. -/
 theorem network1_not_treelike (r : Root1) (s : ℝ) (p : Fin 4 → ℝ) :
-    (network1 r s (1 / 2) (log (10 / 9)) 0 (log 2) 0 p).quartetCF 0 1 2 3 = 13 / 40 ∧
-    (network1 r s (1 / 2) (log (10 / 9)) 0 (log 2) 0 p).quartetCF 0 2 1 3 = 27 / 80 ∧
-    (network1 r s (1 / 2) (log (10 / 9)) 0 (log 2) 0 p).quartetCF 0 3 1 2 = 27 / 80 ∧
+    let N := network1 r s (1 / 2) (log (10 / 9)) (log (100 / 99)) (log 2) (log (100 / 99)) p
+    N.quartetCF 0 1 2 3 = 41 / 125 ∧ N.quartetCF 0 2 1 3 = 42 / 125 ∧
+    N.quartetCF 0 3 1 2 = 42 / 125 ∧
     (∀ (r' : RootTree) (s' t : ℝ) (p' : Fin 4 → ℝ), 0 ≤ t →
-      (quartetTree r' s' t p').quartetCF 0 2 1 3 ≠ 27 / 80) ∧
+      (quartetTree r' s' t p').quartetCF 0 2 1 3 ≠ 42 / 125) ∧
     (∀ (r' : RootTree) (s' t : ℝ) (p' : Fin 4 → ℝ),
-      (quartetTreeAC r' s' t p').quartetCF 0 1 2 3 ≠ 13 / 40 ∨
-        (quartetTreeAC r' s' t p').quartetCF 0 3 1 2 ≠ 27 / 80) ∧
+      (quartetTreeAC r' s' t p').quartetCF 0 1 2 3 ≠ 41 / 125 ∨
+        (quartetTreeAC r' s' t p').quartetCF 0 3 1 2 ≠ 42 / 125) ∧
     (∀ (r' : RootTree) (s' t : ℝ) (p' : Fin 4 → ℝ),
-      (quartetTreeAD r' s' t p').quartetCF 0 1 2 3 ≠ 13 / 40 ∨
-        (quartetTreeAD r' s' t p').quartetCF 0 2 1 3 ≠ 27 / 80) ∧
-    network1Transform (1 / 2) 0 (log 2) 0 = 9 / 8 ∧
-    log (10 / 9) + -log (network1Transform (1 / 2) 0 (log 2) 0) < 0 := by
-  obtain ⟨h1, h2, h3⟩ := network1_quartetCF r s (1 / 2) (log (10 / 9)) 0 (log 2) 0 p
+      (quartetTreeAD r' s' t p').quartetCF 0 1 2 3 ≠ 41 / 125 ∨
+        (quartetTreeAD r' s' t p').quartetCF 0 2 1 3 ≠ 42 / 125) ∧
+    network1Transform (1 / 2) (log (100 / 99)) (log 2) (log (100 / 99)) = 28 / 25 ∧
+    log (10 / 9) + -log (network1Transform (1 / 2) (log (100 / 99)) (log 2) (log (100 / 99))) <
+      0 := by
+  intro N
+  obtain ⟨h1, h2, h3⟩ :=
+    network1_quartetCF r s (1 / 2) (log (10 / 9)) (log (100 / 99)) (log 2) (log (100 / 99)) p
   have a1 : exp (-log (10 / 9)) = 9 / 10 := by
     rw [exp_neg, exp_log (by norm_num)]; norm_num
-  have a2 : exp (-log (10 / 9) - 0) = 9 / 10 := by rw [sub_zero, a1]
-  have a3 : exp (-log (10 / 9) - log 2) = 9 / 20 := by
-    rw [sub_eq_add_neg, exp_add, a1, exp_neg, exp_log (by norm_num)]; norm_num
   have a4 : exp (-log 2) = 1 / 2 := by rw [exp_neg, exp_log (by norm_num)]; norm_num
-  have hT : network1Transform (1 / 2) 0 (log 2) 0 = 9 / 8 := by
-    simp only [network1Transform, a4, neg_zero, exp_zero]; norm_num
+  have a5 : exp (-log (100 / 99)) = 99 / 100 := by
+    rw [exp_neg, exp_log (by norm_num)]; norm_num
+  have a2 : exp (-log (10 / 9) - log (100 / 99)) = 891 / 1000 := by
+    rw [sub_eq_add_neg, exp_add, a1, a5]; norm_num
+  have a3 : exp (-log (10 / 9) - log 2) = 9 / 20 := by
+    rw [sub_eq_add_neg, exp_add, a1, a4]; norm_num
+  have hT : network1Transform (1 / 2) (log (100 / 99)) (log 2) (log (100 / 99)) = 28 / 25 := by
+    simp only [network1Transform, a4, a5]; norm_num
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, hT, ?_⟩
   · rw [h1, a2, a3, a1]; norm_num
   · rw [h2, a1, a2, a4]; norm_num
@@ -155,22 +162,23 @@ theorem network1_not_treelike (r : Root1) (s : ℝ) (p : Fin 4 → ℝ) :
     linarith
   · intro r' s' t p'
     obtain ⟨k1, -, k3⟩ := quartetTreeAC_quartetCF r' s' t p'
-    by_cases hA : (quartetTreeAC r' s' t p').quartetCF 0 1 2 3 = 13 / 40
+    by_cases hA : (quartetTreeAC r' s' t p').quartetCF 0 1 2 3 = 41 / 125
     · right; rw [k3, ← k1, hA]; norm_num
     · exact Or.inl hA
   · intro r' s' t p'
     obtain ⟨k1, k2, -⟩ := quartetTreeAD_quartetCF r' s' t p'
-    by_cases hA : (quartetTreeAD r' s' t p').quartetCF 0 1 2 3 = 13 / 40
+    by_cases hA : (quartetTreeAD r' s' t p').quartetCF 0 1 2 3 = 41 / 125
     · right; rw [k2, ← k1, hA]; norm_num
     · exact Or.inl hA
   · rw [hT]
-    have : log (10 / 9) < log (9 / 8) := log_lt_log (by norm_num) (by norm_num)
+    have : log (10 / 9) < log (28 / 25) := log_lt_log (by norm_num) (by norm_num)
     linarith
 
-/-- **When Network 1 is tree-like** (`snaq:undetect4`, corrected). For `γ ∈ [0, 1]` and `t₃ ≥ 0`, Network 1 has the quartet CFs of
-the quartet tree `AB|CD` with some internal edge `t ≥ 0` if and only if
-`e^{-t₁} e^{-t̃₁} ≤ 1`, that is, `t₁ + t̃₁ ≥ 0` for the transformed length of S1 Text; then
-`t = t₁ + t̃₁`. -/
+/-- **When Network 1 is tree-like** (`snaq:undetect4`, corrected; E3). For `γ ∈ [0, 1]` and
+`t₃ ≥ 0`, Network 1 has the quartet CFs of the quartet tree `AB|CD` with some internal edge `t ≥ 0`
+if and only if `e^{-t₁} e^{-t̃₁} ≤ 1`, that is, `t₁ + t̃₁ ≥ 0` for the transformed length
+`e^{-t̃₁} = network1Transform γ t₂ t₃ t₄` of S1 Text; then `t = t₁ + t̃₁`. Where
+`e^{-t₁} e^{-t̃₁} > 1`, an open set of parameters, it has the CFs of no quartet tree `AB|CD`. -/
 theorem network1_treelike_iff (r : Root1) (r' : RootTree) (s s' γ t₁ t₂ t₃ t₄ : ℝ)
     (p p' : Fin 4 → ℝ) (hγ₀ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (ht₃ : 0 ≤ t₃) :
     (∃ t, 0 ≤ t ∧

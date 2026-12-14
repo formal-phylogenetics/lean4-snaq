@@ -5,6 +5,7 @@ public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Topology.Instances.Matrix
 
 /-! # The definitions of the Challenge
@@ -355,17 +356,14 @@ variable [DecidableEq X]
 def Net.taxa (N : Net X) : Finset X := N.leaves.toFinset
 
 /-- A cycle `Ω` of the network `N`: `.cycle Ω.γ Ω.side₁ Ω.side₂ Ω.ℓ Ω.below`, the subnetwork below
-the top node of the cycle, is a subnetwork of `N`. -/
+the top node of the cycle, is a subnetwork of `N`. The side `side₁` ends with the hybrid edge of
+inheritance probability `γ`, `side₂` with that of `1 - γ`; `ℓ` is the length of the child edge of
+the hybrid node and `below` the network below it. -/
 structure Net.Cycle (N : Net X) where
-  /-- The inheritance probability of the hybrid edge ending `side₁`. -/
   γ : ℝ
-  /-- The side whose hybrid edge has inheritance probability `γ`. -/
   side₁ : Side X
-  /-- The side whose hybrid edge has inheritance probability `1 - γ`. -/
   side₂ : Side X
-  /-- The length of the child edge of the hybrid node. -/
   ℓ : ℝ
-  /-- The network below the hybrid node. -/
   below : Net X
   mem : Net.cycle γ side₁ side₂ ℓ below ∈ N.subnets
 
@@ -516,6 +514,14 @@ def Net.NotIdentifiable (N : Net X) (Ω : N.Cycle) : Prop :=
   ∃ (N₂ : Net X) (Ω₂ : N₂.Cycle), N.SameTopology N₂ ∧ N₂.A1 ∧ Ω₂.components = Ω.components ∧
     N.SameCFs N₂ ∧ Ω₂.γ ≠ Ω.γ
 
+/-- The quantity whose zero set makes the parameters of a 4-cycle with two taxa or more below its
+hybrid node degenerate: `(1-γ)((1 - e^{-w₂}) + (1 - e^{-w₃})) - γ((1 - e^{-w₀}) + (1 - e^{-w₁}))`,
+the edges of the cycle being `w₀` (hybrid edge of `γ`), `w₁`, `w₂` and `w₃` (hybrid edge of
+`1 - γ`). -/
+def Net.diamondD (γ w₀ w₁ w₂ w₃ : ℝ) : ℝ :=
+  (1 - γ) * ((1 - Real.exp (-w₂)) + (1 - Real.exp (-w₃))) -
+    γ * ((1 - Real.exp (-w₀)) + (1 - Real.exp (-w₁)))
+
 end Identifiability
 
 /-! ### The separation of two taxa of a component of a cycle (S1 Text, §2.2, §3.3) -/
@@ -553,7 +559,8 @@ end
 of `C`, with one gene lineage sampled from each of `w` and `w'` and two from the leaf `none` that
 replaces `C`, the quartet CF of `w w' | ∙∙` is `1 - (2/3) N.rootPairSep C w w'`. If the part of `N`
 above `C` is a tree, it is `e^{-D}`, `D` the length of the path from the top of `C` to the path
-between `w` and `w'`. -/
+between `w` and `w'`; it is not a probability, and exceeds `1` for some networks under A1 whose part
+above `C` has a cycle (E12). -/
 def Net.rootPairSep (N C : Net X) (w w' : X) : ℝ :=
   3 / 2 * (1 - (Net.context C N).quartetCF (some w) (some w') none none)
 
@@ -572,7 +579,7 @@ def pendants : List (Option (ℝ × Net X)) :=
 
 /-- The separation `π_i(a, b)` of two taxa `a, b` of the component at position `i` of `Ω`: for a
 subnetwork attached to the cycle, the probability that their lineages reach the cycle apart
-(`Net.pairSep`); for the component of the root, `Net.rootPairSep`. -/
+(`Net.pairSep`); for the component of the root, `Net.rootPairSep`, which can exceed `1`. -/
 def pairSep (i : ℕ) (a b : X) : ℝ :=
   match Ω.pendants.getD i none with
   | some (ℓ, M) => M.pairSep ℓ a b

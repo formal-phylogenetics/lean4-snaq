@@ -337,6 +337,7 @@ import all Phylogenetics.Tree.Splice
 import all Phylogenetics.Tree.Splits
 import all Phylogenetics.Tree.SplitsEquivalence
 import all Phylogenetics.Tree.XTree
+import all Snaq.Bridge.Calibration
 import all Snaq.Bridge.Cycles
 import all Snaq.Bridge.Identifiability
 import all Snaq.Bridge.Statements
@@ -583,15 +584,20 @@ meta def solutionResults : List Name :=
   [``SnaqChallenge.quartetTree_quartetCF_all,
    ``SnaqChallenge.network1_quartetCF,
    ``SnaqChallenge.network3_quartetCF,
+   ``SnaqChallenge.network1_treelike_iff,
    ``SnaqChallenge.network1_not_treelike,
    ``SnaqChallenge.twoCycle_not_detectable,
    ``SnaqChallenge.threeCycle_hybridSingle_not_detectable,
    ``SnaqChallenge.threeCycle_hybridLarge_detectable,
+   ``SnaqChallenge.threeCycle_hybridLarge_instance,
    ``SnaqChallenge.threeCycle_detectable,
    ``SnaqChallenge.cycle_detectable,
    ``SnaqChallenge.cycle_identifiable,
    ``SnaqChallenge.fourCycle_identifiable,
+   ``SnaqChallenge.fourCycle_identifiable_of_opposite,
+   ``SnaqChallenge.diamondD_null,
    ``SnaqChallenge.threeCycle_not_identifiable,
+   ``SnaqChallenge.badDiamond1_identifiable,
    ``SnaqChallenge.badDiamond1_not_identifiable,
    ``SnaqChallenge.badDiamond2_not_identifiable,
    ``SnaqChallenge.goodTriangle_not_identifiable,
@@ -599,7 +605,8 @@ meta def solutionResults : List Name :=
    ``SnaqChallenge.network3_cycle,
    ``SnaqChallenge.goodTriangle6_cycle,
    ``SnaqChallenge.network3_A1_iff,
-   ``SnaqChallenge.pairSep_tree]
+   ``SnaqChallenge.pairSep_tree,
+   ``SnaqChallenge.rootPairSep_cherry]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
