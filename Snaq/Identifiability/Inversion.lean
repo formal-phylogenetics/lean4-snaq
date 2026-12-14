@@ -530,4 +530,99 @@ theorem identify_rest {N N₂ : PNet X} (Ω : N.Cycle) (Ω₂ : N₂.Cycle) (hA 
     · exact (hhyb a ha b hb hab).1
     · exact hsep i hi1 hi a ha b hb hab
 
+/-! ### Diamonds -/
+
+/-- The paths of a 4-cycle. -/
+theorem exp_pathLen_four (w : ℕ → ℝ) :
+    exp (-pathLen w 0 1) = exp (-w 0) ∧ exp (-pathLen w 0 2) = exp (-w 0) * exp (-w 1) ∧
+      exp (-pathLen w 1 2) = exp (-w 1) ∧ exp (-pathLen w 1 3) = exp (-w 1) * exp (-w 2) ∧
+      exp (-pathLen w 2 3) = exp (-w 2) ∧ exp (-pathLen w 2 4) = exp (-w 2) * exp (-w 3) ∧
+      exp (-pathLen w 3 4) = exp (-w 3) := by
+  have s : ∀ a, pathLen w a (a + 1) = w a := pathLen_succ w
+  refine ⟨by rw [s 0], ?_, by rw [s 1], ?_, by rw [s 2], ?_, by rw [s 3]⟩
+  · rw [exp_pathLen_trans w (b := 1) (by norm_num) (by norm_num), s 0, s 1]
+  · rw [exp_pathLen_trans w (b := 2) (by norm_num) (by norm_num), s 1, s 2]
+  · rw [exp_pathLen_trans w (b := 3) (by norm_num) (by norm_num), s 2, s 3]
+
+/-- The coefficient of `γ` in the linear equation of a bad diamond II (separation `1`): from the
+observables `F₁₂, F₁₃, F₂₃` (the `(3/2)(1 - CF)` of `h h' | i j`) and `x = γ(1 - x₁)`,
+`y = (1-γ)(1 - x₂)`. -/
+def bd2K (F12 F13 F23 x y : ℝ) : ℝ :=
+  (F13 - F23) * y - (F13 - F12) * x - 2 * x ^ 2 * y + 2 * x * y ^ 2
+
+/-- The constant term of the linear equation of a bad diamond II. -/
+def bd2R (F12 F13 x y : ℝ) : ℝ :=
+  F13 * x * y - (F13 - F12) * x - 2 * x ^ 2 * y + x ^ 2 * y ^ 2
+
+/-- **The linear equation of a bad diamond II in `γ`**: `γ K = R`, with `K` and `R` functions of
+the observables, holds for all parameters, and `K = x y D` with `D` the quantity of
+`Snaq.diamondD`. -/
+theorem bd2_identity (g z0 z1 z2 z3 : ℝ) :
+    g * bd2K (g ^ 2 * z0 + (1 - g) ^ 2 * (z2 * z3) + g * (1 - g) * (3 - z1))
+        (g ^ 2 * z0 + (1 - g) ^ 2 * z3 + g * (1 - g) * (3 - z1 * z2))
+        (g ^ 2 * (z0 * z1) + (1 - g) ^ 2 * z3 + g * (1 - g) * (3 - z2))
+        (g * (1 - z1)) ((1 - g) * (1 - z2)) =
+      bd2R (g ^ 2 * z0 + (1 - g) ^ 2 * (z2 * z3) + g * (1 - g) * (3 - z1))
+        (g ^ 2 * z0 + (1 - g) ^ 2 * z3 + g * (1 - g) * (3 - z1 * z2))
+        (g * (1 - z1)) ((1 - g) * (1 - z2)) ∧
+    bd2K (g ^ 2 * z0 + (1 - g) ^ 2 * (z2 * z3) + g * (1 - g) * (3 - z1))
+        (g ^ 2 * z0 + (1 - g) ^ 2 * z3 + g * (1 - g) * (3 - z1 * z2))
+        (g ^ 2 * (z0 * z1) + (1 - g) ^ 2 * z3 + g * (1 - g) * (3 - z2))
+        (g * (1 - z1)) ((1 - g) * (1 - z2)) =
+      g * (1 - z1) * ((1 - g) * (1 - z2)) *
+        ((1 - g) * ((1 - z2) + (1 - z3)) - g * ((1 - z0) + (1 - z1))) := by
+  unfold bd2K bd2R
+  constructor <;> ring
+
+/-- **Bad diamond II with separation `1`: the parameters from the observables.** If two parameter
+vectors give the same `x`, `y`, `F₁₂`, `F₁₃`, `F₂₃` and `x y D ≠ 0` for the first, they are
+equal: `γ K = R` (`Snaq.bd2_identity`) gives `γ`, then `x` and `y` give `x₁, x₂`, and
+`F₁₃ - F₁₂`, `F₁₂` give `x₃`, `x₀`. -/
+theorem bd2_unique {g g' x0 x1 x2 x3 y0 y1 y2 y3 : ℝ}
+    (hX : g' * (1 - y1) = g * (1 - x1)) (hY : (1 - g') * (1 - y2) = (1 - g) * (1 - x2))
+    (h12 : g' ^ 2 * y0 + (1 - g') ^ 2 * (y2 * y3) + g' * (1 - g') * (3 - y1) =
+      g ^ 2 * x0 + (1 - g) ^ 2 * (x2 * x3) + g * (1 - g) * (3 - x1))
+    (h13 : g' ^ 2 * y0 + (1 - g') ^ 2 * y3 + g' * (1 - g') * (3 - y1 * y2) =
+      g ^ 2 * x0 + (1 - g) ^ 2 * x3 + g * (1 - g) * (3 - x1 * x2))
+    (h23 : g' ^ 2 * (y0 * y1) + (1 - g') ^ 2 * y3 + g' * (1 - g') * (3 - y2) =
+      g ^ 2 * (x0 * x1) + (1 - g) ^ 2 * x3 + g * (1 - g) * (3 - x2))
+    (hg : g ≠ 0) (hg1 : 1 - g ≠ 0) (hx1 : 1 - x1 ≠ 0) (hx2 : 1 - x2 ≠ 0)
+    (hD : (1 - g) * ((1 - x2) + (1 - x3)) - g * ((1 - x0) + (1 - x1)) ≠ 0) :
+    g' = g ∧ y0 = x0 ∧ y1 = x1 ∧ y2 = x2 ∧ y3 = x3 := by
+  obtain ⟨i1, k1⟩ := bd2_identity g x0 x1 x2 x3
+  obtain ⟨i2, -⟩ := bd2_identity g' y0 y1 y2 y3
+  rw [h12, h13, h23, hX, hY] at i2
+  have hK : g * (1 - x1) * ((1 - g) * (1 - x2)) *
+      ((1 - g) * ((1 - x2) + (1 - x3)) - g * ((1 - x0) + (1 - x1))) ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (mul_ne_zero hg hx1) (mul_ne_zero hg1 hx2)) hD
+  have hgg : (g' - g) * bd2K (g ^ 2 * x0 + (1 - g) ^ 2 * (x2 * x3) + g * (1 - g) * (3 - x1))
+      (g ^ 2 * x0 + (1 - g) ^ 2 * x3 + g * (1 - g) * (3 - x1 * x2))
+      (g ^ 2 * (x0 * x1) + (1 - g) ^ 2 * x3 + g * (1 - g) * (3 - x2))
+      (g * (1 - x1)) ((1 - g) * (1 - x2)) = 0 := by linear_combination i2 - i1
+  rw [k1] at hgg
+  have hg' : g' = g := by
+    rcases mul_eq_zero.1 hgg with h | h
+    · linarith
+    · exact absurd h hK
+  subst hg'
+  have hy1 : y1 = x1 := by
+    have := mul_left_cancel₀ hg hX
+    linarith
+  have hy2 : y2 = x2 := by
+    have := mul_left_cancel₀ hg1 hY
+    linarith
+  subst hy1 hy2
+  have hy3 : y3 = x3 := by
+    have e : (1 - g') ^ 2 * (1 - y2) * (y3 - x3) = 0 := by linear_combination h13 - h12
+    rcases mul_eq_zero.1 e with h | h
+    · exact absurd h (mul_ne_zero (pow_ne_zero _ hg1) hx2)
+    · linarith
+  subst hy3
+  have hy0 : y0 = x0 := by
+    have e : g' ^ 2 * (y0 - x0) = 0 := by linear_combination h12
+    rcases mul_eq_zero.1 e with h | h
+    · exact absurd h (pow_ne_zero _ hg)
+    · linarith
+  exact ⟨rfl, hy0, rfl, rfl, rfl⟩
+
 end Snaq

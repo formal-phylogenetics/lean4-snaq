@@ -443,7 +443,14 @@ parameters `(γ, t₀, t₁, t₂, t₃)`"). With `t₁₃ = 0`, two taxa `h, h'
 paths meet at its root reach the hybrid node apart: their separation is `1`. Two such networks with
 the same quartet CFs have the same inheritance probability and the same edge lengths of the cycle,
 wherever `diamondD ≠ 0` (a set whose complement is null, `Snaq.diamondD_null`; where it vanishes
-they are not identifiable). -/
+they are not identifiable).
+
+The argument (the paper counts equations; this inversion is the formalization's own): with taxa
+`t₁, t₂, t₃` of the other components, `x = γ(1 - x₁)` and `y = (1-γ)(1 - x₂)` are CF differences
+(`Snaq.pcf_hyb_diffs`), and the quartets `h h' | tᵢ tⱼ` give
+`Fᵢⱼ = γ² P(0, i) + (1-γ)² P(j, 4) + γ(1-γ)(3 - P(i, j))` (`Snaq.pcf_hybPair`). Eliminating
+`x₀, x₃` leaves an equation linear in `γ`, with coefficient `x y diamondD` (`Snaq.bd2_identity`), so
+`γ` is determined, then `x₁, x₂, x₃, x₀` (`Snaq.bd2_unique`). -/
 theorem badDiamond2_identifiable (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.Nodup)
     (hk : Ω.size = 4) (h1 : #(Ω.component 1) = 1) (h2 : #(Ω.component 2) = 1)
     (h3 : #(Ω.component 3) = 1) (hγ₀ : 0 < Ω.γ) (hγ₁ : Ω.γ < 1)
@@ -455,7 +462,58 @@ theorem badDiamond2_identifiable (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.Nodu
     (hD : diamondD Ω.γ (Ω.edgeLen 0) (Ω.edgeLen 1) (Ω.edgeLen 2) (Ω.edgeLen 3) ≠ 0)
     (hs : SameCFs N N₂) :
     Ω₂.γ = Ω.γ ∧ ∀ m < 4, Ω₂.edgeLen m = Ω.edgeLen m := by
-  sorry
+  obtain ⟨t₁, ht₁⟩ := card_eq_one.1 h1
+  obtain ⟨t₂, ht₂⟩ := card_eq_one.1 h2
+  obtain ⟨t₃, ht₃⟩ := card_eq_one.1 h3
+  have ht₁' : t₁ ∈ Ω.component 1 := ht₁ ▸ mem_singleton_self t₁
+  have ht₂' : t₂ ∈ Ω.component 2 := ht₂ ▸ mem_singleton_self t₂
+  have ht₃' : t₃ ∈ Ω.component 3 := ht₃ ▸ mem_singleton_self t₃
+  -- `x` and `y`
+  have eA := sameCF_single hs hN hN₂ Ω Ω₂ hc 0 0 (p₀ := 0) (p₁ := 1) (p₂ := 2) (p₃ := 3)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by omega) (by omega) (by omega) (by omega) hh ht₁' ht₂' ht₃'
+  have eB := sameCF_single hs hN hN₂ Ω Ω₂ hc 0 0 (p₀ := 0) (p₁ := 2) (p₂ := 1) (p₃ := 3)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by omega) (by omega) (by omega) (by omega) hh ht₂' ht₁' ht₃'
+  have eC := sameCF_single hs hN hN₂ Ω Ω₂ hc 0 0 (p₀ := 0) (p₁ := 3) (p₂ := 1) (p₃ := 2)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by omega) (by omega) (by omega) (by omega) hh ht₃' ht₁' ht₂'
+  obtain ⟨dA, dC⟩ := pcf_hyb_diffs Ω.size (by omega) Ω.γ Ω.edgeLen 0
+  obtain ⟨dA₂, dC₂⟩ := pcf_hyb_diffs Ω.size (by omega) Ω₂.γ Ω₂.edgeLen 0
+  have XA : Ω₂.γ * (1 - exp (-Ω₂.edgeLen 1)) = Ω.γ * (1 - exp (-Ω.edgeLen 1)) := by linarith
+  have YC : (1 - Ω₂.γ) * (1 - exp (-Ω₂.edgeLen 2)) = (1 - Ω.γ) * (1 - exp (-Ω.edgeLen 2)) := by
+    linarith
+  -- the pair `h, h'` with two single taxa
+  have E12 := sameCF_pair hs hN hN₂ Ω Ω₂ hc (r := 0) (j := 1) (k := 2) (by norm_num)
+    (by norm_num) (by norm_num) (by omega) (by omega) (by omega) hh hh' hne ht₁' ht₂'
+  have E13 := sameCF_pair hs hN hN₂ Ω Ω₂ hc (r := 0) (j := 1) (k := 3) (by norm_num)
+    (by norm_num) (by norm_num) (by omega) (by omega) (by omega) hh hh' hne ht₁' ht₃'
+  have E23 := sameCF_pair hs hN hN₂ Ω Ω₂ hc (r := 0) (j := 2) (k := 3) (by norm_num)
+    (by norm_num) (by norm_num) (by omega) (by omega) (by omega) hh hh' hne ht₂' ht₃'
+  rw [hk, pcf_hybPair _ _ _ _ le_rfl (by norm_num) (by norm_num),
+    pcf_hybPair _ _ _ _ le_rfl (by norm_num) (by norm_num), hπ, hπ₂] at E12
+  rw [hk, pcf_hybPair _ _ _ _ le_rfl (by norm_num) (by norm_num),
+    pcf_hybPair _ _ _ _ le_rfl (by norm_num) (by norm_num), hπ, hπ₂] at E13
+  rw [hk, pcf_hybPair _ _ _ _ (by norm_num) (by norm_num) (by norm_num),
+    pcf_hybPair _ _ _ _ (by norm_num) (by norm_num) (by norm_num), hπ, hπ₂] at E23
+  obtain ⟨p01, p02, p12, p13, p23, p24, p34⟩ := exp_pathLen_four Ω.edgeLen
+  obtain ⟨q01, q02, q12, q13, q23, q24, q34⟩ := exp_pathLen_four Ω₂.edgeLen
+  rw [p01, p24, p12, q01, q24, q12] at E12
+  rw [p01, p34, p13, q01, q34, q13] at E13
+  rw [p02, p34, p23, q02, q34, q23] at E23
+  have hx1 := exp_neg_lt_one hw₁
+  have hx2 := exp_neg_lt_one hw₂
+  obtain ⟨hg, h0, h1', h2', h3'⟩ := bd2_unique (g := Ω.γ) (g' := Ω₂.γ)
+    (x0 := exp (-Ω.edgeLen 0)) (x3 := exp (-Ω.edgeLen 3)) (y0 := exp (-Ω₂.edgeLen 0))
+    (y3 := exp (-Ω₂.edgeLen 3)) XA YC
+    (by linarith) (by linarith) (by linarith) hγ₀.ne' (by linarith) (by linarith) (by linarith)
+    hD
+  refine ⟨hg, fun m hm => ?_⟩
+  interval_cases m
+  · exact neg_injective (exp_injective h0)
+  · exact neg_injective (exp_injective h1')
+  · exact neg_injective (exp_injective h2')
+  · exact neg_injective (exp_injective h3')
 
 /-! ### `k ≤ 3`: not identifiable -/
 
