@@ -2,6 +2,9 @@ module
 
 public import Snaq.Identifiability.Defs
 public import Snaq.Components.Pairs
+import Snaq.Identifiability.Inversion
+import Phylogenetics.ForMathlib.Analysis.AnalyticZeroSet
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-! # Identifiability of branch lengths and inheritance probabilities on `n` taxa (main text;
 S1 Text, §3.2-3.3)
@@ -99,7 +102,18 @@ theorem fourCycle_identifiable_of_opposite (N : PNet X) (Ω : N.Cycle) (hA : A1 
 coordinates `(γ, w₀, w₁, w₂, w₃)`. -/
 theorem diamondD_null :
     MeasureTheory.volume {v : Fin 5 → ℝ | diamondD (v 0) (v 1) (v 2) (v 3) (v 4) = 0} = 0 := by
-  sorry
+  refine AnalyticOnNhd.volume_setOf_eq_zero (fun v _ => ?_) ⟨![0, 0, 0, 1, 0], ?_⟩
+  · have hc : ∀ i : Fin 5, AnalyticAt ℝ (fun v : Fin 5 → ℝ => v i) v := fun i =>
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 5 => ℝ) i).analyticAt v
+    have he : ∀ i : Fin 5, AnalyticAt ℝ (fun v : Fin 5 → ℝ => 1 - exp (-v i)) v := fun i =>
+      analyticAt_const.sub (analyticAt_rexp.comp (hc i).neg)
+    exact ((analyticAt_const.sub (hc 0)).mul ((he 3).add (he 4))).sub
+      ((hc 0).mul ((he 1).add (he 2)))
+  · have h1 : exp (-1 : ℝ) < 1 := exp_lt_one_iff.2 (by norm_num)
+    simp only [diamondD, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.cons_val_three, Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, neg_zero,
+      exp_zero, sub_self, sub_zero, zero_mul, one_mul, add_zero]
+    linarith
 
 /-- **Where `diamondD` vanishes, a diamond with large hybrid and opposite components and one taxon
 next to the hybrid edges is not identifiable**: such a network with all edges of positive length
@@ -222,7 +236,27 @@ theorem irrelevant_lengths (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.Nodup) (N�
     (hpos : ∀ l, pos l < Ω.size) (hmem : ∀ l, x l ∈ Ω.component (pos l))
     (htwo : ∀ i, #(univ.filter fun l => pos l = i) ≤ 2) :
     N.quartetCF (x 0) (x 1) (x 2) (x 3) = N₂.quartetCF (x 0) (x 1) (x 2) (x 3) := by
-  sorry
+  have hS := size_eq_of_components Ω hc
+  have hC := component_eq_of_components Ω hc
+  -- the same separations serve both networks
+  obtain ⟨ρ, hρN⟩ := exists_sep Ω x pos htwo
+  have hρN₂ : ∀ l l', l < l' → pos l = pos l' →
+      ρ (pos l) = cyclePairSep Ω₂ (pos l) (x l) (x l') := fun l l' hll hp => by
+    rw [hρN l l' hll hp, hπ (pos l) (hpos l) (x l) (hmem l) (x l') (hp ▸ hmem l')
+      (hx_inj.ne hll.ne)]
+  rw [quartetCF_eq_pairCycleCF N hN Ω x hx_inj pos hpos hmem htwo ρ hρN,
+    quartetCF_eq_pairCycleCF N₂ hN₂ Ω₂ x hx_inj pos (fun l => hS ▸ hpos l)
+      (fun l => by rw [hC]; exact hmem l) htwo ρ hρN₂, hS, hγ]
+  refine (pairCycleCF_congr_w Ω.γ ρ pos hpos (fun m h1 h2 => hw m h1 h2)
+    fun ⟨l, l', hll, h0, h0'⟩ => hhyb ?_).symm
+  have hsub : ({x l, x l'} : Finset X) ⊆ Ω.component 0 := by
+    intro z hz
+    simp only [mem_insert, mem_singleton] at hz
+    rcases hz with rfl | rfl
+    · exact h0 ▸ hmem l
+    · exact h0' ▸ hmem l'
+  have := card_le_card hsub
+  rwa [card_pair (hx_inj.ne hll)] at this
 
 /-! ### Separations and branch lengths -/
 
@@ -234,7 +268,61 @@ of length `b` above it with probability `1 - e^{-b}`. -/
 theorem pairSep_tree (ℓ₁ ℓ₂ b : ℝ) (M₁ M₂ : PNet X) (hM : (Phylogenetics.Net.tree ℓ₁ M₁ ℓ₂ M₂).leaves.Nodup)
     {a a' : X} (ha : a ∈ M₁.taxa) (ha' : a' ∈ M₂.taxa) :
     pairSep (.tree ℓ₁ M₁ ℓ₂ M₂) b a a' = exp (-b) := by
-  sorry
+  have hnd : (M₁.leaves ++ M₂.leaves).Nodup := hM
+  have hdisj := List.disjoint_of_nodup_append hnd
+  have ha₂ : a ∉ M₂.taxa := fun h =>
+    hdisj (List.mem_toFinset.1 ha) (List.mem_toFinset.1 h)
+  have ha'₁ : a' ∉ M₁.taxa := fun h =>
+    hdisj (List.mem_toFinset.1 h) (List.mem_toFinset.1 ha')
+  -- each side sends one lineage, unchanged
+  have hs₁ : M₁.sampledForest ![a, a'] = {{0}} := by
+    ext C
+    simp only [Phylogenetics.Net.sampledForest, mem_image, mem_filter, mem_univ, true_and,
+      mem_singleton]
+    constructor
+    · rintro ⟨l, hl, rfl⟩
+      fin_cases l
+      · rfl
+      · exact absurd hl ha'₁
+    · rintro rfl
+      exact ⟨0, ha, rfl⟩
+  have hs₂ : M₂.sampledForest ![a, a'] = {{1}} := by
+    ext C
+    simp only [Phylogenetics.Net.sampledForest, mem_image, mem_filter, mem_univ, true_and,
+      mem_singleton]
+    constructor
+    · rintro ⟨l, hl, rfl⟩
+      fin_cases l
+      · exact absurd hl ha₂
+      · rfl
+    · rintro rfl
+      exact ⟨1, ha', rfl⟩
+  have hc₁ : #(univ.filter fun l => (![a, a'] : Fin 2 → X) l ∈ M₁.taxa) ≤ 1 := by
+    refine card_le_one.2 fun l hl l' hl' => ?_
+    simp only [mem_filter, mem_univ, true_and] at hl hl'
+    fin_cases l <;> fin_cases l' <;> simp_all
+  have hc₂ : #(univ.filter fun l => (![a, a'] : Fin 2 → X) l ∈ M₂.taxa) ≤ 1 := by
+    refine card_le_one.2 fun l hl l' hl' => ?_
+    simp only [mem_filter, mem_univ, true_and] at hl hl'
+    fin_cases l <;> fin_cases l' <;> simp_all
+  have hF₁ : IsForest ({{0}} : Finset (Finset (Fin 2))) := by
+    refine ⟨by simp, by simp⟩
+  have hF₂ : IsForest ({{1}} : Finset (Finset (Fin 2))) := by
+    refine ⟨by simp, by simp⟩
+  have hF : IsForest ({{0}, {1}} : Finset (Finset (Fin 2))) := by
+    refine ⟨by simp, ?_⟩
+    decide
+  unfold pairSep
+  simp only [Phylogenetics.Net.forestDist]
+  rw [Phylogenetics.Net.forestDist_of_card_le_one M₁ _ hc₁,
+    Phylogenetics.Net.forestDist_of_card_le_one M₂ _ hc₂, hs₁, hs₂,
+    single_vecMul_kingmanTransition hF₁ (by decide), single_vecMul_kingmanTransition hF₂ (by decide),
+    forestUnion_single_single,
+    show ({{0}} ∪ {{1}} : Finset (Finset (Fin 2))) = {{0}, {1}} by decide,
+    single_vecMul_kingmanTransition_two hF (A := {0}) (B := {1}) (by decide) (by decide)]
+  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply, ite_true]
+  rw [ite_eq_right (by decide)]
+  ring
 
 /-- **The lengths `t₁ᵢ` of the edges to the subnetworks are identifiable where the separations
 are** (`snaq:parK`; S1 Text, §3.2, "the length `t₁ᵢ` of the edge attaching subnetwork `i` is
@@ -249,7 +337,9 @@ theorem stem_eq_of_cyclePairSep {N N₂ : PNet X} (Ω : N.Cycle) (Ω₂ : N₂.C
     (hN : (Phylogenetics.Net.tree ℓ₁ M₁ ℓ₂ M₂).leaves.Nodup) (hN₂ : (Phylogenetics.Net.tree ℓ₁' M₁' ℓ₂' M₂').leaves.Nodup)
     {a a' : X} (ha : a ∈ M₁.taxa) (ha' : a' ∈ M₂.taxa) (ha₂ : a ∈ M₁'.taxa)
     (ha₂' : a' ∈ M₂'.taxa) (h : cyclePairSep Ω₂ i a a' = cyclePairSep Ω i a a') : b₂ = b := by
-  sorry
+  simp only [cyclePairSep, hp, hp₂] at h
+  rw [pairSep_tree ℓ₁' ℓ₂' b₂ M₁' M₂' hN₂ ha₂ ha₂', pairSep_tree ℓ₁ ℓ₂ b M₁ M₂ hN ha ha'] at h
+  exact neg_injective (exp_injective h)
 
 /-! ### The good triangle with `t₁₂ = 0` -/
 
