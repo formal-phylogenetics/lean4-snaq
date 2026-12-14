@@ -3,6 +3,7 @@ module
 public import Snaq.Identifiability.Defs
 public import Snaq.Components.Pairs
 public import Snaq.Identifiability.GoodTriangle
+public import Snaq.Identifiability.WitnessIrrelevant
 
 /-! # The quantities that the quartet CFs of a cycle depend on (S1 Text, §3.1-3.2)
 
@@ -254,14 +255,16 @@ theorem badDiamond2_reparam (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.Nodup)
 §3.2, "For a bad diamond I ... `t₁₀`, `t₁₂` and `t₁₃` are irrelevant and obviously non-identifiable
 ... the hybrid branch lengths `t₂` and `t₃` are also irrelevant"). For a bad diamond I under A1,
 changing the child edge of the hybrid node (`t₁₃`) or the hybrid edges (`t₂`, `t₃`) gives a network
-of the same shape under A1 with the same quartet CFs. -/
+of the same shape under A1 with the same quartet CFs. The witness
+(`Snaq.badDiamond1_irrelevant_witness`) lengthens the child edge, or the two hybrid edges, by `1`:
+one lineage at most passes them. -/
 theorem badDiamond1_irrelevant (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : Ω.size = 4)
     (h0 : #(Ω.component 0) = 1) (h1 : #(Ω.component 1) = 1) (h3 : #(Ω.component 3) = 1) :
     (∃ (N₂ : PNet X) (Ω₂ : N₂.Cycle), Net.SameShape N N₂ ∧ A1 N₂ ∧
       Ω₂.components = Ω.components ∧ SameCFs N N₂ ∧ Ω₂.ℓ ≠ Ω.ℓ) ∧
     ∃ (N₂ : PNet X) (Ω₂ : N₂.Cycle), Net.SameShape N N₂ ∧ A1 N₂ ∧
       Ω₂.components = Ω.components ∧ SameCFs N N₂ ∧ Ω₂.edgeLen 0 ≠ Ω.edgeLen 0 ∧
-      Ω₂.edgeLen 3 ≠ Ω.edgeLen 3 := by
-  sorry
+      Ω₂.edgeLen 3 ≠ Ω.edgeLen 3 :=
+  (fun _ _ => badDiamond1_irrelevant_witness Ω hA hk h0) h1 h3
 
 end Snaq
