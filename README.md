@@ -33,22 +33,27 @@ E4 and E9), and so is its formula for the starting branch lengths (E6).
 
 ## Main results
 
-Theorems marked ★ are in the Challenge (`palomar/Snaq/Challenge.lean`).
+Theorems marked ★ are in the Challenge (`palomar/Snaq/Challenge.lean`); those on `n` taxa are
+restated there on its networks (`Snaq/Bridge/Statements.lean`).
 
 | Paper | Lean | Statement |
 | --- | --- | --- |
 | main text (Allman, Degnan, Rhodes 2011) | `Snaq.quartetTree_quartetCF_all` ★ | the CFs of a quartet tree are `1 - ⅔e^{-t}`, `⅓e^{-t}`, `⅓e^{-t}`, wherever the root is |
-| S1 §1.1 | `Snaq.network1_quartetCF` … `Snaq.network5_quartetCF` ★ | the CFs of the five 4-taxon networks of S1 Text, for every rooting |
+| S1 §1.1 | `Snaq.network1_quartetCF`, `Snaq.network3_quartetCF` ★ | the CFs of Networks 1 and 3 of S1 Text (a 3-cycle and a 4-cycle), for every rooting |
+| S1 §1.1 | `Snaq.network2_quartetCF`, `Snaq.network4_quartetCF`, `Snaq.network5_quartetCF` | the CFs of Networks 2, 4 and 5, for every rooting |
 | main text, Figs. 2, 3 | `Snaq.figure2_quartetCF`, `Snaq.figure3_quartetCF` | the CFs of the networks of Figs. 2 and 3 |
-| S1 §1.2 | `Snaq.subnetwork1` … `Snaq.subnetwork4` ★ | each cycle is equivalent to an edge of transformed length, or has the CFs of S1 Text in `zᵢ = 1 - e^{-tᵢ}` |
-| main text | `Snaq.network2_treelike`, `Snaq.network4_treelike`, `Snaq.network5_treelike` ★ | Networks 2, 4, 5 have the CFs of a quartet tree |
-| main text | `Snaq.network1_treelike_iff`, `Snaq.network1_not_treelike` ★ | Network 1 has them exactly when `CF_{AB\|CD} ≥ 1/3`, which fails for some parameters |
-| main text | `Snaq.network3_detectable` ★ | the 4-cycle is detectable from four taxa |
-| main text, Fig. 4 | `Snaq.diamond4_indistinguishable`, `Snaq.diamond4_x_identifiable`, `Snaq.diamond4_not_identifiable` ★ | the two diamonds have the same CFs on four taxa; only `γᵢ(1 - e^{-tᵢ})` are identifiable |
-| S1 §2.1 | `Snaq.badDiamond5_ne_fiveTaxonTree` ★ | the 5-taxon network of S1 Text is identifiable from the tree |
-| S1 §3.1 | `Snaq.badDiamond5_reparam_identifiable`, `Snaq.badDiamond5_not_identifiable` ★ | its CFs determine `γ(1 - e^{-t₀})`, `(1-γ)(1 - e^{-t₁})`, `t₁₁`, not `(γ, t₀, t₁, t₁₁)` |
-| main text | `Snaq.goodDiamond5_ne_badDiamond5` ★ | on five taxa the good and the bad diamond have different CFs |
-| S1 §2.1 (refuted) | `Snaq.threeCycle5_not_identifiable` ★ | a 5-taxon network with a 3-cycle that has the CFs of a tree for all its parameters |
+| S1 §1.2 | `Snaq.subnetwork1` … `Snaq.subnetwork4` | each cycle is equivalent to an edge of transformed length, or has the CFs of S1 Text in `zᵢ = 1 - e^{-tᵢ}` |
+| main text | `Snaq.network2_treelike`, `Snaq.network4_treelike`, `Snaq.network5_treelike` | Networks 2, 4, 5 have the CFs of a quartet tree |
+| main text | `Snaq.network1_treelike_iff` | Network 1 has them exactly when `CF_{AB\|CD} ≥ 1/3` |
+| main text (refuted) | `Snaq.network1_not_treelike` ★ | Network 1 under A1 can have CFs that no quartet tree has (E3) |
+| main text | `Snaq.network3_detectable` | the 4-cycle is detectable from four taxa |
+| main text, Fig. 4 | `Snaq.diamond4_indistinguishable`, `Snaq.diamond4_x_identifiable`, `Snaq.diamond4_not_identifiable` | the two diamonds have the same CFs on four taxa; only `γᵢ(1 - e^{-tᵢ})` are identifiable |
+| S1 §2.1 | `Snaq.badDiamond5_ne_fiveTaxonTree` | the 5-taxon network of S1 Text is identifiable from the tree |
+| S1 §3.1 | `Snaq.badDiamond5_reparam_identifiable`, `Snaq.badDiamond5_not_identifiable` | its CFs determine `γ(1 - e^{-t₀})`, `(1-γ)(1 - e^{-t₁})`, `t₁₁`, not `(γ, t₀, t₁, t₁₁)` |
+| main text | `Snaq.goodDiamond5_ne_badDiamond5` | on five taxa the good and the bad diamond have different CFs |
+| S1 §2.1 (refuted) | `Snaq.threeCycle5_not_identifiable` | a 5-taxon network with a 3-cycle that has the CFs of a tree for all its parameters |
+| main text; S1 §2.2 | `Snaq.twoCycle_not_detectable`, `Snaq.threeCycle_hybridSingle_not_detectable`, `Snaq.threeCycle_hybridLarge_detectable`, `Snaq.threeCycle_detectable`, `Snaq.cycle_detectable` ★ | on `n` taxa: 2-cycles are never detectable, 3-cycles depending on their subtrees (E4, E10), cycles with `k ≥ 4` always |
+| main text; S1 §3.2 | `Snaq.cycle_identifiable`, `Snaq.fourCycle_identifiable`, `Snaq.threeCycle_not_identifiable`, `Snaq.badDiamond1_not_identifiable`, `Snaq.badDiamond2_not_identifiable`, `Snaq.goodTriangle_not_identifiable` ★ | on `n` taxa: the parameters of a cycle are identifiable for `k ≥ 5` and for good diamonds, not for `k = 3`, bad diamonds and the good triangle with `t₁₂ = 0` (E5) |
 | S1 §5 | `Snaq.psiAlpha_psiBeta_values` | the two networks of Yu and Nakhleh agree on four CFs and differ on `CF_{AB\|CD}` |
 | main text | `Snaq.prob_quartets_eq`, `Snaq.initialLength`, `Snaq.couponThreshold_eight`, `Snaq.card_internal_sides` | the pseudolikelihood's product, the starting length, the limit `28`, the `n - 3` internal edges |
 
@@ -75,7 +80,7 @@ Fourteen findings in all, with the figures, typos and the gaps that later work p
   requires depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `scripts/route_check.py` compares the results each proof uses with those the paper's proof cites
   ([`docs/Snaq/paper_routes.tsv`](docs/Snaq/paper_routes.tsv)).
-- Comparator checks the Solution against the Challenge's 24 statements.
+- Comparator checks the Solution against the Challenge's statements.
 - The statements and the findings were checked against the TeX source and the figures by an AI agent
   independent of their writer. No person has reviewed the proofs.
 
@@ -115,7 +120,7 @@ Lean and Mathlib `v4.37.0-rc1` ([`lean-toolchain`](lean-toolchain),
 
 | Directory | Contents |
 | --- | --- |
-| [`Snaq/`](Snaq/) | the paper's library: the definitions of the Challenge (`Defs.lean`), the bridge to `Phylogenetics` (`Model.lean`), the 4-taxon CFs (`Quartets/`), the 5-taxon CFs (`FiveTaxa/`), detection and identifiability (`Identifiability/`), the pseudolikelihood, the search, S1 Text, §5 |
+| [`Snaq/`](Snaq/) | the paper's library: the definitions of the Challenge (`Defs.lean`), the bridge to `Phylogenetics` (`Model.lean`, `Bridge/`), the 4-taxon CFs (`Quartets/`), the 5-taxon CFs (`FiveTaxa/`), detection and identifiability (`Identifiability/`), the pseudolikelihood, the search, S1 Text, §5 |
 | [`Snaq/External/`](Snaq/External/) | the cited result: the quartet CFs of species trees (Allman, Degnan, Rhodes 2011), and the computation of CFs as expected scores |
 | [`palomar/Snaq/`](palomar/Snaq/) | the Palomar submission |
 | [`docs/Snaq/`](docs/Snaq/) | the report, the credits, the routes of the paper's proofs |
