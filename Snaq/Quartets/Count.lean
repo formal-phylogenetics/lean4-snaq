@@ -39,7 +39,7 @@ theorem sum_card_component {X : Type*} [DecidableEq X] {N : PNet X} (hN : N.leav
   rw [← hcover, card_biUnion fun i _ j _ hij => Net.Cycle.component_disjoint Ω hN hij]
 
 /-- Under A1, every component of a cycle holds a taxon. -/
-theorem component_nonempty {X : Type*} [DecidableEq X] {N : PNet X} (hA : A1 N) (Ω : N.Cycle)
+theorem A1.component_nonempty {X : Type*} [DecidableEq X] {N : PNet X} (hA : A1 N) (Ω : N.Cycle)
     {i : ℕ} (hi : i < Ω.size) : (Ω.component i).Nonempty := by
   by_cases hr : Ω.top = N ∨ i ≠ Ω.side₁.nodes.length + 1
   · obtain ⟨b, M, hM⟩ := exists_cyclePendants Ω hi hr
@@ -68,7 +68,7 @@ A1 with one hybridization and a cycle of at least two nodes are the six pairs
 
 Each pair is realized by a network whose top node of the cycle is below the root (Networks 5, 4,
 the 2-cycle above three taxa, Networks 2, 1 and 3). Conversely the components of the cycle are
-nonempty (`Snaq.component_nonempty`; for the component of the root, `Snaq.NoRootTwoCycle` in A1),
+nonempty (`Snaq.A1.component_nonempty`; for the component of the root, `Snaq.NoRootTwoCycle` in A1),
 pairwise disjoint and cover the four taxa (`Snaq.sum_card_component`), so that a cycle with `d`
 components has at most `4 - (d - 1)` taxa below its hybrid node. -/
 theorem fourTaxon_cycleTypes :
@@ -83,7 +83,7 @@ theorem fourTaxon_cycleTypes :
     have hsum := sum_card_component hA.1 Ω
     rw [htaxa, card_univ, Fintype.card_fin] at hsum
     have h1 : ∀ i ∈ range Ω.size, 1 ≤ #(Ω.component i) := fun i hi =>
-      card_pos.2 (component_nonempty hA Ω (mem_range.1 hi))
+      card_pos.2 (hA.component_nonempty Ω (mem_range.1 hi))
     have hsplit := sum_range_succ' (fun i => #(Ω.component i)) (Ω.size - 1)
     rw [Nat.sub_add_cancel (by omega)] at hsplit
     have hrest : Ω.size - 1 ≤ ∑ i ∈ range (Ω.size - 1), #(Ω.component (i + 1)) := by

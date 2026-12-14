@@ -108,7 +108,7 @@ private theorem powerset_singleton_eq {α : Type*} [DecidableEq α] (a : α) :
   simp [subset_singleton_iff]
 
 /-- `Snaq.pairCycleCF` with one position holding two lineages. -/
-theorem pairCycleCF_one_pair {d : ℕ} {γ : ℝ} {w p : ℕ → ℝ} {pos : Fin 4 → ℕ} (r : ℕ)
+theorem pairCycleCF_of_pairs_eq_singleton {d : ℕ} {γ : ℝ} {w p : ℕ → ℝ} {pos : Fin 4 → ℕ} (r : ℕ)
     (hQ : ((univ.image pos).filter fun i => #(univ.filter fun l => pos l = i) = 2) = {r}) :
     pairCycleCF d γ w p pos =
       (1 - p r) * (if PairMajor pos r then 1 else 0) + p r * hybridSum d γ w pos := by
@@ -118,7 +118,7 @@ theorem pairCycleCF_one_pair {d : ℕ} {γ : ℝ} {w p : ℕ → ℝ} {pos : Fin
   split_ifs <;> ring
 
 /-- `Snaq.pairCycleCF` with two positions holding two lineages each. -/
-theorem pairCycleCF_two_pairs {d : ℕ} {γ : ℝ} {w p : ℕ → ℝ} {pos : Fin 4 → ℕ} (r s : ℕ)
+theorem pairCycleCF_of_pairs_eq_pair {d : ℕ} {γ : ℝ} {w p : ℕ → ℝ} {pos : Fin 4 → ℕ} (r s : ℕ)
     (hrs : r ≠ s)
     (hQ : ((univ.image pos).filter fun i => #(univ.filter fun l => pos l = i) = 2) = {r, s}) :
     pairCycleCF d γ w p pos =
@@ -231,12 +231,12 @@ theorem pairCycleCF_three (γ : ℝ) (w p : ℕ → ℝ) (pos : Fin 4 → ℕ) (
   first
   | (exfalso; revert t0 t1 t2; decide)
   | (first
-      | (rw [pairCycleCF_one_pair 0]; rotate_right; decide)
-      | (rw [pairCycleCF_one_pair 1]; rotate_right; decide)
-      | (rw [pairCycleCF_one_pair 2]; rotate_right; decide)
-      | (rw [pairCycleCF_two_pairs 0 1 (by decide)]; rotate_right; decide)
-      | (rw [pairCycleCF_two_pairs 0 2 (by decide)]; rotate_right; decide)
-      | (rw [pairCycleCF_two_pairs 1 2 (by decide)]; rotate_right; decide)
+      | (rw [pairCycleCF_of_pairs_eq_singleton 0]; rotate_right; decide)
+      | (rw [pairCycleCF_of_pairs_eq_singleton 1]; rotate_right; decide)
+      | (rw [pairCycleCF_of_pairs_eq_singleton 2]; rotate_right; decide)
+      | (rw [pairCycleCF_of_pairs_eq_pair 0 1 (by decide)]; rotate_right; decide)
+      | (rw [pairCycleCF_of_pairs_eq_pair 0 2 (by decide)]; rotate_right; decide)
+      | (rw [pairCycleCF_of_pairs_eq_pair 1 2 (by decide)]; rotate_right; decide)
      first
       | (rw [hybridSum_empty]; rotate_right; decide)
       | (rw [hybridSum_single 0]; rotate_right; decide)
@@ -306,7 +306,7 @@ private theorem forestDist_leaf_two (s : Fin 2 → Fin 6) (x : Fin 6) :
 
 /-- The separation of the two taxa of a cherry with pendant edges `1`, at the top of an edge of
 length `b` above it: `e^{-b}`. -/
-theorem pairSep_cherry {a a' : Fin 6} (h : a ≠ a') (b : ℝ) :
+theorem pairSep_unitCherry {a a' : Fin 6} (h : a ≠ a') (b : ℝ) :
     pairSep (.tree 1 (.leaf a) 1 (.leaf a')) b a a' = exp (-b) ∧
       pairSep (.tree 1 (.leaf a) 1 (.leaf a')) b a' a = exp (-b) := by
   have h1 : sampledAt ![a, a'] a = {{0}} := by
@@ -356,12 +356,12 @@ theorem goodTriangleCycle_pairSep (θ : Fin 6 → ℝ) {a b : Fin 6} (hab : a �
   unfold cyclePairSep
   rw [goodTriangleCycle_pendants]
   fin_cases a <;> fin_cases b <;> simp at hab h ⊢ <;>
-    simp [goodTriangleSep, cherry, (pairSep_cherry (by decide : (0 : Fin 6) ≠ 1) _).1,
-      (pairSep_cherry (by decide : (0 : Fin 6) ≠ 1) _).2,
-      (pairSep_cherry (by decide : (2 : Fin 6) ≠ 3) _).1,
-      (pairSep_cherry (by decide : (2 : Fin 6) ≠ 3) _).2,
-      (pairSep_cherry (by decide : (4 : Fin 6) ≠ 5) _).1,
-      (pairSep_cherry (by decide : (4 : Fin 6) ≠ 5) _).2]
+    simp [goodTriangleSep, cherry, (pairSep_unitCherry (by decide : (0 : Fin 6) ≠ 1) _).1,
+      (pairSep_unitCherry (by decide : (0 : Fin 6) ≠ 1) _).2,
+      (pairSep_unitCherry (by decide : (2 : Fin 6) ≠ 3) _).1,
+      (pairSep_unitCherry (by decide : (2 : Fin 6) ≠ 3) _).2,
+      (pairSep_unitCherry (by decide : (4 : Fin 6) ≠ 5) _).1,
+      (pairSep_unitCherry (by decide : (4 : Fin 6) ≠ 5) _).2]
 
 /-- The six quantities of `Snaq.goodTriangle6 θ 0` (`Snaq.threeCycleE`). -/
 def goodTriangleE (θ : Fin 6 → ℝ) : Fin 6 → ℝ :=

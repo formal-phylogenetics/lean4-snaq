@@ -2,6 +2,7 @@ module
 
 public import Snaq.Identifiability.Defs
 public import Snaq.Components.Pairs
+public import Snaq.Identifiability.GoodTriangle
 
 /-! # The quantities that the quartet CFs of a cycle depend on (S1 Text, §3.1-3.2)
 
@@ -29,30 +30,21 @@ local notation "PNet" => Phylogenetics.Net
 
 variable {X : Type u} [DecidableEq X]
 
-/-- The six quantities of a 3-cycle (S1 Text, §3.2) for the separations `p₀, p₁, p₂` of pairs of
-taxa in the components at positions `0` (below the hybrid node), `1` and `2`, the inheritance
-probability `γ` and `x m = e^{-w_m}`: `(3/2)(1 - CF)` of the split that separates the pairs, for
-the quartets `u u' | h w`, `w w' | h u`, `u u' | w w'`, `h h' | u w`, `h h' | u u'`, `h h' | w w'`. -/
-def threeCycleE (γ : ℝ) (x : ℕ → ℝ) (p₀ p₁ p₂ : ℝ) : Fin 6 → ℝ :=
-  ![p₁ * (γ + (1 - γ) * x 1), p₂ * ((1 - γ) + γ * x 1), p₁ * p₂ * x 1,
-    p₀ * (γ ^ 2 * x 0 + (1 - γ) ^ 2 * x 2 + γ * (1 - γ) * (3 - x 1)),
-    p₀ * p₁ * (γ ^ 2 * x 0 + (1 - γ) ^ 2 * x 1 * x 2 + 2 * γ * (1 - γ)),
-    p₀ * p₂ * (γ ^ 2 * x 0 * x 1 + (1 - γ) ^ 2 * x 2 + 2 * γ * (1 - γ))]
-
 /-- **A 3-cycle: the CFs are functions of six quantities** (`snaq:parK`; S1 Text, §3.2, "If `n ≥ 6`
 and `nᵢ ≥ 2` for all `i = 0, 1, 2` ... we have 6 algebraically independent equations and 7
 parameters"). Two networks with 3-cycles of the same components, each with two taxa or more, whose
-quantities `threeCycleE` agree for every choice of a pair of distinct taxa in each component, have
+quantities `Snaq.threeCycleE` (the six informative quantities of a 3-cycle) agree for every choice of
+a pair of distinct taxa in each component, have
 the same CF on every set of four taxa with at most two in each component. -/
 theorem threeCycle_reparam (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.Nodup) (N₂ : PNet X)
     (Ω₂ : N₂.Cycle) (hN₂ : N₂.leaves.Nodup) (hk : Ω.size = 3) (hc : Ω₂.components = Ω.components)
     (hn : ∀ i < 3, 2 ≤ #(Ω.component i))
     (hE : ∀ h ∈ Ω.component 0, ∀ h' ∈ Ω.component 0, ∀ u ∈ Ω.component 1, ∀ u' ∈ Ω.component 1,
       ∀ w ∈ Ω.component 2, ∀ w' ∈ Ω.component 2, h ≠ h' → u ≠ u' → w ≠ w' →
-      threeCycleE Ω₂.γ (fun m => exp (-Ω₂.edgeLen m)) (cyclePairSep Ω₂ 0 h h')
-          (cyclePairSep Ω₂ 1 u u') (cyclePairSep Ω₂ 2 w w') =
-        threeCycleE Ω.γ (fun m => exp (-Ω.edgeLen m)) (cyclePairSep Ω 0 h h')
-          (cyclePairSep Ω 1 u u') (cyclePairSep Ω 2 w w'))
+      threeCycleE Ω₂.γ (exp (-Ω₂.edgeLen 0)) (exp (-Ω₂.edgeLen 1)) (exp (-Ω₂.edgeLen 2))
+          (cyclePairSep Ω₂ 0 h h') (cyclePairSep Ω₂ 1 u u') (cyclePairSep Ω₂ 2 w w') =
+        threeCycleE Ω.γ (exp (-Ω.edgeLen 0)) (exp (-Ω.edgeLen 1)) (exp (-Ω.edgeLen 2))
+          (cyclePairSep Ω 0 h h') (cyclePairSep Ω 1 u u') (cyclePairSep Ω 2 w w'))
     (x : Fin 4 → X) (hx : Function.Injective x) (pos : Fin 4 → ℕ) (hpos : ∀ l, pos l < 3)
     (hmem : ∀ l, x l ∈ Ω.component (pos l))
     (htwo : ∀ i, #(univ.filter fun l => pos l = i) ≤ 2) :

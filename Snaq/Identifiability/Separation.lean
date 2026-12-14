@@ -2,6 +2,7 @@ module
 
 public import Snaq.Identifiability.Defs
 public import Snaq.Identifiability.Closed
+public import Snaq.Identifiability.Positivity
 public import Snaq.Components.Pairs
 public import Phylogenetics.NMSC.Level1.GeneTrees
 import all Phylogenetics.NMSC.Level1.Consistency
@@ -277,19 +278,6 @@ theorem le_vecMul {μ : Finset (Finset L) → ℝ} {M : Matrix (Finset (Finset L
     μ F * M F G ≤ (μ ᵥ* M) G :=
   Finset.single_le_sum (f := fun F => μ F * M F G) (fun F _ => mul_nonneg (hμ F) (hM F G))
     (mem_univ F)
-
-/-- One term of `forestUnion` with nonnegative weights bounds it from below. -/
-theorem le_forestUnion {μ ν : Finset (Finset L) → ℝ} (hμ : ∀ F, 0 ≤ μ F) (hν : ∀ F, 0 ≤ ν F)
-    (F F' : Finset (Finset L)) : μ F * ν F' ≤ forestUnion μ ν (F ∪ F') := by
-  unfold forestUnion
-  have h1 : (if F ∪ F' = F ∪ F' then μ F * ν F' else 0) ≤
-      ∑ F'', if F ∪ F'' = F ∪ F' then μ F * ν F'' else 0 :=
-    Finset.single_le_sum (f := fun F'' => if F ∪ F'' = F ∪ F' then μ F * ν F'' else 0)
-      (fun F'' _ => by split_ifs <;> [exact mul_nonneg (hμ F) (hν F''); exact le_rfl]) (mem_univ F')
-  rw [ite_eq_left rfl] at h1
-  refine h1.trans (Finset.single_le_sum (f := fun F₀ => ∑ F'', if F₀ ∪ F'' = F ∪ F' then
-      μ F₀ * ν F'' else 0) (fun F₀ _ => Finset.sum_nonneg fun F'' _ => by
-        split_ifs <;> [exact mul_nonneg (hμ F₀) (hν F''); exact le_rfl]) (mem_univ F))
 
 variable [DecidableEq α]
 
