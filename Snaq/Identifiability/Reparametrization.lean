@@ -198,12 +198,13 @@ theorem reparam_pairCycleCF_four (γ : ℝ) (w p : ℕ → ℝ) (pos : Fin 4 →
        badDiamond2E, Finset.sum_Ico_eq_sum_range, Finset.sum_range_succ, Real.exp_add]
      ring)
 
-/-- **A bad diamond II with two taxa or more below the hybrid node: the CFs are functions of five
-quantities.** Two networks with 4-cycles of the same components, one taxon in each of the
-components `1, 2, 3` and two or more in the component `0`, whose quantities `badDiamond2E` agree for
-every pair of distinct taxa of the component `0`, have the same CF on every set of four taxa with at
-most two in each component. -/
-theorem reparam_badDiamond2_of_two (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.Nodup)
+/-- **A bad diamond II: the CFs are functions of five quantities** (`snaq:parK`; S1 Text, §3.2, "6
+parameters are needed around the hybridization and we found only 5 algebraically independent
+equations"). Two bad diamonds II (one taxon in each of the components `1, 2, 3`, two or more in
+the component `0` below the hybrid node) with cycles of the same components, whose quantities
+`badDiamond2E` agree for every pair of distinct taxa of the component `0`, have the same CF on every
+set of four taxa with at most two in each component. -/
+theorem badDiamond2_reparam (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.Nodup)
     (N₂ : PNet X) (Ω₂ : N₂.Cycle) (hN₂ : N₂.leaves.Nodup) (hk : Ω.size = 4)
     (h0 : 2 ≤ #(Ω.component 0)) (h1 : #(Ω.component 1) = 1)
     (h2 : #(Ω.component 2) = 1) (h3 : #(Ω.component 3) = 1)
@@ -248,24 +249,6 @@ theorem reparam_badDiamond2_of_two (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.No
     reparam_pairCycleCF_four _ _ _ _ hpos (htwo 0) (hone 1 le_rfl) (hone 2 (by norm_num))
       (hone 3 (by norm_num))]
   exact congrArg (reparamBadDiamond2CF pos) (hE a ha b hb hab).symm
-
-/-- **A bad diamond II: the CFs are functions of five quantities** (`snaq:parK`; S1 Text, §3.2, "6
-parameters are needed around the hybridization and we found only 5 algebraically independent
-equations"). Two bad diamonds II with cycles of the same components whose quantities
-`badDiamond2E` agree for every pair of taxa below the hybrid node have the same CF on every set of
-four taxa with at most two in each component. -/
-theorem badDiamond2_reparam (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.Nodup) (N₂ : PNet X)
-    (Ω₂ : N₂.Cycle) (hN₂ : N₂.leaves.Nodup) (hk : Ω.size = 4) (h1 : #(Ω.component 1) = 1)
-    (h2 : #(Ω.component 2) = 1) (h3 : #(Ω.component 3) = 1)
-    (hc : Ω₂.components = Ω.components)
-    (hE : ∀ h ∈ Ω.component 0, ∀ h' ∈ Ω.component 0, h ≠ h' →
-      badDiamond2E Ω₂.γ (fun m => exp (-Ω₂.edgeLen m)) (cyclePairSep Ω₂ 0 h h') =
-        badDiamond2E Ω.γ (fun m => exp (-Ω.edgeLen m)) (cyclePairSep Ω 0 h h'))
-    (x : Fin 4 → X) (hx : Function.Injective x) (pos : Fin 4 → ℕ) (hpos : ∀ l, pos l < 4)
-    (hmem : ∀ l, x l ∈ Ω.component (pos l))
-    (htwo : ∀ i, #(univ.filter fun l => pos l = i) ≤ 2) :
-    N.quartetCF (x 0) (x 1) (x 2) (x 3) = N₂.quartetCF (x 0) (x 1) (x 2) (x 3) := by
-  sorry
 
 /-- **A bad diamond I: the irrelevant lengths are not identifiable** (`snaq:irrelevant`; S1 Text,
 §3.2, "For a bad diamond I ... `t₁₀`, `t₁₂` and `t₁₃` are irrelevant and obviously non-identifiable
