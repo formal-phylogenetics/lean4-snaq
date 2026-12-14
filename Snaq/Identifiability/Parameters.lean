@@ -153,9 +153,8 @@ inheritance probability. -/
 theorem badDiamond1_not_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : Ω.size = 4)
     (h0 : #(Ω.component 0) = 1) (h1 : #(Ω.component 1) = 1) (h3 : #(Ω.component 3) = 1)
     (h2 : 2 ≤ #(Ω.component 2)) :
-    NotIdentifiable N Ω := by
-  clear h2
-  exact badDiamond1_notIdentifiable Ω hA hk h0 h1 h3
+    NotIdentifiable N Ω :=
+  (fun _ : 2 ≤ #(Ω.component 2) => badDiamond1_notIdentifiable Ω hA hk h0 h1 h3) h2
 
 /-! ### Bad diamond II -/
 
