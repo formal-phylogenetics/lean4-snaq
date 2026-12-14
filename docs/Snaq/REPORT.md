@@ -70,13 +70,13 @@ Status of the formalization:
 
 | Result | Where the paper uses it | Source | Theorem in `External/` | Argument |
 | --- | --- | --- | --- | --- |
-| The unrooted gene tree distribution of a 4-taxon species tree: `1 - (2/3)e^{-t}`, `(1/3)e^{-t}`, `(1/3)e^{-t}`, whatever the root | main text, "Pseudolikelihood on a network" (`snaq:treeCF`), and every CF formula of a network | Allman, Degnan, Rhodes 2011, §4.1 | [`External.AllmanDegnanRhodes2011.section4_1`](../../Snaq/External/AllmanDegnanRhodes2011/QuartetTrees.lean#L425) | the theorems of `lean4-allman2011` for the source's §4.1 ([`Allman2011.fourTaxa_caterpillar`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/d4ada2c6cbbb5b8629eb9740dc5d5a9984a06a78/Allman2011/FourTaxa/Formulas.lean#L97), [`Allman2011.fourTaxa_sameDistribution`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/d4ada2c6cbbb5b8629eb9740dc5d5a9984a06a78/Allman2011/FourTaxa/Formulas.lean#L112), [`Allman2011.fourTaxa_balanced`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/d4ada2c6cbbb5b8629eb9740dc5d5a9984a06a78/Allman2011/FourTaxa/Formulas.lean#L81), [`Allman2011.unrootedDist_eq_zero_four`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/d4ada2c6cbbb5b8629eb9740dc5d5a9984a06a78/Allman2011/Rootings/Statements.lean#L33)), through a bridge from network terms without cycles to the species trees of `lean4-phylogenetics` ([README](../../Snaq/External/AllmanDegnanRhodes2011/README.md)) |
+| The unrooted gene tree distribution of a 4-taxon species tree: `1 - (2/3)e^{-t}`, `(1/3)e^{-t}`, `(1/3)e^{-t}`, whatever the root | main text, "Pseudolikelihood on a network" (`snaq:treeCF`), and every CF formula of a network | Allman, Degnan, Rhodes 2011, §4.1 | [`External.AllmanDegnanRhodes2011.section4_1`](../../Snaq/External/AllmanDegnanRhodes2011/QuartetTrees.lean#L425) | the theorems of `lean4-allman2011` for the source's §4.1 ([`Allman2011.fourTaxa_caterpillar`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/70f1d24ac66454bd75c8b80d70433120e00d0f74/Allman2011/FourTaxa/Formulas.lean#L97), [`Allman2011.fourTaxa_sameDistribution`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/70f1d24ac66454bd75c8b80d70433120e00d0f74/Allman2011/FourTaxa/Formulas.lean#L112), [`Allman2011.fourTaxa_balanced`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/70f1d24ac66454bd75c8b80d70433120e00d0f74/Allman2011/FourTaxa/Formulas.lean#L81), [`Allman2011.unrootedDist_eq_zero_four`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/70f1d24ac66454bd75c8b80d70433120e00d0f74/Allman2011/Rootings/Statements.lean#L33)), through a bridge from network terms without cycles to the species trees of `lean4-phylogenetics` ([README](../../Snaq/External/AllmanDegnanRhodes2011/README.md)) |
 
 The paper uses this result as a statement. [`Snaq.quartetTree_quartetCF`](../../Snaq/Quartets/QuartetTree.lean#L52) applies it to every rooting
 of the quartet tree with positive lengths. [`Snaq.quartetTree_quartetCF_all`](../../Snaq/Quartets/QuartetTree.lean#L164) gives the same formulas
 for all real lengths, by the computation of the expected score of the four lineages
 (the tactic `cf_prove` of `External/AllmanDegnanRhodes2011/Compute.lean`, from
-[`Phylogenetics.quartetCF_eq_sum_top`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/3fcabfd7d191990dda268b0b3968d945b65eb59a/Phylogenetics/NMSC/Level1/Context.lean#L426)): the
+[`Phylogenetics.quartetCF_eq_sum_top`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/NMSC/Level1/Context.lean#L426)): the
 formulas of the networks hold for all real parameters, and their displayed trees can have edges of
 length `0`.
 
@@ -84,7 +84,7 @@ length `0`.
 
 | Fact | Where | In the formalization |
 | --- | --- | --- |
-| The network multispecies coalescent with independent inheritance (Meng, Kubatko 2009; Yu, Degnan, Nakhleh 2012) | the model of every CF | [`Snaq.Net.forestDist`](../../palomar/Snaq/Challenge.lean#L174), equal to the library's [`Phylogenetics.Net.forestDist`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/3fcabfd7d191990dda268b0b3968d945b65eb59a/Phylogenetics/NMSC/Level1/Defs.lean#L76) ([`Snaq.Net.forestDist_toPhylo`](../../Snaq/Model.lean#L143)) |
+| The network multispecies coalescent with independent inheritance (Meng, Kubatko 2009; Yu, Degnan, Nakhleh 2012) | the model of every CF | [`Snaq.Net.forestDist`](../../palomar/Snaq/Challenge.lean#L174), equal to the library's [`Phylogenetics.Net.forestDist`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/NMSC/Level1/Defs.lean#L76) ([`Snaq.Net.forestDist_toPhylo`](../../Snaq/Model.lean#L143)) |
 | Gene trees of unlinked loci are independent, so the probability of the observed quartets is a product | the pseudolikelihood, `eq:pseudolik` | [`Snaq.prob_quartets_eq`](../../Snaq/Pseudolikelihood.lean#L102), for independent gene trees with the law of the NMSC |
 | Quartet CFs do not depend on the placement of the root ("We already know", l. 524) | the semi-directed networks of the identifiability study | [`Snaq.quartetCF_root_invariant`](../../Snaq/Identifiability/RootInvariance.lean#L569), by the argument of Baños 2019 (Theorem 2 and Proposition 5: the CFs of four taxa are those of the induced network, which depend only on its metric unrooted network), from `lean4-banos2019` |
 | `C(n, 4) ~ n⁴/24` | Discussion | [`Snaq.choose_four_tendsto`](../../Snaq/Pseudolikelihood.lean#L169) |
@@ -394,7 +394,7 @@ the search's limits are affected.
 
 - **Networks.** `Snaq.Net X` is a rooted binary level-1 network on the taxa `X`, built from its
   root: leaves, tree nodes with two child edges, and the top nodes of cycles, each with its two sides
-  down to the hybrid node. The model is the library's ([`Phylogenetics.Net`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/3fcabfd7d191990dda268b0b3968d945b65eb59a/Phylogenetics/Network/Level1/Defs.lean#L45)), copied into
+  down to the hybrid node. The model is the library's ([`Phylogenetics.Net`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Network/Level1/Defs.lean#L45)), copied into
   [`Snaq/Defs.lean`](../../Snaq/Defs.lean) for the Challenge ([`Snaq.Net.toPhylo`](../../Snaq/Model.lean#L29) maps one to the other and keeps the CFs).
   The Challenge states the results on `n` taxa on these terms; [`Snaq/Bridge/`](../../Snaq/Bridge) carries the cycles,
   A1, detection and identifiability across [`Snaq.Net.toPhylo`](../../Snaq/Model.lean#L29), a bijection.
@@ -445,7 +445,7 @@ the search's limits are affected.
   [`Snaq.rootPairSep`](../../Snaq/Components/Defs.lean#L81) that plays its role (E12). The quartet CFs with at most two taxa per component
   are a closed form in `γ`, the lengths of the cycle and these numbers ([`Snaq.pairCycleCF`](../../Snaq/Components/Defs.lean#L118),
   [`Snaq.quartetCF_eq_pairCycleCF`](../../Snaq/Components/Pairs.lean#L52)), proved from the library's CFs of the components of a cycle
-  ([`Phylogenetics.nmsc_quartetCF`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/3fcabfd7d191990dda268b0b3968d945b65eb59a/Phylogenetics/NMSC/Level1/Cycle.lean#L743)).
+  ([`Phylogenetics.nmsc_quartetCF`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/NMSC/Level1/Cycle.lean#L743)).
 - **Quartet CFs.** `N.quartetCF a b c e` is the probability that the unrooted gene tree of one
   lineage from each of `a, b, c, e` has the split `ab|ce`. The taxa are `Fin 4` (`A, …, D`) or
   `Fin 5` (`A, …, E`) in the examples; [`Snaq.Net.cf15`](../../Snaq/Defs.lean#L624) lists the 15 CFs of five taxa in the order of
@@ -782,7 +782,7 @@ multispecies coalescent, the quartet CFs of species trees and the CFs of the com
   trees and the tree CFs, and the 5-taxon CFs from the 4-taxon formulas, as the formalization does.
   One uniform computation gives them all at once: follow the four lineages from the leaves; until
   three of them are in one population only pairs can coalesce, and once three are together the
-  three splits are equally likely by symmetry ([`Phylogenetics.quartetCF_eq_sum_top`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/3fcabfd7d191990dda268b0b3968d945b65eb59a/Phylogenetics/NMSC/Level1/Context.lean#L426); the tactic
+  three splits are equally likely by symmetry ([`Phylogenetics.quartetCF_eq_sum_top`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/NMSC/Level1/Context.lean#L426); the tactic
   `cf_prove`). It needs no list of displayed trees, no induced
   subnetworks and no transformed lengths. Checked in Lean, for every rooting of every network of the
   paper. For the networks with one hybridization, the theorems with the suffix `_direct`
