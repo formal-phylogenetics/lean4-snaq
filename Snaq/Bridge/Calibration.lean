@@ -85,7 +85,8 @@ theorem rootPairSep_cherry (p p' b c : ℝ) (C : PNet X) {a a' : X}
   rw [Net.quartetCF_toPhylo] at hq
   unfold rootPairSep
   rw [hpunch, hctx]
-  change 3 / 2 * (1 - (quartetTree .internal b (b + c) ![p, p', 0, 0]).toPhylo.quartetCF 0 1 2 3) = _
+  change 3 / 2 *
+    (1 - (quartetTree .internal b (b + c) ![p, p', 0, 0]).toPhylo.quartetCF 0 1 2 3) = _
   rw [hq]
   ring
 

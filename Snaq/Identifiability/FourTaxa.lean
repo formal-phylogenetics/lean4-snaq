@@ -19,9 +19,9 @@ The 4-taxon networks with `k ≤ 3` and one hybridization are Networks 1, 2, 4 a
   `≥ 0` and `γ ∈ [0, 1]` (`network2_treelike`, `network4_treelike`, `network5_treelike`).
 * Network 1 does not always: `network1_not_treelike` gives lengths (`γ = 1/2`, `t₁ = log(10/9)`,
   `t₃ = log 2`, hybrid edges of length `log(100/99)`) for which its quartet CFs are
-  `41/125, 42/125, 42/125`, those of no quartet tree of any topology with internal edge `≥ 0`; the transformed length of
-  S1 Text is then negative, `t₁ + t̃₁ < 0`. `network1_treelike_iff` says exactly when Network 1 has
-  the CFs of a tree. The main text's statement is false for Network 1 in that region (the
+  `41/125, 42/125, 42/125`, those of no quartet tree of any topology with internal edge `≥ 0`; the
+  transformed length of S1 Text is then negative, `t₁ + t̃₁ < 0`. `network1_treelike_iff` says
+  exactly when Network 1 has the CFs of a tree. The main text's statement is false for Network 1 in that region (the
   "anomalous" 3₂-cycle of Ané, Fogg, Allman, Baños and Rhodes 2024).
 * Network 3, the 4-cycle, under A1 (`γ ∈ (0,1)`, `t₁, t₂ > 0`), has three distinct quartet CFs,
   which no quartet tree has (`network3_detectable`).
