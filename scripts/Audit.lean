@@ -4,13 +4,96 @@ public meta import Lean.Elab.Command
 public meta import Lean.DocString
 -- One `import all` line per module of the libraries, so that proofs are visible to the dependency
 -- traversal (the module system hides them from a plain `import`): every module of the libraries
--- this repository requires (`Phylogenetics`, `PhyloNetwork`), every module of `Snaq/` and the
+-- this repository requires (`Phylogenetics`, `PhyloNetwork`, `Allman2011`), every module of `Snaq/` and the
 -- Solution, but not the Challenge, which holds a copy of the paper's definitions under the
 -- library's names. Generate the lines with
 --   { (cd .lake/packages/Phylogenetics && echo Phylogenetics.lean && find Phylogenetics -name '*.lean');
 --     (cd .lake/packages/PhyloNetwork && echo PhyloNetwork.lean && find PhyloNetwork -name '*.lean');
+--     (cd .lake/packages/Allman2011 && echo Allman2011.lean && find Allman2011 -name '*.lean');
 --     find Snaq -name '*.lean'; echo Snaq/Solution.lean; } |
 --     sed 's/\.lean$//; s#/#.#g; s/^/import all /' | sort -u
+import all Allman2011.AppendixA
+import all Allman2011.AppendixC.Ac1Classes
+import all Allman2011.AppendixC.FiveTaxa
+import all Allman2011.AppendixC.Shapes
+import all Allman2011.AppendixC.StarOneSplit
+import all Allman2011.AppendixC.Tables
+import all Allman2011.AppendixC.TwoSplits
+import all Allman2011.Basic.Algebra.BigOperators.Group.List
+import all Allman2011.Basic.Analysis.SpecialFunctions.Exp
+import all Allman2011.Basic.Data.Fin.Basic
+import all Allman2011.Basic.Data.Finset.Basic
+import all Allman2011.Basic.Data.Fintype.Sigma
+import all Allman2011.Basic.Data.Nat.Bitwise
+import all Allman2011.Basic.Order.Interval.Finset.Nat
+import all Allman2011.Bridge
+import all Allman2011.Defs
+import all Allman2011.Discussion
+import all Allman2011.External.Cayley1857.Shapes
+import all Allman2011.External.Steel1992.Quartets
+import all Allman2011.External.Tavare1984.Formula
+import all Allman2011.FiveTaxa.Balanced
+import all Allman2011.FiveTaxa.Basic
+import all Allman2011.FiveTaxa.Caterpillar
+import all Allman2011.FiveTaxa.Explanations
+import all Allman2011.FiveTaxa.Lemma4
+import all Allman2011.FiveTaxa.Pseudocaterpillar
+import all Allman2011.FourTaxa.Analysis
+import all Allman2011.FourTaxa.Formulas
+import all Allman2011.FourTaxa.Proposition3
+import all Allman2011.Identifiability.Corollary10
+import all Allman2011.Identifiability.Corollary6
+import all Allman2011.Identifiability.FiveTaxa.Binary
+import all Allman2011.Identifiability.FiveTaxa.Classes
+import all Allman2011.Identifiability.FiveTaxa.Common
+import all Allman2011.Identifiability.Lemma5
+import all Allman2011.Identifiability.Proposition8
+import all Allman2011.Identifiability.Quartets
+import all Allman2011.Identifiability.Theorem9
+import all Allman2011.Introduction.Equation1
+import all Allman2011.Introduction.Proposition1
+import all Allman2011.Model
+import all Allman2011.Nonbinary.FourTaxa
+import all Allman2011.Nonbinary.Limits
+import all Allman2011.Nonbinary.Proposition11
+import all Allman2011.Nonbinary.Theorem9
+import all Allman2011.Nonbinary.Triples
+import all Allman2011.Nonbinary.Unrooted
+import all Allman2011.Rootings.Proofs
+import all Allman2011.Rootings.Statements
+import all Allman2011.Rootings.Support
+import all PhyloNetwork
+import all PhyloNetwork.External.HuberEtAl2025.Theorem51
+import all PhyloNetwork.External.MitchellAllmanRhodes2019.CutModel
+import all PhyloNetwork.External.MitchellAllmanRhodes2019.T1Limit
+import all PhyloNetwork.External.MitchellAllmanRhodes2019.T3Density
+import all PhyloNetwork.External.MitchellAllmanRhodes2019.T3Limit
+import all PhyloNetwork.External.MitchellAllmanRhodes2019.T3Test
+import all PhyloNetwork.External.Rhodes2020.Theorem2
+import all PhyloNetwork.ForMathlib.Analysis.SpecialFunctions.EntropyExcess
+import all PhyloNetwork.ForMathlib.Analysis.SpecialFunctions.Erf
+import all PhyloNetwork.ForMathlib.Probability.GaussianPlane
+import all PhyloNetwork.ForMathlib.Probability.GaussianStrip
+import all PhyloNetwork.ForMathlib.Probability.GaussianTail
+import all PhyloNetwork.ForMathlib.Probability.Transfer
+import all PhyloNetwork.InducedSplits
+import all PhyloNetwork.Level1Blobs
+import all PhyloNetwork.Level1Blocks
+import all PhyloNetwork.Level1CF
+import all PhyloNetwork.NMSCChain
+import all PhyloNetwork.Testing.Combining
+import all PhyloNetwork.Testing.Defs
+import all PhyloNetwork.Testing.IID
+import all PhyloNetwork.Testing.Limits
+import all PhyloNetwork.Testing.MissingTaxa
+import all PhyloNetwork.Testing.Tails
+import all PhyloNetwork.Testing.Trinomial.Bridge
+import all PhyloNetwork.Testing.Trinomial.CLT
+import all PhyloNetwork.Testing.Trinomial.Gaussian
+import all PhyloNetwork.Testing.Trinomial.Statistics
+import all PhyloNetwork.Testing.Trinomial.Tests
+import all PhyloNetwork.Testing.Trinomial.Whiten
+import all PhyloNetwork.Wedge
 import all Phylogenetics
 import all Phylogenetics.Coalescent.Absorption
 import all Phylogenetics.Coalescent.BinaryForest
@@ -30,6 +113,7 @@ import all Phylogenetics.Computation.FiveTaxa
 import all Phylogenetics.Computation.FourTaxa
 import all Phylogenetics.Computation.ThreeTaxa
 import all Phylogenetics.Computation.Toolkit
+import all Phylogenetics.ForMathlib.Analysis.AnalyticZeroSet
 import all Phylogenetics.ForMathlib.Analysis.MatrixExponential
 import all Phylogenetics.ForMathlib.MeasureTheory.HaarPreimage
 import all Phylogenetics.Graph.Basic
@@ -58,10 +142,12 @@ import all Phylogenetics.MSC.Shapes
 import all Phylogenetics.MSC.Small
 import all Phylogenetics.NMSC.Analytic
 import all Phylogenetics.NMSC.Basic
+import all Phylogenetics.NMSC.ChoiceMetric
 import all Phylogenetics.NMSC.Defs
 import all Phylogenetics.NMSC.DisplayedTreeModel
 import all Phylogenetics.NMSC.Exchangeability
 import all Phylogenetics.NMSC.Factor
+import all Phylogenetics.NMSC.Generic
 import all Phylogenetics.NMSC.Glue
 import all Phylogenetics.NMSC.History
 import all Phylogenetics.NMSC.Induced
@@ -122,6 +208,7 @@ import all Phylogenetics.Network.Level1.ToRootedNetwork
 import all Phylogenetics.Network.OfHierarchy
 import all Phylogenetics.Network.PendantCuts
 import all Phylogenetics.Network.Quartets
+import all Phylogenetics.Network.Semidirected
 import all Phylogenetics.Network.TreeOfBlobs
 import all Phylogenetics.Tree.AstralDP
 import all Phylogenetics.Tree.Defs
@@ -136,7 +223,6 @@ import all Phylogenetics.Tree.Splice
 import all Phylogenetics.Tree.Splits
 import all Phylogenetics.Tree.SplitsEquivalence
 import all Phylogenetics.Tree.XTree
-import all PhyloNetwork
 import all Snaq.Defs
 import all Snaq.External.AllmanDegnanRhodes2011.Compute
 import all Snaq.External.AllmanDegnanRhodes2011.QuartetTrees
@@ -150,6 +236,7 @@ import all Snaq.Identifiability.FiveTaxa
 import all Snaq.Identifiability.FourTaxa
 import all Snaq.Model
 import all Snaq.Pseudolikelihood
+import all Snaq.Quartets.Displayed
 import all Snaq.Quartets.MainText
 import all Snaq.Quartets.Network1
 import all Snaq.Quartets.Network2
@@ -160,9 +247,9 @@ import all Snaq.Quartets.QuartetTree
 import all Snaq.Quartets.Relabel
 import all Snaq.Quartets.Subnetworks
 import all Snaq.Search
+import all Snaq.Solution
 import all Snaq.TriplesQuartets
 import all Snaq.TriplesQuartetsNumerics
-import all Snaq.Solution
 
 /-!
 # Axiom and dependency audit
