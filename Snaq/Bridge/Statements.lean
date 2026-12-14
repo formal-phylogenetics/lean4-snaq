@@ -4,6 +4,7 @@ public import Snaq.Bridge.Identifiability
 public import Snaq.Identifiability.Detection
 public import Snaq.Identifiability.Parameters
 public import Snaq.Identifiability.GoodTriangle
+public import Snaq.Bridge.Calibration
 
 /-! # The results on `n` taxa on the Challenge's networks
 
@@ -247,6 +248,16 @@ theorem Net.pairSep_tree {X : Type*} [DecidableEq X] (ℓ₁ ℓ₂ b : ℝ) (M�
   exact Snaq.pairSep_tree ℓ₁ ℓ₂ b M₁.toPhylo M₂.toPhylo
     (by rwa [← Net.leaves_toPhylo] at hM) (by rwa [Net.taxa_toPhylo])
     (by rwa [Net.taxa_toPhylo])
+
+/-- **The separation of two taxa of the component of the root** (S1 Text, §3.3): for a network
+whose root has a cherry on `a, a'` at the end of an edge `b` and the subnetwork `C` at the end of an
+edge `c`, the separation of `a` and `a'` above `C` is `e^{-(b + c)}`, the probability that two
+lineages do not coalesce along the path of length `b + c` from the top of `C` to the cherry. -/
+theorem Net.rootPairSep_cherry {X : Type*} [DecidableEq X] (p p' b c : ℝ) (C : Net X) {a a' : X}
+    (hN : (Net.tree b (.tree p (.leaf a) p' (.leaf a')) c C).leaves.Nodup) :
+    (Net.tree b (.tree p (.leaf a) p' (.leaf a')) c C).rootPairSep C a a' = Real.exp (-(b + c)) := by
+  rw [← Net.rootPairSep_toPhylo]
+  exact Snaq.rootPairSep_cherry p p' b c C.toPhylo (by rwa [← Net.leaves_toPhylo] at hN)
 
 /-- **E4: a 3-cycle above a cherry, next to two taxa, that is detectable** (`snaq:detectN`;
 refutes the main text's "If any two of the three subtrees defined by the hybridization cycle have

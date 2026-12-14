@@ -25,7 +25,8 @@
     "SnaqChallenge.network3_cycle",
     "SnaqChallenge.goodTriangle6_cycle",
     "SnaqChallenge.network3_A1_iff",
-    "SnaqChallenge.pairSep_tree"
+    "SnaqChallenge.pairSep_tree",
+    "SnaqChallenge.rootPairSep_cherry"
   ],
   "definition_names": [],
   "permitted_axioms": [

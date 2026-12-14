@@ -41,6 +41,7 @@ THEOREMS = [
     ('Snaq/Bridge/Statements.lean', 'goodTriangle6_cycle'),
     ('Snaq/Bridge/Statements.lean', 'network3_A1_iff'),
     ('Snaq/Bridge/Statements.lean', 'Net.pairSep_tree'),
+    ('Snaq/Bridge/Statements.lean', 'Net.rootPairSep_cherry'),
 ]
 
 

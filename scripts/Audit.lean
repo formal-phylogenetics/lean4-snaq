@@ -337,6 +337,7 @@ import all Phylogenetics.Tree.Splice
 import all Phylogenetics.Tree.Splits
 import all Phylogenetics.Tree.SplitsEquivalence
 import all Phylogenetics.Tree.XTree
+import all Snaq.Bridge.Calibration
 import all Snaq.Bridge.Cycles
 import all Snaq.Bridge.Identifiability
 import all Snaq.Bridge.Statements
@@ -588,7 +589,8 @@ meta def solutionResults : List Name :=
    ``SnaqChallenge.network3_cycle,
    ``SnaqChallenge.goodTriangle6_cycle,
    ``SnaqChallenge.network3_A1_iff,
-   ``SnaqChallenge.pairSep_tree]
+   ``SnaqChallenge.pairSep_tree,
+   ``SnaqChallenge.rootPairSep_cherry]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

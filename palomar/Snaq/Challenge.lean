@@ -959,4 +959,13 @@ theorem pairSep_tree {X : Type*} [DecidableEq X] (ℓ₁ ℓ₂ b : ℝ) (M₁ M
     (ha' : a' ∈ M₂.taxa) : (Net.tree ℓ₁ M₁ ℓ₂ M₂).pairSep b a a' = Real.exp (-b) := by
   sorry
 
+/-- **The separation of two taxa of the component of the root** (S1 Text, §3.3): for a network
+whose root has a cherry on `a, a'` at the end of an edge `b` and the subnetwork `C` at the end of an
+edge `c`, the separation of `a` and `a'` above `C` is `e^{-(b + c)}`, the probability that two
+lineages do not coalesce along the path of length `b + c` from the top of `C` to the cherry. -/
+theorem rootPairSep_cherry {X : Type*} [DecidableEq X] (p p' b c : ℝ) (C : Net X) {a a' : X}
+    (hN : (Net.tree b (.tree p (.leaf a) p' (.leaf a')) c C).leaves.Nodup) :
+    (Net.tree b (.tree p (.leaf a) p' (.leaf a')) c C).rootPairSep C a a' = Real.exp (-(b + c)) := by
+  sorry
+
 end SnaqChallenge
