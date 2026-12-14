@@ -9,7 +9,11 @@ import all Phylogenetics.NMSC.Level1.Context
 gives `N` (`Snaq.Net.bind_punch`), and the leaf `none` occurs in the context when `C` is a
 subnetwork of `N` (`Snaq.Net.none_mem_leaves_punch`). The network coalescent on `N` is then the
 coalescent on the context, with the forest at the root of `C` arriving at `none`
-(`Snaq.forestDist_eq_punch`); it is linear in that forest. -/
+(`Snaq.forestDist_eq_punch`).
+
+`Snaq.quartetCF_eq_punch_leaf_of_mem`: if at most one of four distinct taxa of `N` lies in `C`, the
+quartet CF is that of the network in which `C` is replaced by a leaf, labelled by that taxon if
+there is one (by a label that is not a taxon of `N` otherwise). -/
 
 @[expose] public noncomputable section
 
