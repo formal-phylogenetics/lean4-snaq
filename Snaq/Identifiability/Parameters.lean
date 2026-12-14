@@ -288,7 +288,16 @@ theorem fourCycle_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : Ω.
 hybrid component and the component opposite the hybrid node have two taxa or more, the parameters
 are identifiable wherever `diamondD ≠ 0`, a set whose complement is null
 (`Snaq.diamondD_null`); where `diamondD = 0` and the components next to the hybrid edges have one
-taxon, they are not (`Snaq.fourCycle_not_identifiable_of_diamondD`). -/
+taxon, they are not (`Snaq.fourCycle_not_identifiable_of_diamondD`).
+
+The argument (the formalization's own; the paper counts equations): take `h, h'` in the hybrid
+component, `b, b'` at position `2`, `a` at `1` and `c` at `3`. The CF differences of `h, a, b, c` give
+`x = γ(1 - x₁)` and `y = (1-γ)(1 - x₂)`; `CF(bb'|ac) = 1 - (2/3) π₂` gives `π₂ > 0`; the quartets
+`hh'|ab`, `hh'|ac`, `hh'|bc` give `F₁₂, F₁₃, F₂₃` (`Snaq.pcf_hybPair`) and `hh'|bb'` gives `π₂ H`
+(`Snaq.pcf_hybPair_pair`). Eliminating `π₀ γ² x₀` and `π₀ (1-γ)² x₃` gives two equations in `γ` and
+`π₀` (`Snaq.gd_identity`), and eliminating `π₀` an equation `(γ - G) π₀ x³ y³ D = 0` for any
+candidate `G` (`Snaq.gd_gamma`): `γ` is determined where `D ≠ 0`, then `x₁, x₂`, and the rest by
+`Snaq.identify_rest`. -/
 theorem fourCycle_identifiable_of_opposite (N : PNet X) (Ω : N.Cycle) (hA : A1 N)
     (hk : Ω.size = 4) (h0 : 2 ≤ #(Ω.component 0)) (h2 : 2 ≤ #(Ω.component 2))
     (hD : diamondD Ω.γ (Ω.edgeLen 0) (Ω.edgeLen 1) (Ω.edgeLen 2) (Ω.edgeLen 3) ≠ 0)
@@ -297,7 +306,129 @@ theorem fourCycle_identifiable_of_opposite (N : PNet X) (Ω : N.Cycle) (hA : A1 
     Ω₂.γ = Ω.γ ∧ (∀ m < 4, Ω₂.edgeLen m = Ω.edgeLen m) ∧
       ∀ i < 4, ∀ a ∈ Ω.component i, ∀ b ∈ Ω.component i, a ≠ b →
         cyclePairSep Ω₂ i a b = cyclePairSep Ω i a b := by
-  sorry
+  have hN := hA.1
+  have hN₂ := hA₂.1
+  have hR := hA.2.1
+  obtain ⟨hγ₀, hγ₁⟩ := gamma_mem_of_A1 Ω hA
+  have hx1 := exp_neg_lt_one (edgeLen_pos_of_A1 Ω hA.2.2.1 (m := 1) le_rfl (by omega))
+  have hx2 := exp_neg_lt_one (edgeLen_pos_of_A1 Ω hA.2.2.1 (m := 2) (by norm_num) (by omega))
+  obtain ⟨p, hp, p', hp', hpp⟩ := one_lt_card.1 h0
+  obtain ⟨b, hb, b', hb', hbb⟩ := one_lt_card.1 h2
+  obtain ⟨a, ha⟩ := component_nonempty Ω hN hR (i := 1) (by omega)
+  obtain ⟨c, hc3⟩ := component_nonempty Ω hN hR (i := 3) (by omega)
+  -- `x` and `y`
+  have eA := sameCF_single h hN hN₂ Ω Ω₂ hc 0 0 (p₀ := 0) (p₁ := 1) (p₂ := 2) (p₃ := 3)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by omega) (by omega) (by omega) (by omega) hp ha hb hc3
+  have eB := sameCF_single h hN hN₂ Ω Ω₂ hc 0 0 (p₀ := 0) (p₁ := 2) (p₂ := 1) (p₃ := 3)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by omega) (by omega) (by omega) (by omega) hp hb ha hc3
+  have eC := sameCF_single h hN hN₂ Ω Ω₂ hc 0 0 (p₀ := 0) (p₁ := 3) (p₂ := 1) (p₃ := 2)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by omega) (by omega) (by omega) (by omega) hp hc3 ha hb
+  obtain ⟨dA, dC⟩ := pcf_hyb_diffs Ω.size (by omega) Ω.γ Ω.edgeLen 0
+  obtain ⟨dA₂, dC₂⟩ := pcf_hyb_diffs Ω.size (by omega) Ω₂.γ Ω₂.edgeLen 0
+  have XA : Ω₂.γ * (1 - exp (-Ω₂.edgeLen 1)) = Ω.γ * (1 - exp (-Ω.edgeLen 1)) := by linarith
+  have YC : (1 - Ω₂.γ) * (1 - exp (-Ω₂.edgeLen 2)) = (1 - Ω.γ) * (1 - exp (-Ω.edgeLen 2)) := by
+    linarith
+  -- the separation of `b, b'`
+  have E2 := sameCF_pair h hN hN₂ Ω Ω₂ hc (r := 2) (j := 1) (k := 3) (by norm_num)
+    (by norm_num) (by norm_num) (by omega) (by omega) (by omega) hb hb' hbb ha hc3
+  rw [pcf_pair_mid _ _ _ _ le_rfl (by norm_num) (by norm_num),
+    pcf_pair_mid _ _ _ _ le_rfl (by norm_num) (by norm_num)] at E2
+  have hπ₂ : cyclePairSep Ω₂ 2 b b' = cyclePairSep Ω 2 b b' := by linarith
+  have hπ₂pos := cyclePairSep_pos Ω hN hA.weak (by omega) hb hb' hbb
+  have hπ₀pos := cyclePairSep_pos Ω hN hA.weak (by omega) hp hp' hpp
+  -- the pair `h, h'` with single taxa, and with `b, b'`
+  have E12 := sameCF_pair h hN hN₂ Ω Ω₂ hc (r := 0) (j := 1) (k := 2) (by norm_num)
+    (by norm_num) (by norm_num) (by omega) (by omega) (by omega) hp hp' hpp ha hb
+  have E13 := sameCF_pair h hN hN₂ Ω Ω₂ hc (r := 0) (j := 1) (k := 3) (by norm_num)
+    (by norm_num) (by norm_num) (by omega) (by omega) (by omega) hp hp' hpp ha hc3
+  have E23 := sameCF_pair h hN hN₂ Ω Ω₂ hc (r := 0) (j := 2) (k := 3) (by norm_num)
+    (by norm_num) (by norm_num) (by omega) (by omega) (by omega) hp hp' hpp hb hc3
+  have EH := sameCF_two h hN hN₂ Ω Ω₂ hc (r := 0) (s := 2) (by norm_num) (by omega) (by omega)
+    hp hp' hpp hb hb' hbb
+  rw [hk, pcf_hybPair _ _ _ _ le_rfl (by norm_num) (by norm_num),
+    pcf_hybPair _ _ _ _ le_rfl (by norm_num) (by norm_num)] at E12
+  rw [hk, pcf_hybPair _ _ _ _ le_rfl (by norm_num) (by norm_num),
+    pcf_hybPair _ _ _ _ le_rfl (by norm_num) (by norm_num)] at E13
+  rw [hk, pcf_hybPair _ _ _ _ (by norm_num) (by norm_num) (by norm_num),
+    pcf_hybPair _ _ _ _ (by norm_num) (by norm_num) (by norm_num)] at E23
+  rw [hk, pcf_hybPair_pair _ _ _ _ (by norm_num) (by norm_num),
+    pcf_hybPair_pair _ _ _ _ (by norm_num) (by norm_num)] at EH
+  simp only [ite_true, show (2 : ℕ) ≠ 0 by norm_num, ite_false, hπ₂] at EH
+  obtain ⟨p01, p02, p12, p13, p23, p24, p34⟩ := exp_pathLen_four Ω.edgeLen
+  obtain ⟨q01, q02, q12, q13, q23, q24, q34⟩ := exp_pathLen_four Ω₂.edgeLen
+  rw [p01, p24, p12, q01, q24, q12] at E12
+  rw [p01, p34, p13, q01, q34, q13] at E13
+  rw [p02, p34, p23, q02, q34, q23] at E23
+  rw [p02, p24, q02, q24] at EH
+  set g := Ω.γ
+  set g' := Ω₂.γ
+  set x0 := exp (-Ω.edgeLen 0)
+  set x1 := exp (-Ω.edgeLen 1)
+  set x2 := exp (-Ω.edgeLen 2)
+  set x3 := exp (-Ω.edgeLen 3)
+  set y0 := exp (-Ω₂.edgeLen 0)
+  set y1 := exp (-Ω₂.edgeLen 1)
+  set y2 := exp (-Ω₂.edgeLen 2)
+  set y3 := exp (-Ω₂.edgeLen 3)
+  set W := cyclePairSep Ω 0 p p'
+  set V := cyclePairSep Ω₂ 0 p p'
+  set π₂ := cyclePairSep Ω 2 b b'
+  -- the observables
+  have hF12 : V * (g' ^ 2 * y0 + (1 - g') ^ 2 * (y2 * y3) + g' * (1 - g') * (3 - y1)) =
+      W * (g ^ 2 * x0 + (1 - g) ^ 2 * (x2 * x3) + g * (1 - g) * (3 - x1)) := by linarith
+  have hF13 : V * (g' ^ 2 * y0 + (1 - g') ^ 2 * y3 + g' * (1 - g') * (3 - y1 * y2)) =
+      W * (g ^ 2 * x0 + (1 - g) ^ 2 * x3 + g * (1 - g) * (3 - x1 * x2)) := by linarith
+  have hF23 : V * (g' ^ 2 * (y0 * y1) + (1 - g') ^ 2 * y3 + g' * (1 - g') * (3 - y2)) =
+      W * (g ^ 2 * (x0 * x1) + (1 - g) ^ 2 * x3 + g * (1 - g) * (3 - x2)) := by linarith
+  have hH : V * (g' ^ 2 * (y0 * y1) + (1 - g') ^ 2 * (y2 * y3) + 2 * g' * (1 - g')) =
+      W * (g ^ 2 * (x0 * x1) + (1 - g) ^ 2 * (x2 * x3) + 2 * g * (1 - g)) := by
+    have e : π₂ * (V * (g' ^ 2 * (y0 * y1) + (1 - g') ^ 2 * (y2 * y3) + 2 * g' * (1 - g'))) =
+        π₂ * (W * (g ^ 2 * (x0 * x1) + (1 - g) ^ 2 * (x2 * x3) + 2 * g * (1 - g))) := by
+      linear_combination (3 / 2 : ℝ) * EH
+    exact mul_left_cancel₀ hπ₂pos.ne' e
+  -- `γ`
+  obtain ⟨i1, i2⟩ := gd_identity g' y0 y1 y2 y3 V
+  rw [hF12, hF13, hF23, XA, YC] at i1
+  rw [hF12, hF13, hF23, hH, XA, YC] at i2
+  have key := gd_gamma g x0 x1 x2 x3 W g' V i1 i2
+  have hX : g * (1 - x1) ≠ 0 := (mul_pos hγ₀ (by linarith)).ne'
+  have hY : (1 - g) * (1 - x2) ≠ 0 := (mul_pos (by linarith) (by linarith)).ne'
+  have hγ : g' = g := by
+    rcases mul_eq_zero.1 key with h' | h'
+    · rcases mul_eq_zero.1 h' with h'' | h''
+      · rcases mul_eq_zero.1 h'' with h''' | h'''
+        · rcases mul_eq_zero.1 h''' with h4 | h4
+          · linarith
+          · exact absurd h4 hπ₀pos.ne'
+        · exact absurd h''' (pow_ne_zero _ hX)
+      · exact absurd h'' (pow_ne_zero _ hY)
+    · exact absurd h' hD
+  have hw1 : Ω₂.edgeLen 1 = Ω.edgeLen 1 := by
+    rw [hγ] at XA
+    have := mul_left_cancel₀ hγ₀.ne' XA
+    exact neg_injective (exp_injective (by linarith))
+  have hw2 : Ω₂.edgeLen 2 = Ω.edgeLen 2 := by
+    rw [hγ] at YC
+    have := mul_left_cancel₀ (by linarith : (1 - g) ≠ 0) YC
+    exact neg_injective (exp_injective (by linarith))
+  have hw : ∀ m, 1 ≤ m → m ≤ Ω.size - 2 → Ω₂.edgeLen m = Ω.edgeLen m := fun m h1 h2 => by
+    rcases Nat.lt_or_ge m 2 with hm | hm
+    · obtain rfl : m = 1 := by omega
+      exact hw1
+    · obtain rfl : m = 2 := by omega
+      exact hw2
+  obtain ⟨hhyb, hsep⟩ := identify_rest Ω Ω₂ hA hA₂ hc h (by omega) hγ hw
+  obtain ⟨hw0, hw3⟩ := hhyb h0
+  rw [hk] at hw3 hsep
+  refine ⟨hγ, fun m hm => ?_, hsep⟩
+  interval_cases m
+  · exact hw0
+  · exact hw1
+  · exact hw2
+  · exact hw3
 
 /-- **The set where `diamondD` vanishes is null** (the generic sense of the paper): in the
 coordinates `(γ, w₀, w₁, w₂, w₃)`. -/

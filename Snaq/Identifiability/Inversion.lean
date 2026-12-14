@@ -625,4 +625,55 @@ theorem bd2_unique {g g' x0 x1 x2 x3 y0 y1 y2 y3 : ℝ}
     · linarith
   exact ⟨rfl, hy0, rfl, rfl, rfl⟩
 
+/-- The first equation of a good diamond with pairs at the positions `0` and `2`, in a candidate
+`G` and the separation `V` of the hybrid pair: the observables `F₁₂, F₁₃, F₂₃`, `x`, `y` after
+eliminating `π₀ γ² x₀` and `π₀ (1-γ)² x₃`. -/
+def gdI (F12 F13 F23 x y G V : ℝ) : ℝ :=
+  x * y * F13 - ((F13 - F23) * G * y + (F13 - F12) * (1 - G) * x +
+    V * (2 * x * (1 - G) + 2 * y * G - x * y) * x * y)
+
+/-- The second equation of the good diamond, with the observable `H` of the two pairs. -/
+def gdII (F12 F13 F23 H x y G V : ℝ) : ℝ :=
+  x * y * H - ((F13 - F23) * (G - x) * y + (F13 - F12) * (1 - G - y) * x +
+    2 * V * (x * (1 - G) + y * G - x * y) * x * y)
+
+/-- The two equations hold at the parameters, for all values. -/
+theorem gd_identity (g z0 z1 z2 z3 V : ℝ) :
+    gdI (V * (g ^ 2 * z0 + (1 - g) ^ 2 * (z2 * z3) + g * (1 - g) * (3 - z1)))
+      (V * (g ^ 2 * z0 + (1 - g) ^ 2 * z3 + g * (1 - g) * (3 - z1 * z2)))
+      (V * (g ^ 2 * (z0 * z1) + (1 - g) ^ 2 * z3 + g * (1 - g) * (3 - z2)))
+      (g * (1 - z1)) ((1 - g) * (1 - z2)) g V = 0 ∧
+    gdII (V * (g ^ 2 * z0 + (1 - g) ^ 2 * (z2 * z3) + g * (1 - g) * (3 - z1)))
+      (V * (g ^ 2 * z0 + (1 - g) ^ 2 * z3 + g * (1 - g) * (3 - z1 * z2)))
+      (V * (g ^ 2 * (z0 * z1) + (1 - g) ^ 2 * z3 + g * (1 - g) * (3 - z2)))
+      (V * (g ^ 2 * (z0 * z1) + (1 - g) ^ 2 * (z2 * z3) + 2 * g * (1 - g)))
+      (g * (1 - z1)) ((1 - g) * (1 - z2)) g V = 0 := by
+  unfold gdI gdII
+  constructor <;> ring
+
+-- The polynomial identity of `gd_gamma` has degree about 15 in eight variables.
+set_option maxRecDepth 100000 in
+/-- **The good diamond with pairs at `0` and `2`: `γ` from the observables.** If a candidate
+`(G, V)` satisfies the two equations at the observables of the parameters `(g, x, W)`, then
+`(g - G) W x³ y³ D = 0`, with `x = g(1 - x₁)`, `y = (1-g)(1 - x₂)` and `D` the quantity of
+`Snaq.diamondD`: eliminating `V` leaves an equation linear in `G`. -/
+theorem gd_gamma (g x0 x1 x2 x3 W G V : ℝ)
+    (h1 : gdI (W * (g ^ 2 * x0 + (1 - g) ^ 2 * (x2 * x3) + g * (1 - g) * (3 - x1)))
+      (W * (g ^ 2 * x0 + (1 - g) ^ 2 * x3 + g * (1 - g) * (3 - x1 * x2)))
+      (W * (g ^ 2 * (x0 * x1) + (1 - g) ^ 2 * x3 + g * (1 - g) * (3 - x2)))
+      (g * (1 - x1)) ((1 - g) * (1 - x2)) G V = 0)
+    (h2 : gdII (W * (g ^ 2 * x0 + (1 - g) ^ 2 * (x2 * x3) + g * (1 - g) * (3 - x1)))
+      (W * (g ^ 2 * x0 + (1 - g) ^ 2 * x3 + g * (1 - g) * (3 - x1 * x2)))
+      (W * (g ^ 2 * (x0 * x1) + (1 - g) ^ 2 * x3 + g * (1 - g) * (3 - x2)))
+      (W * (g ^ 2 * (x0 * x1) + (1 - g) ^ 2 * (x2 * x3) + 2 * g * (1 - g)))
+      (g * (1 - x1)) ((1 - g) * (1 - x2)) G V = 0) :
+    (g - G) * W * (g * (1 - x1)) ^ 3 * ((1 - g) * (1 - x2)) ^ 3 *
+      ((1 - g) * ((1 - x2) + (1 - x3)) - g * ((1 - x0) + (1 - x1))) = 0 := by
+  unfold gdI at h1
+  unfold gdII at h2
+  linear_combination ((2 * (g * (1 - x1)) * (1 - G) + 2 * ((1 - g) * (1 - x2)) * G -
+      g * (1 - x1) * ((1 - g) * (1 - x2))) * (g * (1 - x1)) * ((1 - g) * (1 - x2))) * h2 -
+    (2 * (g * (1 - x1) * (1 - G) + (1 - g) * (1 - x2) * G -
+      g * (1 - x1) * ((1 - g) * (1 - x2))) * (g * (1 - x1)) * ((1 - g) * (1 - x2))) * h1
+
 end Snaq
