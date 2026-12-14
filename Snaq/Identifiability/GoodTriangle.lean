@@ -27,7 +27,13 @@ CF is `1 - (2/3) E` or `(1/3) E` for one of six quantities (`Snaq.threeCycleE`,
   `E6 = p₂ (g² x₀ x₁ + (1 - g)² x₂ + 2 g (1 - g))` (the hybrid pair and a cherry).
 
 So two parameter vectors have the same quartet CFs exactly when they have the same `E1, …, E6`
-(`Snaq.goodTriangle_sameCFs_iff`). -/
+(`Snaq.goodTriangle_sameCFs_iff`).
+
+For another parameter vector `(G, X₀, X₁, X₂, P₁, P₂)` with the same `E1, …, E6`, the pair
+`(G, X₁)` satisfies a relation `R₁ = 0` (from `E1, E2, E3`) and a relation `R₂ = 0` (from all
+six); eliminating `X₁` leaves `(g - G) · Lin(G) = 0`, where `Lin` is linear in `G` with root
+`Snaq.goodTriangleGamma` (`Snaq.goodTriangle_resultant`). With `G = g`, `R₁` leaves `X₁ = x₁` in
+`(0, 1)` and the other parameters follow linearly. -/
 
 @[expose] public noncomputable section
 
@@ -442,6 +448,159 @@ theorem goodTriangle_sameCFs_iff (θ θ' : Fin 6 → ℝ) :
     refine ⟨rfl, fun a _ b _ c _ e _ hn => ?_⟩
     rw [goodTriangle_quartetCF θ hn, goodTriangle_quartetCF θ' hn, hE]
 
+/-! ### Eliminating the parameters
+
+Write `A₀ = g + (1 - g) x₁`, `B₀ = (1 - g) + g x₁` for the parameter vector
+`(g, x₀, x₁, x₂, p₁, p₂)` and `A = G + (1 - G) X`, `B = (1 - G) + G X` for another one,
+`(G, X₀, X, X₂, P₁, P₂)`. If the two have the same `E1, E2, E3`, then `E1 E2 X = E3 A B`, which
+is `p₁ p₂ R₁ = 0`; if they have the same `E1, …, E6`, then
+`E5 A E2 + E6 B E1 = (4 G (1 - G) + (1 + X)(E4 - G (1 - G)(3 - X))) E1 E2`, which is
+`p₁ p₂ R₂ = 0` (`Snaq.goodTriangle_R_of_E`). Eliminating `X` between `R₁` and `R₂`
+(`Snaq.goodTriangle_T_eq`, `Snaq.goodTriangle_S_eq`) leaves `(g - G) · Lin(G) = 0`. -/
+
+/-- The relation `R₁` between the inheritance probability `G` and `X = e^{-t₀}` of a parameter
+vector with the `E1, E2, E3` of `(g, x₁, …)`. -/
+def goodTriangleR1 (g x₁ G X : ℝ) : ℝ :=
+  G * (1 - G) * x₁ * (1 - X) ^ 2 - g * (1 - g) * (1 - x₁) ^ 2 * X
+
+/-- The relation `R₂` between the inheritance probability `G` and `X = e^{-t₀}` of a parameter
+vector with the `E1, …, E6` of `(g, x₀, x₁, x₂, …)`. -/
+def goodTriangleR2 (g x₀ x₁ x₂ G X : ℝ) : ℝ :=
+  (g ^ 2 * x₀ + (1 - g) ^ 2 * x₁ * x₂ + 2 * g * (1 - g)) * (G + (1 - G) * X) *
+      ((1 - g) + g * x₁) +
+    (g ^ 2 * x₀ * x₁ + (1 - g) ^ 2 * x₂ + 2 * g * (1 - g)) * ((1 - G) + G * X) *
+      (g + (1 - g) * x₁) -
+    (4 * (G * (1 - G)) + (1 + X) * ((g ^ 2 * x₀ + (1 - g) ^ 2 * x₂ + g * (1 - g) * (3 - x₁)) -
+      G * (1 - G) * (3 - X))) * (g + (1 - g) * x₁) * ((1 - g) + g * x₁)
+
+/-- The coefficient of `X` in `x₁ R₂ + A₀ B₀ R₁`, divided by `g (g - 1)(x₁ - 1)`. -/
+def goodTriangleL1 (g x₀ x₁ x₂ G : ℝ) : ℝ :=
+  G * (-g * x₀ * x₁ ^ 2 - g * x₀ * x₁ - g * x₁ ^ 2 * x₂ - g * x₁ * x₂ + 4 * g * x₁ + x₁ ^ 2 * x₂ +
+    x₁ * x₂ - 2 * x₁) + g ^ 2 * x₀ * x₁ ^ 2 - g ^ 2 * x₀ * x₁ + g ^ 2 * x₁ ^ 2 * x₂ -
+    g ^ 2 * x₁ ^ 2 - g ^ 2 * x₁ * x₂ + g ^ 2 + g * x₀ * x₁ - g * x₁ ^ 2 * x₂ + g * x₁ ^ 2 +
+    2 * g * x₁ * x₂ - 2 * g * x₁ - g - x₁ * x₂ + x₁
+
+/-- The constant coefficient of `x₁ R₂ + A₀ B₀ R₁` in `X`, divided by `g x₁ (g - 1)(x₁ - 1)`. -/
+def goodTriangleL0 (g x₀ x₁ x₂ G : ℝ) : ℝ :=
+  G * (g * x₀ * x₁ + g * x₀ + g * x₁ * x₂ + g * x₂ - 4 * g - x₁ * x₂ - x₂ + 2) +
+    g ^ 2 * x₀ * x₁ - g ^ 2 * x₀ + g ^ 2 * x₁ ^ 2 + g ^ 2 * x₁ * x₂ - 4 * g ^ 2 * x₁ -
+    g ^ 2 * x₂ + 3 * g ^ 2 - g * x₀ * x₁ - g * x₁ ^ 2 - 2 * g * x₁ * x₂ + 4 * g * x₁ + g * x₂ - g +
+    x₁ * x₂ - x₁
+
+/-- The factor of the resultant that is linear in `G`, with root `Snaq.goodTriangleGamma`. -/
+def goodTriangleLin (g x₀ x₁ x₂ G : ℝ) : ℝ :=
+  goodTriangleDen g x₀ x₁ x₂ * G + (g - 1) * (g * x₀ + g * x₁ + g * x₂ - 3 * g - x₂ + 1) *
+      (g * x₀ * x₁ + g * x₁ * x₂ - g * x₁ - g - x₁ * x₂ + x₁)
+
+/-- `x₁ R₂ + A₀ B₀ R₁` is linear in `X`. -/
+theorem goodTriangle_T_eq (g x₀ x₁ x₂ G X : ℝ) :
+    x₁ * goodTriangleR2 g x₀ x₁ x₂ G X +
+        (g + (1 - g) * x₁) * ((1 - g) + g * x₁) * goodTriangleR1 g x₁ G X =
+      g * (g - 1) * (x₁ - 1) *
+        (goodTriangleL1 g x₀ x₁ x₂ G * X + x₁ * goodTriangleL0 g x₀ x₁ x₂ G) := by
+  unfold goodTriangleR1 goodTriangleR2 goodTriangleL1 goodTriangleL0
+  ring
+
+/-- **The resultant of `R₁` and `R₂` in `X`**: `L₁² R₁` is `(g - G) · Lin(G)` times a factor in
+`g, x₁`, plus a multiple of `L₁ X + x₁ L₀`. -/
+theorem goodTriangle_S_eq (g x₀ x₁ x₂ G X : ℝ) :
+    goodTriangleL1 g x₀ x₁ x₂ G ^ 2 * goodTriangleR1 g x₁ G X =
+      (g - G) * goodTriangleLin g x₀ x₁ x₂ G *
+          (-x₁ * (x₁ - 1) ^ 2 * (g * x₁ - g + 1) * (g * x₁ - g - x₁)) +
+        (goodTriangleL1 g x₀ x₁ x₂ G * X + x₁ * goodTriangleL0 g x₀ x₁ x₂ G) *
+          (G * (1 - G) * x₁ *
+              (goodTriangleL1 g x₀ x₁ x₂ G * X - x₁ * goodTriangleL0 g x₀ x₁ x₂ G) -
+            (2 * (G * (1 - G)) * x₁ + g * (1 - g) * (1 - x₁) ^ 2) *
+              goodTriangleL1 g x₀ x₁ x₂ G) := by
+  unfold goodTriangleR1 goodTriangleL1 goodTriangleL0 goodTriangleLin goodTriangleDen
+  ring
+
+/-- The six equations of two parameter vectors with the same `E1, …, E6`. -/
+theorem threeCycleE_eq_iff {g x₀ x₁ x₂ p₁ p₂ G X₀ X₁ X₂ P₁ P₂ : ℝ} :
+    threeCycleE G X₀ X₁ X₂ 1 P₁ P₂ = threeCycleE g x₀ x₁ x₂ 1 p₁ p₂ ↔
+      P₁ * (G + (1 - G) * X₁) = p₁ * (g + (1 - g) * x₁) ∧
+      P₂ * ((1 - G) + G * X₁) = p₂ * ((1 - g) + g * x₁) ∧
+      P₁ * P₂ * X₁ = p₁ * p₂ * x₁ ∧
+      G ^ 2 * X₀ + (1 - G) ^ 2 * X₂ + G * (1 - G) * (3 - X₁) =
+        g ^ 2 * x₀ + (1 - g) ^ 2 * x₂ + g * (1 - g) * (3 - x₁) ∧
+      P₁ * (G ^ 2 * X₀ + (1 - G) ^ 2 * X₁ * X₂ + 2 * G * (1 - G)) =
+        p₁ * (g ^ 2 * x₀ + (1 - g) ^ 2 * x₁ * x₂ + 2 * g * (1 - g)) ∧
+      P₂ * (G ^ 2 * X₀ * X₁ + (1 - G) ^ 2 * X₂ + 2 * G * (1 - G)) =
+        p₂ * (g ^ 2 * x₀ * x₁ + (1 - g) ^ 2 * x₂ + 2 * g * (1 - g)) := by
+  constructor
+  · intro h
+    have h0 := congrFun h 0
+    have h1 := congrFun h 1
+    have h2 := congrFun h 2
+    have h3 := congrFun h 3
+    have h4 := congrFun h 4
+    have h5 := congrFun h 5
+    simp only [threeCycleE, one_mul] at h0 h1 h2 h3 h4 h5
+    exact ⟨h0, h1, h2, h3, h4, h5⟩
+  · rintro ⟨h0, h1, h2, h3, h4, h5⟩
+    funext i
+    fin_cases i <;> simp [threeCycleE, h0, h1, h2, h3, h4, h5]
+
+/-- **Two parameter vectors with the same `E1, …, E6` satisfy `R₁ = 0` and `R₂ = 0`.** -/
+theorem goodTriangle_R_of_E {g x₀ x₁ x₂ p₁ p₂ G X₀ X₁ X₂ P₁ P₂ : ℝ} (hp₁ : p₁ ≠ 0)
+    (hp₂ : p₂ ≠ 0) (h : threeCycleE G X₀ X₁ X₂ 1 P₁ P₂ = threeCycleE g x₀ x₁ x₂ 1 p₁ p₂) :
+    goodTriangleR1 g x₁ G X₁ = 0 ∧ goodTriangleR2 g x₀ x₁ x₂ G X₁ = 0 := by
+  obtain ⟨h0, h1, h2, h3, h4, h5⟩ := threeCycleE_eq_iff.1 h
+  have hp : p₁ * p₂ ≠ 0 := mul_ne_zero hp₁ hp₂
+  have e1 : p₁ * p₂ * goodTriangleR1 g x₁ G X₁ = 0 := by
+    unfold goodTriangleR1
+    linear_combination (-((G + (1 - G) * X₁) * ((1 - G) + G * X₁))) * h2 +
+      (X₁ * P₂ * ((1 - G) + G * X₁)) * h0 + (X₁ * p₁ * (g + (1 - g) * x₁)) * h1
+  have e2 : p₁ * p₂ * goodTriangleR2 g x₀ x₁ x₂ G X₁ = 0 := by
+    unfold goodTriangleR2
+    linear_combination
+      (-((G + (1 - G) * X₁) * (p₂ * ((1 - g) + g * x₁)))) * h4 +
+      (-((G + (1 - G) * X₁) * (P₁ * (G ^ 2 * X₀ + (1 - G) ^ 2 * X₁ * X₂ + 2 * G * (1 - G)))) +
+        (4 * (G * (1 - G)) + (1 + X₁) * (G ^ 2 * X₀ + (1 - G) ^ 2 * X₂)) *
+          (P₁ * (G + (1 - G) * X₁))) * h1 +
+      (-(((1 - G) + G * X₁) * (p₁ * (g + (1 - g) * x₁)))) * h5 +
+      (-(((1 - G) + G * X₁) * (P₂ * (G ^ 2 * X₀ * X₁ + (1 - G) ^ 2 * X₂ + 2 * G * (1 - G)))) +
+        (4 * (G * (1 - G)) + (1 + X₁) * (G ^ 2 * X₀ + (1 - G) ^ 2 * X₂)) *
+          (p₂ * ((1 - g) + g * x₁))) * h0 +
+      ((1 + X₁) * (p₁ * (g + (1 - g) * x₁)) * (p₂ * ((1 - g) + g * x₁))) * h3
+  exact ⟨(mul_eq_zero.1 e1).resolve_left hp, (mul_eq_zero.1 e2).resolve_left hp⟩
+
+/-- The factor of the resultant in `g, x₁` alone does not vanish. -/
+theorem goodTriangle_factor_ne_zero {g x₁ : ℝ} (hg : 0 < g) (hg1 : g < 1) (hx : 0 < x₁)
+    (hx1 : x₁ < 1) : -x₁ * (x₁ - 1) ^ 2 * (g * x₁ - g + 1) * (g * x₁ - g - x₁) ≠ 0 := by
+  have h1 : 0 < g * x₁ - g + 1 := by nlinarith
+  have h2 : g * x₁ - g - x₁ < 0 := by nlinarith
+  have h3 : (x₁ - 1) ^ 2 ≠ 0 := pow_ne_zero 2 (by linarith)
+  apply mul_ne_zero (mul_ne_zero (mul_ne_zero (by linarith) h3) h1.ne') h2.ne
+
+/-- **The resultant**: if `(G, X)` satisfy `R₁ = R₂ = 0` for a parameter vector `(g, x₀, x₁, x₂)`
+with `g ∈ (0, 1)` and `x₁ ∈ (0, 1)`, then `G = g` or `Lin(G) = 0`. -/
+theorem goodTriangle_resultant {g x₀ x₁ x₂ G X : ℝ} (hg : 0 < g) (hg1 : g < 1) (hx : 0 < x₁)
+    (hx1 : x₁ < 1) (h1 : goodTriangleR1 g x₁ G X = 0) (h2 : goodTriangleR2 g x₀ x₁ x₂ G X = 0) :
+    (g - G) * goodTriangleLin g x₀ x₁ x₂ G = 0 := by
+  have hT : goodTriangleL1 g x₀ x₁ x₂ G * X + x₁ * goodTriangleL0 g x₀ x₁ x₂ G = 0 := by
+    have h := goodTriangle_T_eq g x₀ x₁ x₂ G X
+    rw [h1, h2, mul_zero, mul_zero, add_zero] at h
+    have hne : g * (g - 1) * (x₁ - 1) ≠ 0 :=
+      mul_ne_zero (mul_ne_zero hg.ne' (by linarith)) (by linarith)
+    exact (mul_eq_zero.1 h.symm).resolve_left hne
+  have h := goodTriangle_S_eq g x₀ x₁ x₂ G X
+  rw [h1, hT, mul_zero, zero_mul, add_zero] at h
+  exact (mul_eq_zero.1 h.symm).resolve_right (goodTriangle_factor_ne_zero hg hg1 hx hx1)
+
+/-- At a root of `Lin`, the root `X` of `L₁ X + x₁ L₀` satisfies `R₁ = R₂ = 0`. -/
+theorem goodTriangle_R_of_Lin {g x₀ x₁ x₂ G X : ℝ} (hx : x₁ ≠ 0)
+    (hL1 : goodTriangleL1 g x₀ x₁ x₂ G ≠ 0) (hLin : goodTriangleLin g x₀ x₁ x₂ G = 0)
+    (hT : goodTriangleL1 g x₀ x₁ x₂ G * X + x₁ * goodTriangleL0 g x₀ x₁ x₂ G = 0) :
+    goodTriangleR1 g x₁ G X = 0 ∧ goodTriangleR2 g x₀ x₁ x₂ G X = 0 := by
+  have hS := goodTriangle_S_eq g x₀ x₁ x₂ G X
+  rw [hLin, hT, mul_zero, zero_mul, zero_mul, add_zero] at hS
+  have h1 : goodTriangleR1 g x₁ G X = 0 :=
+    (mul_eq_zero.1 hS).resolve_left (pow_ne_zero 2 hL1)
+  have hT' := goodTriangle_T_eq g x₀ x₁ x₂ G X
+  rw [h1, hT, mul_zero, mul_zero, add_zero] at hT'
+  exact ⟨h1, (mul_eq_zero.1 hT').resolve_left hx⟩
+
 /-! ### Not identifiable, and 2-to-1 -/
 
 /-- **E5: with `t₁₂ = 0` the six other parameters of a good triangle are not identifiable**
@@ -460,20 +619,79 @@ theorem goodTriangle_not_identifiable :
 Allman, Baños, Garrote-López and Rhodes 2024, §6, "our computations (not shown) indicate that this
 parameterization of CFs is 2-to-1"): if two parameter vectors give the same quartet CFs, their
 inheritance probabilities are equal or related by `goodTriangleGamma` (where its denominator does
-not vanish). -/
+not vanish). They do not show the computation; the proof here is this formalization's own, by
+elimination (`Snaq.goodTriangle_resultant`). -/
 theorem goodTriangle_two_to_one (θ θ' : Fin 6 → ℝ) (hθ : GoodTriangleParam θ)
     (hθ' : GoodTriangleParam θ')
     (hD : goodTriangleDen (θ 0) (exp (-θ 3)) (exp (-θ 1)) (exp (-θ 2)) ≠ 0)
     (h : SameCFs (goodTriangle6 θ 0) (goodTriangle6 θ' 0)) :
     θ' 0 = θ 0 ∨ θ' 0 = goodTriangleGamma (θ 0) (exp (-θ 3)) (exp (-θ 1)) (exp (-θ 2)) := by
-  sorry
+  obtain ⟨h1, h2⟩ := goodTriangle_R_of_E (exp_pos _).ne' (exp_pos _).ne'
+    ((goodTriangle_sameCFs_iff θ θ').1 h)
+  have hx1 : exp (-θ 1) < 1 := exp_lt_one_iff.2 (by linarith [hθ.2 1])
+  rcases mul_eq_zero.1 (goodTriangle_resultant (hθ.2 0) hθ.1 (exp_pos _) hx1 h1 h2) with h | h
+  · left
+    linarith
+  · right
+    unfold goodTriangleLin at h
+    unfold goodTriangleGamma
+    rw [eq_div_iff hD]
+    linear_combination h
 
 /-- **In the good triangle with `t₁₂ = 0` the inheritance probability determines the other
 parameters** (`snaq:practical`, the corrected statement): two parameter vectors with the same
-quartet CFs and the same `γ` are equal. -/
+quartet CFs and the same `γ` are equal. The proof is this formalization's own: with `γ` fixed,
+`Snaq.goodTriangleR1` leaves one value of `e^{-t₀}` in `(0, 1)`, and the other parameters follow
+linearly from `E1, E2, E4, E5`. -/
 theorem goodTriangle_eq_of_gamma (θ θ' : Fin 6 → ℝ) (hθ : GoodTriangleParam θ)
     (hθ' : GoodTriangleParam θ') (hγ : θ' 0 = θ 0)
     (h : SameCFs (goodTriangle6 θ 0) (goodTriangle6 θ' 0)) : θ' = θ := by
-  sorry
+  have hE := (goodTriangle_sameCFs_iff θ θ').1 h
+  obtain ⟨hR1, -⟩ := goodTriangle_R_of_E (exp_pos _).ne' (exp_pos _).ne' hE
+  obtain ⟨h0, h1, -, h3, h4, -⟩ := threeCycleE_eq_iff.1 hE
+  rw [hγ] at hR1 h0 h1 h3 h4
+  have hg := hθ.2 0
+  have hg1 := hθ.1
+  have hc : θ 0 * (1 - θ 0) ≠ 0 := mul_ne_zero hg.ne' (by linarith)
+  have hx1 : exp (-θ 1) < 1 := exp_lt_one_iff.2 (by linarith [hθ.2 1])
+  have hX1 : exp (-θ' 1) < 1 := exp_lt_one_iff.2 (by linarith [hθ'.2 1])
+  have hx : 0 < exp (-θ 1) := exp_pos _
+  have hX : 0 < exp (-θ' 1) := exp_pos _
+  -- `R₁` at `G = g` factors
+  have e1 : exp (-θ' 1) = exp (-θ 1) := by
+    have hf : θ 0 * (1 - θ 0) * ((exp (-θ 1) - exp (-θ' 1)) *
+        (1 - exp (-θ 1) * exp (-θ' 1))) = 0 := by
+      unfold goodTriangleR1 at hR1
+      linear_combination hR1
+    have hp : 0 < 1 - exp (-θ 1) * exp (-θ' 1) := by nlinarith
+    rcases mul_eq_zero.1 ((mul_eq_zero.1 hf).resolve_left hc) with h' | h'
+    · linarith
+    · exact absurd h' hp.ne'
+  rw [e1] at h0 h1 h3 h4
+  have hA : 0 < θ 0 + (1 - θ 0) * exp (-θ 1) := by nlinarith
+  have hB : 0 < (1 - θ 0) + θ 0 * exp (-θ 1) := by nlinarith
+  have e4 : exp (-θ' 4) = exp (-θ 4) := mul_right_cancel₀ hA.ne' h0
+  have e5 : exp (-θ' 5) = exp (-θ 5) := mul_right_cancel₀ hB.ne' h1
+  rw [e4] at h4
+  have h4' := mul_left_cancel₀ (exp_pos (-θ 4)).ne' h4
+  have e2 : exp (-θ' 2) = exp (-θ 2) := by
+    have hf : (1 - θ 0) ^ 2 * (1 - exp (-θ 1)) * (exp (-θ' 2) - exp (-θ 2)) = 0 := by
+      linear_combination h3 - h4'
+    have hne : (1 - θ 0) ^ 2 * (1 - exp (-θ 1)) ≠ 0 :=
+      mul_ne_zero (pow_ne_zero 2 (by linarith)) (by linarith)
+    linarith [(mul_eq_zero.1 hf).resolve_left hne]
+  have e3 : exp (-θ' 3) = exp (-θ 3) := by
+    rw [e2] at h3
+    have hf : θ 0 ^ 2 * (exp (-θ' 3) - exp (-θ 3)) = 0 := by linear_combination h3
+    linarith [(mul_eq_zero.1 hf).resolve_left (pow_ne_zero 2 hg.ne')]
+  funext i
+  fin_cases i
+  · exact hγ
+  all_goals simp only [exp_eq_exp, neg_inj] at e1 e2 e3 e4 e5
+  · exact e1
+  · exact e2
+  · exact e3
+  · exact e4
+  · exact e5
 
 end Snaq
