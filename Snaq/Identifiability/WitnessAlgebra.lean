@@ -91,4 +91,24 @@ theorem pcf_three_large (γ Λ : ℝ) (x x' : ℕ → ℝ)
       | linear_combination (1 / 3 * π 0) * h
       | linear_combination (-1 / 3 * π 0) * h
 
+/-! ### Bad diamond I -/
+
+set_option maxHeartbeats 20000000 in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- **Bad diamond I** (`k = 4`, one taxon at positions `0`, `1`, `3`): the closed form depends on
+the inheritance probability and the tree edges only through `γ(1 - x₁)` and `(1-γ)(1 - x₂)`. -/
+theorem pcf_badDiamond1 (γ γ' : ℝ) (x x' : ℕ → ℝ) (hγ₀ : γ' ≠ 0) (hγ₁ : 1 - γ' ≠ 0)
+    (h1 : x' 1 = 1 - γ * (1 - x 1) / γ') (h2 : x' 2 = 1 - (1 - γ) * (1 - x 2) / (1 - γ')) :
+    ∀ pos : Fin 4 → ℕ, (∀ l, pos l < 4) →
+      (#(univ.filter fun l => pos l = 0) ≤ 1 ∧ #(univ.filter fun l => pos l = 1) ≤ 1 ∧
+        #(univ.filter fun l => pos l = 2) ≤ 2 ∧ #(univ.filter fun l => pos l = 3) ≤ 1) →
+      ∀ π : ℕ → ℝ, pairCycleCFx 4 γ x π pos = pairCycleCFx 4 γ' x' (fun i => 1 * π i) pos := by
+  refine forall_pos _ _ fun p₀ h₀ p₁ h₁ p₂ h₂ p₃ h₃ hC π => ?_
+  interval_cases p₀ <;> interval_cases p₁ <;> interval_cases p₂ <;> interval_cases p₃ <;>
+    first
+    | exact absurd hC (by decide)
+    | (conv_lhs => pcf_eval); (conv_rhs => pcf_eval); (try rw [h1]); (try rw [h2])
+      all_goals first | ring1 | (field_simp; ring1) | field_simp
+
 end Snaq

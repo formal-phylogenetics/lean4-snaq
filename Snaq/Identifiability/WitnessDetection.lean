@@ -25,27 +25,6 @@ local notation "PNet" => Phylogenetics.Net
 
 variable {X : Type u} [DecidableEq X] {N : PNet X} (Ω : N.Cycle)
 
-/-- The edge lengths of `Ω`, the edge `k` set to `v`. -/
-def setEdge (k : ℕ) (v : ℝ) (m : ℕ) : ℝ := if m = k then v else Ω.edgeLen m
-
-theorem setEdge_cond {k : ℕ} {v : ℝ} (hv : v = Ω.edgeLen k ∨ 0 < v) :
-    ∀ m < Ω.size, setEdge Ω k v m = Ω.edgeLen m ∨ 0 < setEdge Ω k v m := by
-  intro m _
-  unfold setEdge
-  split_ifs with h
-  · subst h; exact hv
-  · exact Or.inl rfl
-
-omit [DecidableEq X] in
-theorem exp_setEdge_self {k : ℕ} {v : ℝ} (hv : 0 < v) :
-    Real.exp (-setEdge Ω k (-Real.log v) k) = v := by
-  rw [setEdge, ite_eq_left rfl, neg_neg, Real.exp_log hv]
-
-omit [DecidableEq X] in
-theorem exp_setEdge_of_ne {k : ℕ} {v : ℝ} {m : ℕ} (hm : m ≠ k) :
-    Real.exp (-setEdge Ω k v m) = Real.exp (-Ω.edgeLen m) := by
-  rw [setEdge, ite_eq_right hm]
-
 /-- **A 2-cycle is never detectable** (`Snaq.twoCycle_not_detectable`): the lineages of `N'` take
 the hybrid edge of `1 - γ`, whose length becomes `-log (γ² x₀ + (1-γ)² x₁ + 2γ(1-γ))`. -/
 theorem twoCycle_undetectable (hA : A1 N) (hk : Ω.size = 2) : Undetectable N Ω := by

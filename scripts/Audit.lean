@@ -251,6 +251,7 @@ import all Snaq.Identifiability.Reduction
 import all Snaq.Identifiability.Witness
 import all Snaq.Identifiability.WitnessAlgebra
 import all Snaq.Identifiability.WitnessDetection
+import all Snaq.Identifiability.WitnessParameters
 import all Snaq.Model
 import all Snaq.Pseudolikelihood
 import all Snaq.Quartets.Count

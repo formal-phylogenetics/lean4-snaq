@@ -2,6 +2,7 @@ module
 
 public import Snaq.Identifiability.Defs
 public import Snaq.Components.Pairs
+public import Snaq.Identifiability.WitnessParameters
 
 /-! # Identifiability of branch lengths and inheritance probabilities on `n` taxa (main text;
 S1 Text, §3.2-3.3)
@@ -153,7 +154,8 @@ theorem badDiamond1_not_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk
     (h0 : #(Ω.component 0) = 1) (h1 : #(Ω.component 1) = 1) (h3 : #(Ω.component 3) = 1)
     (h2 : 2 ≤ #(Ω.component 2)) :
     NotIdentifiable N Ω := by
-  sorry
+  clear h2
+  exact badDiamond1_notIdentifiable Ω hA hk h0 h1 h3
 
 /-! ### Bad diamond II -/
 
@@ -191,8 +193,8 @@ theorem badDiamond2_identifiable (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.Nodu
 /-- **For `k = 2` the parameters are not identifiable** (`snaq:paramsN`; main text, "If `k ≤ 3`,
 parameters are not identifiable"). -/
 theorem twoCycle_not_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1Pos N) (hk : Ω.size = 2) :
-    NotIdentifiable N Ω := by
-  sorry
+    NotIdentifiable N Ω :=
+  twoCycle_notIdentifiable Ω hA hk
 
 /-- **For `k = 3` the parameters are not identifiable** (`snaq:paramsN`, `snaq:parK`; main text;
 S1 Text, §3.2: "the parameters are not identifiable if `n ≤ 5`. If `n ≥ 6` and `nᵢ ≥ 2` for all

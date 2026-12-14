@@ -341,4 +341,34 @@ theorem notIdentifiable_of_reparam (hA : A1 N) (γ' : ℝ) (hγ' : 0 < γ' ∧ �
   rw [pairCycleCF_eq_x, pairCycleCF_eq_x, hcf pos π hpos htwo hle]
   exact pairCycleCFx_congr _ _ (fun m hm => by rw [hw m hm]) hpos
 
+/-! ### Changing one edge -/
+
+/-- The edge lengths of `Ω`, the edge `k` set to `v`. -/
+def setEdge (k : ℕ) (v : ℝ) (m : ℕ) : ℝ := if m = k then v else Ω.edgeLen m
+
+theorem setEdge_cond {k : ℕ} {v : ℝ} (hv : v = Ω.edgeLen k ∨ 0 < v) :
+    ∀ m < Ω.size, setEdge Ω k v m = Ω.edgeLen m ∨ 0 < setEdge Ω k v m := by
+  intro m _
+  unfold setEdge
+  split_ifs with h
+  · subst h; exact hv
+  · exact Or.inl rfl
+
+omit [DecidableEq X] in
+theorem exp_setEdge_self {k : ℕ} {v : ℝ} (hv : 0 < v) :
+    Real.exp (-setEdge Ω k (-Real.log v) k) = v := by
+  rw [setEdge, ite_eq_left rfl, neg_neg, Real.exp_log hv]
+
+omit [DecidableEq X] in
+theorem exp_setEdge_of_ne {k : ℕ} {v : ℝ} {m : ℕ} (hm : m ≠ k) :
+    Real.exp (-setEdge Ω k v m) = Real.exp (-Ω.edgeLen m) := by
+  rw [setEdge, ite_eq_right hm]
+
+/-- A value near `a` other than `a` with a property that holds near `a`. -/
+theorem exists_ne_of_eventually {a : ℝ} {p : ℝ → Prop} (h : ∀ᶠ g in nhds a, p g) :
+    ∃ g, g ≠ a ∧ p g := by
+  obtain ⟨g, hg, hne⟩ := ((h.filter_mono nhdsWithin_le_nhds).and
+    (self_mem_nhdsWithin (s := {a}ᶜ) (a := a))).exists
+  exact ⟨g, hne, hg⟩
+
 end Snaq
