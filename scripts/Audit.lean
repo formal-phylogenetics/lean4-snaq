@@ -357,6 +357,7 @@ import all Snaq.Identifiability.Defs
 import all Snaq.Identifiability.Detection
 import all Snaq.Identifiability.FiveTaxa
 import all Snaq.Identifiability.FourTaxa
+import all Snaq.Identifiability.GoodTriangle
 import all Snaq.Identifiability.Parameters
 import all Snaq.Identifiability.Reduction
 import all Snaq.Identifiability.Reparametrization

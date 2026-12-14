@@ -23,7 +23,8 @@ of a pair is the paper's transformed length `t̃₁ᵢ = -log π` of the edge to
 §3.3); for a pair of an attached tree whose path meets at its root, `π = e^{-t₁ᵢ}`. The statements
 below are about these quantities, for every rooting and for level-1 networks with any number of
 hybridizations; the positions and lengths are as in `Snaq.Identifiability.Detection` (the paper's
-`n₀, …, n_{k-2}` at positions `1, …, k-1`, the hybrid component at `0`).
+`n₀, …, n_{k-2}` at positions `1, …, k-1`, the hybrid component at `0`). The good triangle with
+`t₁₂ = 0` is in `Snaq.Identifiability.GoodTriangle`.
 
 The paper establishes the identifiability results by counting algebraically independent equations
 with Macaulay2 (S1 Text, §3.1), which gives finitely many solutions, not uniqueness (E11). The proofs
@@ -249,70 +250,6 @@ theorem stem_eq_of_cyclePairSep {N N₂ : PNet X} (Ω : N.Cycle) (Ω₂ : N₂.C
     (hN : (Phylogenetics.Net.tree ℓ₁ M₁ ℓ₂ M₂).leaves.Nodup) (hN₂ : (Phylogenetics.Net.tree ℓ₁' M₁' ℓ₂' M₂').leaves.Nodup)
     {a a' : X} (ha : a ∈ M₁.taxa) (ha' : a' ∈ M₂.taxa) (ha₂ : a ∈ M₁'.taxa)
     (ha₂' : a' ∈ M₂'.taxa) (h : cyclePairSep Ω₂ i a a' = cyclePairSep Ω i a a') : b₂ = b := by
-  sorry
-
-/-! ### The good triangle with `t₁₂ = 0` -/
-
-/-- A cherry on the taxa `i, j`, with pendant edges of length `1`. -/
-def cherry (i j : Fin 6) : PNet (Fin 6) := .tree 1 (.leaf i) 1 (.leaf j)
-
-/-- **A good triangle on six taxa** (Fig. 5, `k = 3`, `n₀ = n₁ = n₂ = 2`): the cycle has the hybrid
-edge of `γ` (length `θ 3`, the paper's `t₂`) from the node of the cherry `{2, 3}` (pendant edge
-`θ 4`, `t₁₀`), the tree edge `θ 1` (`t₀`) to the node of the cherry `{4, 5}` (pendant edge `θ 5`,
-`t₁₁`), and the hybrid edge `θ 2` (`t₁`) from that node; the hybrid node is the parent of the
-cherry `{0, 1}` by an edge of length `ℓ` (`t₁₂`); `γ = θ 0`. The root is the middle of the tree
-edge of the cycle. -/
-def goodTriangle6 (θ : Fin 6 → ℝ) (ℓ : ℝ) : PNet (Fin 6) :=
-  .cycle (θ 0) (.node (θ 1 / 2) (θ 4) (cherry 2 3) (.hyb (θ 3)))
-    (.node (θ 1 / 2) (θ 5) (cherry 4 5) (.hyb (θ 2))) ℓ (cherry 0 1)
-
-/-- The parameters of A1 for the good triangle with `t₁₂ = 0`: `γ ∈ (0, 1)` and positive lengths. -/
-def GoodTriangleParam (θ : Fin 6 → ℝ) : Prop := θ 0 < 1 ∧ ∀ i, 0 < θ i
-
-/-- **E5: with `t₁₂ = 0` the six other parameters of a good triangle are not identifiable**
-(`snaq:practical`; refutes the main text's "we enforced `t₁₂ = 0` to make the other 6 parameters
-identifiable" and the caption of Fig. 5, in the main text's sense of generic identifiability,
-uniqueness off a set of measure zero, l. 612-615): on a nonempty open set of parameters, another
-parameter vector gives the same quartet CFs. S1 Text, §3.1, takes finitely many solutions to mean
-generic identifiability (E11); in that sense its "6 of them are identifiable if the remaining
-parameter is known" (§3.2) holds, the map being 2-to-1 (`Snaq.goodTriangle_two_to_one`). -/
-theorem goodTriangle_not_identifiable :
-    ∃ U : Set (Fin 6 → ℝ), IsOpen U ∧ U.Nonempty ∧ ∀ θ ∈ U, GoodTriangleParam θ ∧
-      ∃ θ', θ' ≠ θ ∧ GoodTriangleParam θ' ∧ SameCFs (goodTriangle6 θ 0) (goodTriangle6 θ' 0) := by
-  sorry
-
-/-- The denominator of `goodTriangleGamma`. -/
-def goodTriangleDen (g y0 y1 y2 : ℝ) : ℝ :=
-  g ^ 2 * y0 ^ 2 * y1 + 2 * g ^ 2 * y0 * y1 * y2 - 4 * g ^ 2 * y0 * y1 - g ^ 2 * y1 ^ 2 +
-    g ^ 2 * y1 * y2 ^ 2 - 4 * g ^ 2 * y1 * y2 + 6 * g ^ 2 * y1 - g ^ 2 - 2 * g * y0 * y1 * y2 +
-    2 * g * y0 * y1 + g * y1 ^ 2 - 2 * g * y1 * y2 ^ 2 + 6 * g * y1 * y2 - 6 * g * y1 + g +
-    y1 * y2 ^ 2 - 2 * y1 * y2 + y1
-
-/-- The involution of the good triangle with `t₁₂ = 0`, in the inheritance probability: with
-`(y₀, y₁, y₂) = (e^{-t₂}, e^{-t₀}, e^{-t₁})` (the edges of the cycle from the hybrid edge of `γ`),
-the other inheritance probability that gives the same quartet CFs. -/
-def goodTriangleGamma (g y0 y1 y2 : ℝ) : ℝ :=
-  -(g - 1) * (g * y0 + g * y1 + g * y2 - 3 * g - y2 + 1) *
-      (g * y0 * y1 + g * y1 * y2 - g * y1 - g - y1 * y2 + y1) / goodTriangleDen g y0 y1 y2
-
-/-- **The good triangle with `t₁₂ = 0` is 2-to-1** (`snaq:practical`, the corrected statement;
-Allman, Baños, Garrote-López and Rhodes 2024, §6, "our computations (not shown) indicate that this
-parameterization of CFs is 2-to-1"): if two parameter vectors give the same quartet CFs, their
-inheritance probabilities are equal or related by `goodTriangleGamma` (where its denominator does
-not vanish). -/
-theorem goodTriangle_two_to_one (θ θ' : Fin 6 → ℝ) (hθ : GoodTriangleParam θ)
-    (hθ' : GoodTriangleParam θ')
-    (hD : goodTriangleDen (θ 0) (exp (-θ 3)) (exp (-θ 1)) (exp (-θ 2)) ≠ 0)
-    (h : SameCFs (goodTriangle6 θ 0) (goodTriangle6 θ' 0)) :
-    θ' 0 = θ 0 ∨ θ' 0 = goodTriangleGamma (θ 0) (exp (-θ 3)) (exp (-θ 1)) (exp (-θ 2)) := by
-  sorry
-
-/-- **In the good triangle with `t₁₂ = 0` the inheritance probability determines the other
-parameters** (`snaq:practical`, the corrected statement): two parameter vectors with the same
-quartet CFs and the same `γ` are equal. -/
-theorem goodTriangle_eq_of_gamma (θ θ' : Fin 6 → ℝ) (hθ : GoodTriangleParam θ)
-    (hθ' : GoodTriangleParam θ') (hγ : θ' 0 = θ 0)
-    (h : SameCFs (goodTriangle6 θ 0) (goodTriangle6 θ' 0)) : θ' = θ := by
   sorry
 
 end Snaq
