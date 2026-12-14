@@ -30,6 +30,53 @@ local notation "PNet" => Phylogenetics.Net
 
 variable {X : Type u} [DecidableEq X]
 
+/-! ### Cycles of the same components -/
+
+/-- Two cycles of the same components have the same size. -/
+theorem reparam_size_eq {N N₂ : PNet X} {Ω : N.Cycle} {Ω₂ : N₂.Cycle}
+    (hc : Ω₂.components = Ω.components) : Ω₂.size = Ω.size := by
+  simp only [Net.Cycle.size, hc]
+
+/-- Two cycles of the same components have the same component at each position. -/
+theorem reparam_component_eq {N N₂ : PNet X} {Ω : N.Cycle} {Ω₂ : N₂.Cycle}
+    (hc : Ω₂.components = Ω.components) (i : ℕ) : Ω₂.component i = Ω.component i := by
+  simp only [Net.Cycle.component, hc]
+
+/-- **A pair of taxa in a component.** If the component at position `i` of `Ω` has two taxa or
+more, it has two distinct taxa `a, b` such that, if two of the four distinct taxa `x l`, `x l'`
+(`l < l'`) lie at position `i`, then `a = x l` and `b = x l'`. -/
+theorem reparam_exists_pair {N : PNet X} (Ω : N.Cycle) (x : Fin 4 → X)
+    (hx : Function.Injective x) (pos : Fin 4 → ℕ) (hmem : ∀ l, x l ∈ Ω.component (pos l))
+    (htwo : ∀ i, #(univ.filter fun l => pos l = i) ≤ 2) (i : ℕ) (hn : 2 ≤ #(Ω.component i)) :
+    ∃ a b, a ∈ Ω.component i ∧ b ∈ Ω.component i ∧ a ≠ b ∧
+      ∀ l l', l < l' → pos l = i → pos l' = i → a = x l ∧ b = x l' := by
+  by_cases h2 : #(univ.filter fun l => pos l = i) = 2
+  · obtain ⟨u, u', huu, hT⟩ := exists_lt_of_card_eq_two h2
+    have hat : ∀ l, pos l = i ↔ l = u ∨ l = u' := fun l => by
+      have : l ∈ (univ.filter fun l => pos l = i) ↔ l ∈ ({u, u'} : Finset (Fin 4)) := by rw [hT]
+      simpa using this
+    have hu := (hat u).2 (Or.inl rfl)
+    have hu' := (hat u').2 (Or.inr rfl)
+    refine ⟨x u, x u', hu ▸ hmem u, hu' ▸ hmem u', hx.ne huu.ne, fun l l' hll hl hl' => ?_⟩
+    rcases (hat l).1 hl with rfl | rfl <;> rcases (hat l').1 hl' with rfl | rfl
+    · exact absurd hll (lt_irrefl _)
+    · exact ⟨rfl, rfl⟩
+    · exact absurd (hll.trans huu) (lt_irrefl _)
+    · exact absurd hll (lt_irrefl _)
+  · obtain ⟨a, ha, b, hb, hab⟩ := one_lt_card.1 hn
+    refine ⟨a, b, ha, hb, hab, fun l l' hll hl hl' => absurd ?_ h2⟩
+    have hsub : ({l, l'} : Finset (Fin 4)) ⊆ univ.filter fun l => pos l = i := by
+      intro m hm
+      rcases mem_insert.1 hm with rfl | hm
+      · exact mem_filter.2 ⟨mem_univ _, hl⟩
+      · rw [mem_singleton.1 hm]
+        exact mem_filter.2 ⟨mem_univ _, hl'⟩
+    have := card_le_card hsub
+    rw [card_pair hll.ne] at this
+    exact le_antisymm (htwo i) this
+
+/-! ### A 3-cycle -/
+
 /-- **A 3-cycle: the CFs are functions of six quantities** (`snaq:parK`; S1 Text, §3.2, "If `n ≥ 6`
 and `nᵢ ≥ 2` for all `i = 0, 1, 2` ... we have 6 algebraically independent equations and 7
 parameters"). Two networks with 3-cycles of the same components, each with two taxa or more, whose
@@ -49,7 +96,32 @@ theorem threeCycle_reparam (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.Nodup) (N�
     (hmem : ∀ l, x l ∈ Ω.component (pos l))
     (htwo : ∀ i, #(univ.filter fun l => pos l = i) ≤ 2) :
     N.quartetCF (x 0) (x 1) (x 2) (x 3) = N₂.quartetCF (x 0) (x 1) (x 2) (x 3) := by
-  sorry
+  -- a pair of distinct taxa `a i, b i` in each component, the pair of `x` where there is one
+  have hpair : ∀ i, ∃ a b : X, i < 3 → a ∈ Ω.component i ∧ b ∈ Ω.component i ∧ a ≠ b ∧
+      ∀ l l', l < l' → pos l = i → pos l' = i → a = x l ∧ b = x l' := fun i => by
+    by_cases hi : i < 3
+    · obtain ⟨a, b, h⟩ := reparam_exists_pair Ω x hx pos hmem htwo i (hn i hi)
+      exact ⟨a, b, fun _ => h⟩
+    · exact ⟨x 0, x 0, fun h => absurd h hi⟩
+  choose a b hab using hpair
+  have hπ : ∀ (M : PNet X) (Θ : M.Cycle), ∀ l l', l < l' → pos l = pos l' →
+      (fun i => cyclePairSep Θ i (a i) (b i)) (pos l) = cyclePairSep Θ (pos l) (x l) (x l') := by
+    intro M Θ l l' hll hpp
+    obtain ⟨e, e'⟩ := (hab (pos l) (hpos l)).2.2.2 l l' hll rfl hpp.symm
+    show cyclePairSep Θ (pos l) (a (pos l)) (b (pos l)) = _
+    rw [e, e']
+  have hsz := reparam_size_eq hc
+  rw [quartetCF_eq_pairCycleCF N hN Ω x hx pos (fun l => hk ▸ hpos l) hmem htwo
+      (fun i => cyclePairSep Ω i (a i) (b i)) (hπ N Ω),
+    quartetCF_eq_pairCycleCF N₂ hN₂ Ω₂ x hx pos (fun l => hsz ▸ hk ▸ hpos l)
+      (fun l => reparam_component_eq hc _ ▸ hmem l) htwo
+      (fun i => cyclePairSep Ω₂ i (a i) (b i)) (hπ N₂ Ω₂), hsz, hk,
+    pairCycleCF_three _ _ _ _ hpos htwo, pairCycleCF_three _ _ _ _ hpos htwo]
+  obtain ⟨ha₀, hb₀, hab₀, -⟩ := hab 0 (by norm_num)
+  obtain ⟨ha₁, hb₁, hab₁, -⟩ := hab 1 (by norm_num)
+  obtain ⟨ha₂, hb₂, hab₂, -⟩ := hab 2 (by norm_num)
+  exact congrArg (threePairCF pos)
+    (hE _ ha₀ _ hb₀ _ ha₁ _ hb₁ _ ha₂ _ hb₂ hab₀ hab₁ hab₂).symm
 
 /-- The five quantities of a bad diamond II (S1 Text, §3.2): with one taxon at each of the positions
 `1, 2, 3` and the separation `p₀` of a pair of taxa below the hybrid node, the composites
