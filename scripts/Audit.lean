@@ -375,6 +375,7 @@ import all Snaq.FiveTaxa.BadDiamond5
 import all Snaq.FiveTaxa.FiveTaxonTree
 import all Snaq.FiveTaxa.GoodDiamond5
 import all Snaq.FiveTaxa.ThreeCycle5
+import all Snaq.Identifiability.BadDiamondReduction
 import all Snaq.Identifiability.Closed
 import all Snaq.Identifiability.Defs
 import all Snaq.Identifiability.Detection
