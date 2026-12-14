@@ -6,6 +6,7 @@ public import Snaq.Identifiability.WitnessParameters
 public import Snaq.Identifiability.WitnessThree
 public import Snaq.Identifiability.WitnessDiamond
 import Snaq.Identifiability.Inversion
+import Snaq.Identifiability.BadDiamondReduction
 import Phylogenetics.ForMathlib.Analysis.AnalyticZeroSet
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
@@ -34,7 +35,10 @@ hybridizations; the positions and lengths are as in `Snaq.Identifiability.Detect
 
 The paper establishes the identifiability results by counting algebraically independent equations
 with Macaulay2 (S1 Text, §3.1), which gives finitely many solutions, not uniqueness (E14). The proofs
-here identify the parameters from explicit quartet CFs. -/
+here identify the parameters from explicit quartet CFs. Those of the bad diamond I go, as the
+paper's, through the 5-taxon network of S1 Text, §3.1 (`Snaq.Identifiability.BadDiamondReduction`);
+the theorems ending in `_direct` give the same statements with the CFs computed on `n` taxa from the
+closed form. -/
 
 @[expose] public noncomputable section
 
@@ -469,16 +473,56 @@ theorem fourCycle_not_identifiable_of_diamondD (N : PNet X) (Ω : N.Cycle) (hA :
 /-! ### Bad diamond I -/
 
 /-- **Bad diamond I: the CFs are functions of `x`, `y` and the separations of the large
-component** (`snaq:practical`, `snaq:par5` on `n` taxa; S1 Text, §3.1: "The quartet CFs can be
-expressed in terms of the following 3 parameters only ... `x = γ(1 - e^{-t₀})`,
-`y = (1-γ)(1 - e^{-t₁})` and `t₁₁`"). In a bad diamond I (`k = 4`, `n₁ ≥ 2` at position `2`, the
-other components of one taxon), two networks with the same `x`, `y` and separations of the pairs of
-the large component have the same CF on every set of four taxa with at most two in each
-component. The argument: both CFs are `Snaq.pairCycleCF` with the same separations; the lineage of
-the hybrid component, alone there, sees as the internal path of its quartet tree the edge `w₁` on
-the side of `γ`, `w₂` on the other side, or no edge, and the CF reads `γ(1 - x₁)` and
-`(1-γ)(1 - x₂)` only (`Snaq.badDiamond1_hybSum`). -/
+component** (`snaq:parK`, `snaq:practical`, `snaq:par5` on `n` taxa; S1 Text, §3.2: "The bad
+diamond I was described in the previous section", that is §3.1: "The quartet CFs can be expressed
+in terms of the following 3 parameters only ... `x = γ(1 - e^{-t₀})`, `y = (1-γ)(1 - e^{-t₁})` and
+`t₁₁`"). In a bad diamond I (`k = 4`, `n₁ ≥ 2` at position `2`, the other components of one
+taxon), two networks with the same `x`, `y` and separations of the pairs of the large component
+have the same CF on every set of four taxa with at most two in each component.
+
+The argument is the paper's. The CF is that of the components of the cycle
+(`Snaq.quartetCF_eq_pairCycleCF`, S1 Text, §2.2), and the same positions in the 5-taxon network of
+§3.1, whose cycle has the same layout, give it with the inheritance probability and the edges of
+the cycle and the stem `t₁₁ = -log π`, `π` the separation of the two taxa of the quartet in the
+large component (`Snaq.pairCycleCF_eq_badDiamond5`). Table S1 writes the CFs of that network with
+`x`, `y` and `t₁₁` only (`Snaq.badDiamond5_reparam`). Its formulas hold for all real parameters, so
+`t₁₁ < 0` when `π > 1`, as for the component of the root. A separation `π ≤ 0`, which no parameters
+of the model give, enters the CF affinely (`Snaq.pairCycleCF_update`), and `π = 1` gives the
+rest (`Snaq.pairCycleCF_badDiamond1_reparam`). -/
 theorem badDiamond1_reparam (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.Nodup) (N₂ : PNet X)
+    (Ω₂ : N₂.Cycle) (hN₂ : N₂.leaves.Nodup) (hk : Ω.size = 4) (h0 : #(Ω.component 0) = 1)
+    (h1 : #(Ω.component 1) = 1) (h3 : #(Ω.component 3) = 1)
+    (hc : Ω₂.components = Ω.components)
+    (hx : Ω₂.γ * (1 - exp (-Ω₂.edgeLen 1)) = Ω.γ * (1 - exp (-Ω.edgeLen 1)))
+    (hy : (1 - Ω₂.γ) * (1 - exp (-Ω₂.edgeLen 2)) = (1 - Ω.γ) * (1 - exp (-Ω.edgeLen 2)))
+    (hπ : ∀ a ∈ Ω.component 2, ∀ b ∈ Ω.component 2, a ≠ b →
+      cyclePairSep Ω₂ 2 a b = cyclePairSep Ω 2 a b)
+    (x : Fin 4 → X) (hx_inj : Function.Injective x) (pos : Fin 4 → ℕ)
+    (hpos : ∀ l, pos l < 4) (hmem : ∀ l, x l ∈ Ω.component (pos l))
+    (htwo : ∀ i, #(univ.filter fun l => pos l = i) ≤ 2) :
+    N.quartetCF (x 0) (x 1) (x 2) (x 3) = N₂.quartetCF (x 0) (x 1) (x 2) (x 3) := by
+  have hS := size_eq_of_components Ω hc
+  have hC := component_eq_of_components Ω hc
+  have hsingle := badDiamond1_single Ω h0 h1 h3 x hx_inj pos hpos hmem
+  -- the same separations serve both networks: the pairs are at position `2`
+  obtain ⟨ρ, hρN⟩ := exists_sep Ω x pos htwo
+  have hρN₂ : ∀ l l', l < l' → pos l = pos l' →
+      ρ (pos l) = cyclePairSep Ω₂ (pos l) (x l) (x l') := fun l l' hll hp => by
+    have h2 := hsingle l l' hll.ne hp
+    rw [hρN l l' hll hp, h2, hπ (x l) (h2 ▸ hmem l) (x l') (h2 ▸ hp ▸ hmem l')
+      (hx_inj.ne hll.ne)]
+  rw [quartetCF_eq_pairCycleCF N hN Ω x hx_inj pos (fun l => hk ▸ hpos l) hmem htwo ρ hρN,
+    quartetCF_eq_pairCycleCF N₂ hN₂ Ω₂ x hx_inj pos (fun l => by rw [hS, hk]; exact hpos l)
+      (fun l => by rw [hC]; exact hmem l) htwo ρ hρN₂, hS, hk]
+  exact pairCycleCF_badDiamond1_reparam ρ pos hpos hsingle htwo hx hy
+
+/-- The statement of `Snaq.badDiamond1_reparam`, with the CFs computed on `n` taxa directly from
+the closed form, a simpler argument than the paper's, outside the chain of the paper's proofs:
+both CFs are `Snaq.pairCycleCF` with the same separations; the lineage of the hybrid component,
+alone there, sees as the internal path of its quartet tree the edge `w₁` on the side of `γ`, `w₂`
+on the other side, or no edge, and the CF reads `γ(1 - x₁)` and `(1-γ)(1 - x₂)` only
+(`Snaq.badDiamond1_hybSum`). -/
+theorem badDiamond1_reparam_direct (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.Nodup) (N₂ : PNet X)
     (Ω₂ : N₂.Cycle) (hN₂ : N₂.leaves.Nodup) (hk : Ω.size = 4) (h0 : #(Ω.component 0) = 1)
     (h1 : #(Ω.component 1) = 1) (h3 : #(Ω.component 3) = 1)
     (hc : Ω₂.components = Ω.components)
@@ -521,11 +565,85 @@ theorem badDiamond1_reparam (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.Nodup) (N
   exact pairCycleCF_eq_of_hybSum (badDiamond1_hybSum pos hpos hsingle hx hy)
 
 /-- **Bad diamond I: `x`, `y` and the separations of the large component are identifiable**
-(`snaq:practical`; S1 Text, §3.1, on `n` taxa). The argument: with taxa `h, a, b, c` at the
-positions `0, 1, 2, 3`, `CF(h a | b c) - CF(h b | a c) = x` and `CF(h c | a b) - CF(h b | a c) = y`
-(`Snaq.pcf_hyb_diffs`); a pair `b, b'` of the large component gives `CF(b b' | a c) = 1 - (2/3) π`
-(`Snaq.pcf_pair_mid`). -/
+(`snaq:practical`; S1 Text, §3.1, on `n` taxa). The argument is the paper's: the CFs of `N` are
+those of 5-taxon networks (`Snaq.badDiamond1_quartetCF_eq_badDiamond5`), whose CFs give `x`, `y`
+and `e^{-t₁₁}` (`Snaq.badDiamond5_reparam_identifiable`). With taxa `h, a, b, c` at the positions
+`0, 1, 2, 3`, `x = CF(c b | h a) - CF(c a | h b)` and `y = CF(c h | a b) - CF(c a | h b)`; a pair
+`p, p'` of the large component has the separation `π = 3 CF(c p | a p')`, the stem being
+`t₁₁ = -log π`, with `π > 0` under A1 (`Snaq.cyclePairSep_pos`;
+`Snaq.badDiamond1_reparam_quartetCF`). -/
 theorem badDiamond1_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : Ω.size = 4)
+    (h0 : #(Ω.component 0) = 1) (h1 : #(Ω.component 1) = 1) (h3 : #(Ω.component 3) = 1)
+    (h2 : 2 ≤ #(Ω.component 2)) (N₂ : PNet X) (Ω₂ : N₂.Cycle) (hA₂ : A1 N₂)
+    (hc : Ω₂.components = Ω.components) (h : SameCFs N N₂) :
+    Ω₂.γ * (1 - exp (-Ω₂.edgeLen 1)) = Ω.γ * (1 - exp (-Ω.edgeLen 1)) ∧
+      (1 - Ω₂.γ) * (1 - exp (-Ω₂.edgeLen 2)) = (1 - Ω.γ) * (1 - exp (-Ω.edgeLen 2)) ∧
+      ∀ a ∈ Ω.component 2, ∀ b ∈ Ω.component 2, a ≠ b →
+        cyclePairSep Ω₂ 2 a b = cyclePairSep Ω 2 a b := by
+  obtain ⟨t, ht⟩ := card_eq_one.1 h0
+  obtain ⟨a, ha⟩ := card_eq_one.1 h1
+  obtain ⟨c, hc3⟩ := card_eq_one.1 h3
+  have ht' : t ∈ Ω.component 0 := ht ▸ mem_singleton_self t
+  have ha' : a ∈ Ω.component 1 := ha ▸ mem_singleton_self a
+  have hc' : c ∈ Ω.component 3 := hc3 ▸ mem_singleton_self c
+  obtain ⟨b, hb⟩ : (Ω.component 2).Nonempty := card_pos.1 (by omega)
+  have hN := hA.1
+  have hN₂ := hA₂.1
+  have hS := size_eq_of_components Ω hc
+  have hC := component_eq_of_components Ω hc
+  obtain ⟨x₁, y₁, s₁⟩ := badDiamond1_reparam_quartetCF N Ω hN hk h0 h1 h3 ht' ha' hb hc'
+  obtain ⟨x₂, y₂, s₂⟩ := badDiamond1_reparam_quartetCF N₂ Ω₂ hN₂ (hS.trans hk)
+    (by rw [hC]; exact h0) (by rw [hC]; exact h1) (by rw [hC]; exact h3) (by rw [hC]; exact ht')
+    (by rw [hC]; exact ha') (by rw [hC]; exact hb) (by rw [hC]; exact hc')
+  -- the CFs of four taxa of the components, the same for `N` and `N₂`
+  have E : ∀ (x : Fin 4 → X) (pos : Fin 4 → ℕ), (∀ l, x l ∈ Ω.component (pos l)) →
+      (∀ l l', l ≠ l' → pos l = pos l' → x l ≠ x l') →
+      N.quartetCF (x 0) (x 1) (x 2) (x 3) = N₂.quartetCF (x 0) (x 1) (x 2) (x 3) := by
+    intro x pos hmem hne
+    have hx := injective_of_components hN Ω x pos hmem hne
+    have e : (![x 0, x 1, x 2, x 3] : Fin 4 → X) = x := by
+      funext i
+      fin_cases i <;> rfl
+    exact h.2 _ (component_subset_taxa Ω _ (hmem 0)) _ (component_subset_taxa Ω _ (hmem 1)) _
+      (component_subset_taxa Ω _ (hmem 2)) _ (component_subset_taxa Ω _ (hmem 3))
+      (nodup_of_injective (e ▸ hx))
+  have d1 : ∀ l l' : Fin 4, l ≠ l' → (![3, 2, 0, 1] : Fin 4 → ℕ) l ≠ ![3, 2, 0, 1] l' := by
+    decide
+  have d2 : ∀ l l' : Fin 4, l ≠ l' → (![3, 1, 0, 2] : Fin 4 → ℕ) l ≠ ![3, 1, 0, 2] l' := by
+    decide
+  have d3 : ∀ l l' : Fin 4, l ≠ l' → (![3, 0, 1, 2] : Fin 4 → ℕ) l ≠ ![3, 0, 1, 2] l' := by
+    decide
+  have E1 := E ![c, b, t, a] ![3, 2, 0, 1] (fun l => by fin_cases l <;> assumption)
+    fun l l' h hp => absurd hp (d1 l l' h)
+  have E2 := E ![c, a, t, b] ![3, 1, 0, 2] (fun l => by fin_cases l <;> assumption)
+    fun l l' h hp => absurd hp (d2 l l' h)
+  have E3 := E ![c, t, a, b] ![3, 0, 1, 2] (fun l => by fin_cases l <;> assumption)
+    fun l l' h hp => absurd hp (d3 l l' h)
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons] at E1 E2 E3
+  refine ⟨by rw [x₁, x₂, E1, E2], by rw [y₁, y₂, E3, E2], fun p hp p' hp' hpp => ?_⟩
+  -- the two taxa that share a position are the second and the fourth
+  have d4 : ∀ l l' : Fin 4, l ≠ l' → (![3, 2, 1, 2] : Fin 4 → ℕ) l = ![3, 2, 1, 2] l' →
+      (l = 1 ∧ l' = 3) ∨ (l = 3 ∧ l' = 1) := by
+    decide
+  have E4 := E ![c, p, a, p'] ![3, 2, 1, 2] (fun l => by fin_cases l <;> assumption)
+    fun l l' h hp => by
+      rcases d4 l l' h hp with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact hpp
+      · exact hpp.symm
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons] at E4
+  have hπ := cyclePairSep_pos Ω hN hA.weak (i := 2) (by omega) hp hp' hpp
+  have hπ₂ := cyclePairSep_pos Ω₂ hN₂ hA₂.weak (i := 2) (by rw [hS]; omega)
+    (by rw [hC]; exact hp) (by rw [hC]; exact hp') hpp
+  rw [s₁ p hp p' hp' hpp hπ, s₂ p (by rw [hC]; exact hp) p' (by rw [hC]; exact hp') hpp hπ₂, E4]
+
+/-- The statement of `Snaq.badDiamond1_identifiable`, with the CFs computed on `n` taxa directly
+from the closed form, a simpler argument than the paper's, outside the chain of the paper's
+proofs: with taxa `h, a, b, c` at the positions `0, 1, 2, 3`, `CF(h a | b c) - CF(h b | a c) = x`
+and `CF(h c | a b) - CF(h b | a c) = y` (`Snaq.pcf_hyb_diffs`); a pair `b, b'` of the large
+component gives `CF(b b' | a c) = 1 - (2/3) π` (`Snaq.pcf_pair_mid`). -/
+theorem badDiamond1_identifiable_direct (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : Ω.size = 4)
     (h0 : #(Ω.component 0) = 1) (h1 : #(Ω.component 1) = 1) (h3 : #(Ω.component 3) = 1)
     (h2 : 2 ≤ #(Ω.component 2)) (N₂ : PNet X) (Ω₂ : N₂.Cycle) (hA₂ : A1 N₂)
     (hc : Ω₂.components = Ω.components) (h : SameCFs N N₂) :
@@ -562,10 +680,36 @@ theorem badDiamond1_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : �
 
 /-- **Bad diamond I: `(γ, t₀, t₁)` is not identifiable** (`snaq:parK`, `snaq:paramsN`): every bad
 diamond I under A1 has the quartet CFs of a network of the same shape under A1 with another
-inheritance probability. The witness
-(`Snaq.badDiamond1_notIdentifiable`): `γ' = (γ + X)/2` with `x₁' = 1 - X/γ'` and
-`x₂' = 1 - Y/(1-γ')`, `X = γ(1 - x₁)`, `Y = (1-γ)(1 - x₂)`. -/
+inheritance probability. The witness (`Snaq.badDiamond1_witness`): `γ' = (γ + X)/2` with
+`x₁' = 1 - X/γ'` and `x₂' = 1 - Y/(1-γ')`, `X = γ(1 - x₁)`, `Y = (1-γ)(1 - x₂)`, which keeps
+`X`, `Y` and the separations, so that its CFs on four taxa with at most two in each component are
+those of `N` (`Snaq.badDiamond1_reparam`); the CFs of four taxa with three in one component do not
+see the cycle (`Snaq.notIdentifiable_of_reparam_quartets`). -/
 theorem badDiamond1_not_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : Ω.size = 4)
+    (h0 : #(Ω.component 0) = 1) (h1 : #(Ω.component 1) = 1) (h3 : #(Ω.component 3) = 1)
+    (h2 : 2 ≤ #(Ω.component 2)) :
+    NotIdentifiable N Ω := by
+  have hN := hA.1
+  obtain ⟨g, w', hg, hne, hw', e1, e2⟩ := badDiamond1_witness Ω hA hk
+  have hg1 : (1 : ℝ) - g ≠ 0 := by linarith [hg.2]
+  refine (fun _ : 2 ≤ #(Ω.component 2) => notIdentifiable_of_reparam_quartets Ω hA g hg hne w'
+    (fun _ => 1) hw' (fun _ => one_pos) (lam_one Ω hA).1 (lam_one Ω hA).2
+    fun N₂ Ω₂ hN₂ hc hγ hw hsep x hx_inj pos hpos hmem htwo => ?_) h2
+  rw [hk] at hpos hw hsep
+  refine badDiamond1_reparam N Ω hN N₂ Ω₂ hN₂ hk h0 h1 h3 hc ?_ ?_
+    (fun a ha b hb hab => by rw [hsep 2 (by norm_num) a ha b hb hab, one_mul]) x hx_inj pos
+    hpos hmem htwo
+  · rw [hγ, hw 1 (by norm_num), e1]
+    field_simp [hg.1.ne']
+    ring
+  · rw [hγ, hw 2 (by norm_num), e2]
+    field_simp
+    ring
+
+/-- The statement of `Snaq.badDiamond1_not_identifiable`, with the CFs of the witness computed on
+`n` taxa directly from the closed form, a simpler argument than the paper's, outside the chain of
+the paper's proofs (`Snaq.badDiamond1_notIdentifiable`, `Snaq.pcf_badDiamond1`). -/
+theorem badDiamond1_not_identifiable_direct (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : Ω.size = 4)
     (h0 : #(Ω.component 0) = 1) (h1 : #(Ω.component 1) = 1) (h3 : #(Ω.component 3) = 1)
     (h2 : 2 ≤ #(Ω.component 2)) :
     NotIdentifiable N Ω :=
