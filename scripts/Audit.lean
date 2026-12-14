@@ -235,6 +235,8 @@ import all Snaq.External.AllmanDegnanRhodes2011.Compute
 import all Snaq.External.AllmanDegnanRhodes2011.QuartetTrees
 import all Snaq.External.AllmanDegnanRhodes2011.Score
 import all Snaq.External.AllmanDegnanRhodes2011.Symmetry
+import all Snaq.Figures.Fig1
+import all Snaq.Figures.Semidirected
 import all Snaq.FiveTaxa.BadDiamond5
 import all Snaq.FiveTaxa.FiveTaxonTree
 import all Snaq.FiveTaxa.GoodDiamond5
