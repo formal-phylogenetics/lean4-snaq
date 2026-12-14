@@ -33,7 +33,13 @@ For another parameter vector `(G, X₀, X₁, X₂, P₁, P₂)` with the same `
 `(G, X₁)` satisfies a relation `R₁ = 0` (from `E1, E2, E3`) and a relation `R₂ = 0` (from all
 six); eliminating `X₁` leaves `(g - G) · Lin(G) = 0`, where `Lin` is linear in `G` with root
 `Snaq.goodTriangleGamma` (`Snaq.goodTriangle_resultant`). With `G = g`, `R₁` leaves `X₁ = x₁` in
-`(0, 1)` and the other parameters follow linearly. -/
+`(0, 1)` and the other parameters follow linearly.
+
+With `G = goodTriangleGamma`, the same relations give the other parameter vector
+(`Snaq.goodTriangleInv`), which is a parameter vector near the point `(γ, x₀, x₁, x₂, p₁, p₂) =
+(67/100, 81/100, 69/100, 67/100, 3/4, 17/20)` (`Snaq.goodTrianglePoint`); there it is
+`(72124591/94216300, 51127633/59607100, 57408575/86615628, 15071603/32972700, 165297/226100,
+380817/419500)`. -/
 
 @[expose] public noncomputable section
 
@@ -601,6 +607,364 @@ theorem goodTriangle_R_of_Lin {g x₀ x₁ x₂ G X : ℝ} (hx : x₁ ≠ 0)
   rw [h1, hT, mul_zero, mul_zero, add_zero] at hT'
   exact ⟨h1, (mul_eq_zero.1 hT').resolve_left hx⟩
 
+/-! ### The other parameter vector
+
+From `(g, x₀, x₁, x₂, p₁, p₂)`, the other parameter vector with the same `E1, …, E6`: the
+inheritance probability `G = goodTriangleGamma`, the root `X` of `L₁ X + x₁ L₀`, then `P₁, P₂`
+from `E1, E2`, and `(1 - G)² X₂`, `G² X₀` from `E4` and `E5`, which are linear in them. -/
+
+/-- `e^{-t₀}` of the other parameter vector: the root of `L₁ X + x₁ L₀`. -/
+def goodTriangleInvX (g x₀ x₁ x₂ G : ℝ) : ℝ :=
+  -(x₁ * goodTriangleL0 g x₀ x₁ x₂ G) / goodTriangleL1 g x₀ x₁ x₂ G
+
+/-- `e^{-t₁₀}` of the other parameter vector, from `E1`. -/
+def goodTriangleInvP₁ (g x₁ p₁ G X : ℝ) : ℝ := p₁ * (g + (1 - g) * x₁) / (G + (1 - G) * X)
+
+/-- `e^{-t₁₁}` of the other parameter vector, from `E2`. -/
+def goodTriangleInvP₂ (g x₁ p₂ G X : ℝ) : ℝ := p₂ * ((1 - g) + g * x₁) / ((1 - G) + G * X)
+
+/-- `(1 - G)² X₂` of the other parameter vector, times `A₀ (1 - X)`. -/
+def goodTriangleInvNum (g x₀ x₁ x₂ G X : ℝ) : ℝ :=
+  (g ^ 2 * x₀ + (1 - g) ^ 2 * x₂ + g * (1 - g) * (3 - x₁)) * (g + (1 - g) * x₁) -
+    G * (1 - G) * (1 - X) * (g + (1 - g) * x₁) -
+    (g ^ 2 * x₀ + (1 - g) ^ 2 * x₁ * x₂ + 2 * g * (1 - g)) * (G + (1 - G) * X)
+
+/-- `e^{-t₁}` of the other parameter vector, from `E4` and `E5`. -/
+def goodTriangleInvX₂ (g x₀ x₁ x₂ G X : ℝ) : ℝ :=
+  goodTriangleInvNum g x₀ x₁ x₂ G X / ((g + (1 - g) * x₁) * (1 - X) * (1 - G) ^ 2)
+
+/-- `e^{-t₂}` of the other parameter vector, from `E4` and `E5`. -/
+def goodTriangleInvX₀ (g x₀ x₁ x₂ G X : ℝ) : ℝ :=
+  ((g ^ 2 * x₀ + (1 - g) ^ 2 * x₂ + g * (1 - g) * (3 - x₁) - G * (1 - G) * (3 - X)) *
+      (g + (1 - g) * x₁) * (1 - X) - goodTriangleInvNum g x₀ x₁ x₂ G X) /
+    ((g + (1 - g) * x₁) * (1 - X) * G ^ 2)
+
+/-- **The other parameter vector has the same `E1, …, E6`** when `(G, X)` satisfy `R₁ = R₂ = 0`. -/
+theorem goodTriangle_E_inv {g x₀ x₁ x₂ p₁ p₂ G X : ℝ} (hR1 : goodTriangleR1 g x₁ G X = 0)
+    (hR2 : goodTriangleR2 g x₀ x₁ x₂ G X = 0) (hA : G + (1 - G) * X ≠ 0)
+    (hB : (1 - G) + G * X ≠ 0) (hA₀ : g + (1 - g) * x₁ ≠ 0) (hX : 1 - X ≠ 0) (hG : G ≠ 0)
+    (hG₁ : 1 - G ≠ 0) :
+    threeCycleE G (goodTriangleInvX₀ g x₀ x₁ x₂ G X) X (goodTriangleInvX₂ g x₀ x₁ x₂ G X) 1
+        (goodTriangleInvP₁ g x₁ p₁ G X) (goodTriangleInvP₂ g x₁ p₂ G X) =
+      threeCycleE g x₀ x₁ x₂ 1 p₁ p₂ := by
+  -- `G² X₀ + (1 - G)² X X₂ + 2 G (1 - G)` and `G² X₀ X + (1 - G)² X₂ + 2 G (1 - G)`, times `A₀`
+  have hV : (G ^ 2 * goodTriangleInvX₀ g x₀ x₁ x₂ G X +
+      (1 - G) ^ 2 * X * goodTriangleInvX₂ g x₀ x₁ x₂ G X + 2 * G * (1 - G)) *
+        (g + (1 - g) * x₁) =
+      (g ^ 2 * x₀ + (1 - g) ^ 2 * x₁ * x₂ + 2 * g * (1 - g)) * (G + (1 - G) * X) := by
+    unfold goodTriangleInvX₀ goodTriangleInvX₂ goodTriangleInvNum
+    field_simp
+    ring
+  have hW : (G ^ 2 * goodTriangleInvX₀ g x₀ x₁ x₂ G X * X +
+      (1 - G) ^ 2 * goodTriangleInvX₂ g x₀ x₁ x₂ G X + 2 * G * (1 - G)) *
+        (g + (1 - g) * x₁) =
+      (g ^ 2 * x₀ + (1 - g) ^ 2 * x₂ + g * (1 - g) * (3 - x₁) - G * (1 - G) * (3 - X)) *
+          (1 + X) * (g + (1 - g) * x₁) + 4 * (G * (1 - G)) * (g + (1 - g) * x₁) -
+        (g ^ 2 * x₀ + (1 - g) ^ 2 * x₁ * x₂ + 2 * g * (1 - g)) * (G + (1 - G) * X) := by
+    unfold goodTriangleInvX₀ goodTriangleInvX₂ goodTriangleInvNum
+    field_simp
+    ring
+  refine threeCycleE_eq_iff.2 ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · unfold goodTriangleInvP₁
+    field_simp
+  · unfold goodTriangleInvP₂
+    field_simp
+  · unfold goodTriangleInvP₁ goodTriangleInvP₂
+    field_simp
+    unfold goodTriangleR1 at hR1
+    linear_combination (-(p₁ * p₂)) * hR1
+  · unfold goodTriangleInvX₀ goodTriangleInvX₂ goodTriangleInvNum
+    field_simp
+    ring
+  · unfold goodTriangleInvP₁
+    rw [div_mul_eq_mul_div, div_eq_iff hA]
+    linear_combination p₁ * hV
+  · unfold goodTriangleInvP₂
+    rw [div_mul_eq_mul_div, div_eq_iff hB]
+    have h : ((1 - g) + g * x₁) *
+        (G ^ 2 * goodTriangleInvX₀ g x₀ x₁ x₂ G X * X +
+          (1 - G) ^ 2 * goodTriangleInvX₂ g x₀ x₁ x₂ G X + 2 * G * (1 - G)) *
+          (g + (1 - g) * x₁) =
+        (g ^ 2 * x₀ * x₁ + (1 - g) ^ 2 * x₂ + 2 * g * (1 - g)) * ((1 - G) + G * X) *
+          (g + (1 - g) * x₁) := by
+      rw [mul_assoc, hW]
+      unfold goodTriangleR2 at hR2
+      linear_combination (-1) * hR2
+    have h' := mul_right_cancel₀ hA₀ h
+    linear_combination p₂ * h'
+
+/-- The inheritance probability of the other parameter vector of `θ`. -/
+def goodTriangleInvGamma (θ : Fin 6 → ℝ) : ℝ :=
+  goodTriangleGamma (θ 0) (exp (-θ 3)) (exp (-θ 1)) (exp (-θ 2))
+
+/-- `e^{-t₀}` of the other parameter vector of `θ`. -/
+def goodTriangleInvT (θ : Fin 6 → ℝ) : ℝ :=
+  goodTriangleInvX (θ 0) (exp (-θ 3)) (exp (-θ 1)) (exp (-θ 2)) (goodTriangleInvGamma θ)
+
+/-- **The other parameter vector of the good triangle with `t₁₂ = 0`**, with the quartet CFs of `θ`
+where it is a parameter vector (`Snaq.goodTriangle_inv_spec`). -/
+def goodTriangleInv (θ : Fin 6 → ℝ) : Fin 6 → ℝ :=
+  ![goodTriangleInvGamma θ, -log (goodTriangleInvT θ),
+    -log (goodTriangleInvX₂ (θ 0) (exp (-θ 3)) (exp (-θ 1)) (exp (-θ 2)) (goodTriangleInvGamma θ)
+      (goodTriangleInvT θ)),
+    -log (goodTriangleInvX₀ (θ 0) (exp (-θ 3)) (exp (-θ 1)) (exp (-θ 2)) (goodTriangleInvGamma θ)
+      (goodTriangleInvT θ)),
+    -log (goodTriangleInvP₁ (θ 0) (exp (-θ 1)) (exp (-θ 4)) (goodTriangleInvGamma θ)
+      (goodTriangleInvT θ)),
+    -log (goodTriangleInvP₂ (θ 0) (exp (-θ 1)) (exp (-θ 5)) (goodTriangleInvGamma θ)
+      (goodTriangleInvT θ))]
+
+/-- **The other parameter vector has the quartet CFs of `θ`** and is a parameter vector, when its
+coordinates `G` and `e^{-t}` lie in `(0, 1)` and `goodTriangleDen`, `L₁` do not vanish. -/
+theorem goodTriangle_inv_spec {θ : Fin 6 → ℝ} (hθ : GoodTriangleParam θ)
+    (hD : goodTriangleDen (θ 0) (exp (-θ 3)) (exp (-θ 1)) (exp (-θ 2)) ≠ 0)
+    (hL : goodTriangleL1 (θ 0) (exp (-θ 3)) (exp (-θ 1)) (exp (-θ 2)) (goodTriangleInvGamma θ) ≠ 0)
+    (hG : goodTriangleInvGamma θ ∈ Set.Ioo 0 1) (hT : goodTriangleInvT θ ∈ Set.Ioo 0 1)
+    (hX₂ : goodTriangleInvX₂ (θ 0) (exp (-θ 3)) (exp (-θ 1)) (exp (-θ 2)) (goodTriangleInvGamma θ)
+      (goodTriangleInvT θ) ∈ Set.Ioo 0 1)
+    (hX₀ : goodTriangleInvX₀ (θ 0) (exp (-θ 3)) (exp (-θ 1)) (exp (-θ 2)) (goodTriangleInvGamma θ)
+      (goodTriangleInvT θ) ∈ Set.Ioo 0 1)
+    (hP₁ : goodTriangleInvP₁ (θ 0) (exp (-θ 1)) (exp (-θ 4)) (goodTriangleInvGamma θ)
+      (goodTriangleInvT θ) ∈ Set.Ioo 0 1)
+    (hP₂ : goodTriangleInvP₂ (θ 0) (exp (-θ 1)) (exp (-θ 5)) (goodTriangleInvGamma θ)
+      (goodTriangleInvT θ) ∈ Set.Ioo 0 1) :
+    GoodTriangleParam (goodTriangleInv θ) ∧
+      SameCFs (goodTriangle6 θ 0) (goodTriangle6 (goodTriangleInv θ) 0) := by
+  have hneg : ∀ y : ℝ, y ∈ Set.Ioo 0 1 → 0 < -log y := fun y hy => neg_pos.2 (log_neg hy.1 hy.2)
+  refine ⟨⟨hG.2, fun i => ?_⟩, (goodTriangle_sameCFs_iff θ _).2 ?_⟩
+  · fin_cases i
+    · exact hG.1
+    · exact hneg _ hT
+    · exact hneg _ hX₂
+    · exact hneg _ hX₀
+    · exact hneg _ hP₁
+    · exact hneg _ hP₂
+  have hE : goodTriangleE (goodTriangleInv θ) =
+      threeCycleE (goodTriangleInvGamma θ)
+        (goodTriangleInvX₀ (θ 0) (exp (-θ 3)) (exp (-θ 1)) (exp (-θ 2)) (goodTriangleInvGamma θ)
+          (goodTriangleInvT θ)) (goodTriangleInvT θ)
+        (goodTriangleInvX₂ (θ 0) (exp (-θ 3)) (exp (-θ 1)) (exp (-θ 2)) (goodTriangleInvGamma θ)
+          (goodTriangleInvT θ)) 1
+        (goodTriangleInvP₁ (θ 0) (exp (-θ 1)) (exp (-θ 4)) (goodTriangleInvGamma θ)
+          (goodTriangleInvT θ))
+        (goodTriangleInvP₂ (θ 0) (exp (-θ 1)) (exp (-θ 5)) (goodTriangleInvGamma θ)
+          (goodTriangleInvT θ)) := by
+    simp only [goodTriangleE, goodTriangleInv, Matrix.cons_val, neg_neg]
+    rw [exp_log hT.1, exp_log hX₂.1, exp_log hX₀.1, exp_log hP₁.1, exp_log hP₂.1]
+  rw [hE]
+  have hg0 : 0 < θ 0 := hθ.2 0
+  have hg1 : θ 0 < 1 := hθ.1
+  have hx : 0 < exp (-θ 1) := exp_pos _
+  have hLin : goodTriangleLin (θ 0) (exp (-θ 3)) (exp (-θ 1)) (exp (-θ 2))
+      (goodTriangleInvGamma θ) = 0 := by
+    unfold goodTriangleLin goodTriangleInvGamma goodTriangleGamma
+    field_simp
+    ring
+  have hTeq : goodTriangleL1 (θ 0) (exp (-θ 3)) (exp (-θ 1)) (exp (-θ 2)) (goodTriangleInvGamma θ) *
+      goodTriangleInvT θ + exp (-θ 1) *
+        goodTriangleL0 (θ 0) (exp (-θ 3)) (exp (-θ 1)) (exp (-θ 2)) (goodTriangleInvGamma θ) =
+      0 := by
+    unfold goodTriangleInvT goodTriangleInvX
+    field_simp
+    ring
+  obtain ⟨hR1, hR2⟩ := goodTriangle_R_of_Lin hx.ne' hL hLin hTeq
+  have hT0 := hT.1
+  have hT1 := hT.2
+  have hG0 := hG.1
+  have hG1 := hG.2
+  exact goodTriangle_E_inv hR1 hR2 (by nlinarith) (by nlinarith) (by nlinarith) (by linarith)
+    hG0.ne' (by linarith)
+
+/-! ### Near the point `(67/100, 81/100, 69/100, 67/100, 3/4, 17/20)` -/
+
+/-- The parameter vector with `(γ, e^{-t₂}, e^{-t₀}, e^{-t₁}, e^{-t₁₀}, e^{-t₁₁}) =
+(67/100, 81/100, 69/100, 67/100, 3/4, 17/20)`, in the coordinates `θ` of `Snaq.goodTriangle6`. -/
+def goodTrianglePoint : Fin 6 → ℝ :=
+  ![67 / 100, -log (69 / 100), -log (67 / 100), -log (81 / 100), -log (3 / 4), -log (17 / 20)]
+
+/-- A ratio of continuous functions is continuous where the denominator does not vanish. -/
+private theorem continuousAt_ratio {α : Type*} [TopologicalSpace α] {n d : α → ℝ} {a : α}
+    (hn : Continuous n) (hd : Continuous d) (h : d a ≠ 0) :
+    ContinuousAt (fun x => n x / d x) a :=
+  hn.continuousAt.div₀ hd.continuousAt h
+
+/-- `θ ↦ g (θ, G θ)` is continuous at `θ₀` if `g` and `G` are. -/
+private theorem continuousAt_comp_pair {g : (Fin 6 → ℝ) × ℝ → ℝ} {G : (Fin 6 → ℝ) → ℝ}
+    {θ₀ : Fin 6 → ℝ} (hg : ContinuousAt g (θ₀, G θ₀)) (hG : ContinuousAt G θ₀) :
+    ContinuousAt (fun θ => g (θ, G θ)) θ₀ :=
+  ContinuousAt.comp' (f := fun θ => (θ, G θ)) hg (continuousAt_id.prodMk hG)
+
+/-- `θ ↦ g (θ, G θ, T θ)` is continuous at `θ₀` if `g`, `G` and `T` are. -/
+private theorem continuousAt_comp_triple {g : (Fin 6 → ℝ) × ℝ × ℝ → ℝ} {G T : (Fin 6 → ℝ) → ℝ}
+    {θ₀ : Fin 6 → ℝ} (hg : ContinuousAt g (θ₀, G θ₀, T θ₀)) (hG : ContinuousAt G θ₀)
+    (hT : ContinuousAt T θ₀) : ContinuousAt (fun θ => g (θ, G θ, T θ)) θ₀ :=
+  ContinuousAt.comp' (f := fun θ => (θ, G θ, T θ)) hg (continuousAt_id.prodMk (hG.prodMk hT))
+
+/-- **Near `Snaq.goodTrianglePoint`, the other parameter vector is a parameter vector with the same
+quartet CFs and another inheritance probability.** At the point itself it is
+`(72124591/94216300, 51127633/59607100, 57408575/86615628, 15071603/32972700, 165297/226100,
+380817/419500)` in the coordinates `(γ, e^{-t₂}, e^{-t₀}, e^{-t₁}, e^{-t₁₀}, e^{-t₁₁})`. -/
+theorem goodTriangle_eventually_inv :
+    ∀ᶠ θ in nhds goodTrianglePoint, GoodTriangleParam θ ∧ goodTriangleInv θ ≠ θ ∧
+      GoodTriangleParam (goodTriangleInv θ) ∧
+      SameCFs (goodTriangle6 θ 0) (goodTriangle6 (goodTriangleInv θ) 0) := by
+  set θ₀ := goodTrianglePoint
+  have hexp : ∀ r : ℝ, 0 < r → exp (-(-log r)) = r := fun r hr => by rw [neg_neg, exp_log hr]
+  have p0 : θ₀ 0 = 67 / 100 := rfl
+  have p1 : exp (-θ₀ 1) = 69 / 100 := hexp _ (by norm_num)
+  have p2 : exp (-θ₀ 2) = 67 / 100 := hexp _ (by norm_num)
+  have p3 : exp (-θ₀ 3) = 81 / 100 := hexp _ (by norm_num)
+  have p4 : exp (-θ₀ 4) = 3 / 4 := hexp _ (by norm_num)
+  have p5 : exp (-θ₀ 5) = 17 / 20 := hexp _ (by norm_num)
+  have hpos : ∀ i, 0 < θ₀ i := by
+    have hl : ∀ r : ℝ, 0 < r → r < 1 → 0 < -log r := fun r h0 h1 => neg_pos.2 (log_neg h0 h1)
+    intro i
+    fin_cases i
+    · show (0 : ℝ) < 67 / 100
+      norm_num
+    · exact hl _ (by norm_num) (by norm_num)
+    · exact hl _ (by norm_num) (by norm_num)
+    · exact hl _ (by norm_num) (by norm_num)
+    · exact hl _ (by norm_num) (by norm_num)
+    · exact hl _ (by norm_num) (by norm_num)
+  -- the values at the point
+  have hDv : goodTriangleDen (θ₀ 0) (exp (-θ₀ 3)) (exp (-θ₀ 1)) (exp (-θ₀ 2)) =
+      53703291 / 2500000000 := by
+    rw [p0, p1, p2, p3]
+    norm_num [goodTriangleDen]
+  have hGv : goodTriangleInvGamma θ₀ = 72124591 / 94216300 := by
+    unfold goodTriangleInvGamma goodTriangleGamma
+    rw [hDv, p0, p1, p2, p3]
+    norm_num
+  have hLv : goodTriangleL1 (θ₀ 0) (exp (-θ₀ 3)) (exp (-θ₀ 1)) (exp (-θ₀ 2))
+      (goodTriangleInvGamma θ₀) = -48295856439171 / 471081500000000 := by
+    rw [hGv, p0, p1, p2, p3]
+    norm_num [goodTriangleL1]
+  have hTv : goodTriangleInvT θ₀ = 57408575 / 86615628 := by
+    unfold goodTriangleInvT goodTriangleInvX
+    rw [hLv, hGv, p0, p1, p2, p3]
+    norm_num [goodTriangleL0]
+  have hAv : goodTriangleInvGamma θ₀ + (1 - goodTriangleInvGamma θ₀) * goodTriangleInvT θ₀ ≠ 0 := by
+    rw [hGv, hTv]
+    norm_num
+  have hBv : (1 - goodTriangleInvGamma θ₀) + goodTriangleInvGamma θ₀ * goodTriangleInvT θ₀ ≠ 0 := by
+    rw [hGv, hTv]
+    norm_num
+  have hX₂v : goodTriangleInvX₂ (θ₀ 0) (exp (-θ₀ 3)) (exp (-θ₀ 1)) (exp (-θ₀ 2))
+      (goodTriangleInvGamma θ₀) (goodTriangleInvT θ₀) = 15071603 / 32972700 := by
+    unfold goodTriangleInvX₂ goodTriangleInvNum
+    rw [hTv, hGv, p0, p1, p2, p3]
+    norm_num
+  have hX₀v : goodTriangleInvX₀ (θ₀ 0) (exp (-θ₀ 3)) (exp (-θ₀ 1)) (exp (-θ₀ 2))
+      (goodTriangleInvGamma θ₀) (goodTriangleInvT θ₀) = 51127633 / 59607100 := by
+    unfold goodTriangleInvX₀ goodTriangleInvNum
+    rw [hTv, hGv, p0, p1, p2, p3]
+    norm_num
+  have hP₁v : goodTriangleInvP₁ (θ₀ 0) (exp (-θ₀ 1)) (exp (-θ₀ 4)) (goodTriangleInvGamma θ₀)
+      (goodTriangleInvT θ₀) = 165297 / 226100 := by
+    unfold goodTriangleInvP₁
+    rw [hTv, hGv, p0, p1, p4]
+    norm_num
+  have hP₂v : goodTriangleInvP₂ (θ₀ 0) (exp (-θ₀ 1)) (exp (-θ₀ 5)) (goodTriangleInvGamma θ₀)
+      (goodTriangleInvT θ₀) = 380817 / 419500 := by
+    unfold goodTriangleInvP₂
+    rw [hTv, hGv, p0, p1, p5]
+    norm_num
+  -- continuity at the point
+  have hcD : Continuous fun θ : Fin 6 → ℝ =>
+      goodTriangleDen (θ 0) (exp (-θ 3)) (exp (-θ 1)) (exp (-θ 2)) := by
+    unfold goodTriangleDen
+    fun_prop
+  have hcG : ContinuousAt goodTriangleInvGamma θ₀ := by
+    unfold goodTriangleInvGamma goodTriangleGamma
+    exact continuousAt_ratio (by fun_prop) hcD (by rw [hDv]; norm_num)
+  have hcL : ContinuousAt (fun θ => goodTriangleL1 (θ 0) (exp (-θ 3)) (exp (-θ 1)) (exp (-θ 2))
+      (goodTriangleInvGamma θ)) θ₀ := by
+    have hc : Continuous fun q : (Fin 6 → ℝ) × ℝ =>
+        goodTriangleL1 (q.1 0) (exp (-q.1 3)) (exp (-q.1 1)) (exp (-q.1 2)) q.2 := by
+      unfold goodTriangleL1
+      fun_prop
+    exact continuousAt_comp_pair (g := fun q : (Fin 6 → ℝ) × ℝ =>
+      goodTriangleL1 (q.1 0) (exp (-q.1 3)) (exp (-q.1 1)) (exp (-q.1 2)) q.2) hc.continuousAt hcG
+  have hcT : ContinuousAt goodTriangleInvT θ₀ := by
+    unfold goodTriangleInvT goodTriangleInvX
+    exact continuousAt_comp_pair (continuousAt_ratio
+      (n := fun q : (Fin 6 → ℝ) × ℝ =>
+        -(exp (-q.1 1) * goodTriangleL0 (q.1 0) (exp (-q.1 3)) (exp (-q.1 1)) (exp (-q.1 2)) q.2))
+      (d := fun q : (Fin 6 → ℝ) × ℝ =>
+        goodTriangleL1 (q.1 0) (exp (-q.1 3)) (exp (-q.1 1)) (exp (-q.1 2)) q.2)
+      (by unfold goodTriangleL0; fun_prop) (by unfold goodTriangleL1; fun_prop)
+      (a := (θ₀, goodTriangleInvGamma θ₀)) (by simp only; rw [hLv]; norm_num)) hcG
+  have hcX₂ : ContinuousAt (fun θ => goodTriangleInvX₂ (θ 0) (exp (-θ 3)) (exp (-θ 1))
+      (exp (-θ 2)) (goodTriangleInvGamma θ) (goodTriangleInvT θ)) θ₀ := by
+    unfold goodTriangleInvX₂
+    exact continuousAt_comp_triple (continuousAt_ratio
+      (n := fun q : (Fin 6 → ℝ) × ℝ × ℝ =>
+        goodTriangleInvNum (q.1 0) (exp (-q.1 3)) (exp (-q.1 1)) (exp (-q.1 2)) q.2.1 q.2.2)
+      (d := fun q : (Fin 6 → ℝ) × ℝ × ℝ =>
+        (q.1 0 + (1 - q.1 0) * exp (-q.1 1)) * (1 - q.2.2) * (1 - q.2.1) ^ 2)
+      (by unfold goodTriangleInvNum; fun_prop) (by fun_prop)
+      (a := (θ₀, goodTriangleInvGamma θ₀, goodTriangleInvT θ₀))
+      (by simp only; rw [hGv, hTv, p0, p1]; norm_num)) hcG hcT
+  have hcX₀ : ContinuousAt (fun θ => goodTriangleInvX₀ (θ 0) (exp (-θ 3)) (exp (-θ 1))
+      (exp (-θ 2)) (goodTriangleInvGamma θ) (goodTriangleInvT θ)) θ₀ := by
+    unfold goodTriangleInvX₀
+    exact continuousAt_comp_triple (continuousAt_ratio
+      (n := fun q : (Fin 6 → ℝ) × ℝ × ℝ =>
+        ((q.1 0) ^ 2 * exp (-q.1 3) + (1 - q.1 0) ^ 2 * exp (-q.1 2) +
+            q.1 0 * (1 - q.1 0) * (3 - exp (-q.1 1)) - q.2.1 * (1 - q.2.1) * (3 - q.2.2)) *
+          (q.1 0 + (1 - q.1 0) * exp (-q.1 1)) * (1 - q.2.2) -
+          goodTriangleInvNum (q.1 0) (exp (-q.1 3)) (exp (-q.1 1)) (exp (-q.1 2)) q.2.1 q.2.2)
+      (d := fun q : (Fin 6 → ℝ) × ℝ × ℝ =>
+        (q.1 0 + (1 - q.1 0) * exp (-q.1 1)) * (1 - q.2.2) * q.2.1 ^ 2)
+      (by unfold goodTriangleInvNum; fun_prop) (by fun_prop)
+      (a := (θ₀, goodTriangleInvGamma θ₀, goodTriangleInvT θ₀))
+      (by simp only; rw [hGv, hTv, p0, p1]; norm_num)) hcG hcT
+  have hcP₁ : ContinuousAt (fun θ => goodTriangleInvP₁ (θ 0) (exp (-θ 1)) (exp (-θ 4))
+      (goodTriangleInvGamma θ) (goodTriangleInvT θ)) θ₀ := by
+    unfold goodTriangleInvP₁
+    exact continuousAt_comp_triple (continuousAt_ratio
+      (n := fun q : (Fin 6 → ℝ) × ℝ × ℝ =>
+        exp (-q.1 4) * (q.1 0 + (1 - q.1 0) * exp (-q.1 1)))
+      (d := fun q : (Fin 6 → ℝ) × ℝ × ℝ => q.2.1 + (1 - q.2.1) * q.2.2)
+      (by fun_prop) (by fun_prop) (a := (θ₀, goodTriangleInvGamma θ₀, goodTriangleInvT θ₀))
+      hAv) hcG hcT
+  have hcP₂ : ContinuousAt (fun θ => goodTriangleInvP₂ (θ 0) (exp (-θ 1)) (exp (-θ 5))
+      (goodTriangleInvGamma θ) (goodTriangleInvT θ)) θ₀ := by
+    unfold goodTriangleInvP₂
+    exact continuousAt_comp_triple (continuousAt_ratio
+      (n := fun q : (Fin 6 → ℝ) × ℝ × ℝ =>
+        exp (-q.1 5) * ((1 - q.1 0) + q.1 0 * exp (-q.1 1)))
+      (d := fun q : (Fin 6 → ℝ) × ℝ × ℝ => (1 - q.2.1) + q.2.1 * q.2.2)
+      (by fun_prop) (by fun_prop) (a := (θ₀, goodTriangleInvGamma θ₀, goodTriangleInvT θ₀))
+      hBv) hcG hcT
+  -- the conditions hold near the point
+  have hIoo : ∀ {f : (Fin 6 → ℝ) → ℝ} {v : ℝ}, ContinuousAt f θ₀ → f θ₀ = v → 0 < v → v < 1 →
+      ∀ᶠ θ in nhds θ₀, f θ ∈ Set.Ioo 0 1 := fun hf hv h0 h1 =>
+    hf.eventually_mem (Ioo_mem_nhds (hv ▸ h0) (hv ▸ h1))
+  have ev0 : ∀ᶠ θ in nhds θ₀, θ 0 < 1 :=
+    (continuous_apply 0).continuousAt.eventually_mem (Iio_mem_nhds (by rw [p0]; norm_num))
+  have evi : ∀ᶠ θ in nhds θ₀, ∀ i, 0 < θ i :=
+    Filter.eventually_all.2 fun i =>
+      (continuous_apply i).continuousAt.eventually_mem (Ioi_mem_nhds (hpos i))
+  have evD := hcD.continuousAt.eventually_ne (by rw [hDv]; norm_num : goodTriangleDen (θ₀ 0)
+    (exp (-θ₀ 3)) (exp (-θ₀ 1)) (exp (-θ₀ 2)) ≠ 0)
+  have evL := hcL.eventually_ne (by rw [hLv]; norm_num : goodTriangleL1 (θ₀ 0) (exp (-θ₀ 3))
+    (exp (-θ₀ 1)) (exp (-θ₀ 2)) (goodTriangleInvGamma θ₀) ≠ 0)
+  have evne := (hcG.sub (continuous_apply 0).continuousAt).eventually_ne
+    (by rw [hGv, p0]; norm_num : goodTriangleInvGamma θ₀ - θ₀ 0 ≠ 0)
+  filter_upwards [ev0, evi, evD, evL, evne, hIoo hcG hGv (by norm_num) (by norm_num),
+    hIoo hcT hTv (by norm_num) (by norm_num), hIoo hcX₂ hX₂v (by norm_num) (by norm_num),
+    hIoo hcX₀ hX₀v (by norm_num) (by norm_num), hIoo hcP₁ hP₁v (by norm_num) (by norm_num),
+    hIoo hcP₂ hP₂v (by norm_num) (by norm_num)] with θ h0 hi hD hL hne hG hT hX₂ hX₀ hP₁ hP₂
+  have hθ : GoodTriangleParam θ := ⟨h0, hi⟩
+  obtain ⟨hθ', hs⟩ := goodTriangle_inv_spec hθ hD hL hG hT hX₂ hX₀ hP₁ hP₂
+  refine ⟨hθ, fun h => hne ?_, hθ', hs⟩
+  have := congrFun h 0
+  simp only [goodTriangleInv, Matrix.cons_val_zero] at this
+  rw [Pi.sub_apply, this, sub_self]
+
+
 /-! ### Not identifiable, and 2-to-1 -/
 
 /-- **E5: with `t₁₂ = 0` the six other parameters of a good triangle are not identifiable**
@@ -609,11 +973,19 @@ identifiable" and the caption of Fig. 5, in the main text's sense of generic ide
 uniqueness off a set of measure zero, l. 612-615): on a nonempty open set of parameters, another
 parameter vector gives the same quartet CFs. S1 Text, §3.1, takes finitely many solutions to mean
 generic identifiability (E11); in that sense its "6 of them are identifiable if the remaining
-parameter is known" (§3.2) holds, the map being 2-to-1 (`Snaq.goodTriangle_two_to_one`). -/
+parameter is known" (§3.2) holds, the map being 2-to-1 (`Snaq.goodTriangle_two_to_one`). The paper
+gives no argument for its claim, and the proof is this formalization's own: near
+`Snaq.goodTrianglePoint`, `Snaq.goodTriangleInv θ` is another parameter vector with the quartet CFs
+of `θ` (`Snaq.goodTriangle_eventually_inv`). -/
 theorem goodTriangle_not_identifiable :
     ∃ U : Set (Fin 6 → ℝ), IsOpen U ∧ U.Nonempty ∧ ∀ θ ∈ U, GoodTriangleParam θ ∧
       ∃ θ', θ' ≠ θ ∧ GoodTriangleParam θ' ∧ SameCFs (goodTriangle6 θ 0) (goodTriangle6 θ' 0) := by
-  sorry
+  refine ⟨interior {θ | GoodTriangleParam θ ∧ ∃ θ', θ' ≠ θ ∧ GoodTriangleParam θ' ∧
+      SameCFs (goodTriangle6 θ 0) (goodTriangle6 θ' 0)}, isOpen_interior, ⟨goodTrianglePoint, ?_⟩,
+    fun θ hθ => interior_subset hθ⟩
+  rw [mem_interior_iff_mem_nhds]
+  filter_upwards [goodTriangle_eventually_inv] with θ ⟨hθ, hne, hθ', hs⟩
+  exact ⟨hθ, goodTriangleInv θ, hne, hθ', hs⟩
 
 /-- **The good triangle with `t₁₂ = 0` is 2-to-1** (`snaq:practical`, the corrected statement;
 Allman, Baños, Garrote-López and Rhodes 2024, §6, "our computations (not shown) indicate that this
