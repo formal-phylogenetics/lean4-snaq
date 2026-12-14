@@ -337,6 +337,9 @@ import all Phylogenetics.Tree.Splice
 import all Phylogenetics.Tree.Splits
 import all Phylogenetics.Tree.SplitsEquivalence
 import all Phylogenetics.Tree.XTree
+import all Snaq.Bridge.Cycles
+import all Snaq.Bridge.Identifiability
+import all Snaq.Bridge.Statements
 import all Snaq.Components.Arms
 import all Snaq.Components.Context
 import all Snaq.Components.Cover
@@ -554,28 +557,24 @@ meta def paperResults : List (String × Name) :=
 meta def solutionResults : List Name :=
   [``SnaqChallenge.quartetTree_quartetCF_all,
    ``SnaqChallenge.network1_quartetCF,
-   ``SnaqChallenge.network2_quartetCF,
    ``SnaqChallenge.network3_quartetCF,
-   ``SnaqChallenge.network4_quartetCF,
-   ``SnaqChallenge.network5_quartetCF,
-   ``SnaqChallenge.subnetwork1,
-   ``SnaqChallenge.subnetwork2,
-   ``SnaqChallenge.subnetwork3,
-   ``SnaqChallenge.subnetwork4,
-   ``SnaqChallenge.network2_treelike,
-   ``SnaqChallenge.network4_treelike,
-   ``SnaqChallenge.network5_treelike,
-   ``SnaqChallenge.network1_treelike_iff,
    ``SnaqChallenge.network1_not_treelike,
-   ``SnaqChallenge.network3_detectable,
-   ``SnaqChallenge.diamond4_indistinguishable,
-   ``SnaqChallenge.diamond4_x_identifiable,
-   ``SnaqChallenge.diamond4_not_identifiable,
-   ``SnaqChallenge.badDiamond5_ne_fiveTaxonTree,
-   ``SnaqChallenge.badDiamond5_reparam_identifiable,
-   ``SnaqChallenge.badDiamond5_not_identifiable,
-   ``SnaqChallenge.goodDiamond5_ne_badDiamond5,
-   ``SnaqChallenge.threeCycle5_not_identifiable]
+   ``SnaqChallenge.twoCycle_not_detectable,
+   ``SnaqChallenge.threeCycle_hybridSingle_not_detectable,
+   ``SnaqChallenge.threeCycle_hybridLarge_detectable,
+   ``SnaqChallenge.threeCycle_detectable,
+   ``SnaqChallenge.cycle_detectable,
+   ``SnaqChallenge.cycle_identifiable,
+   ``SnaqChallenge.fourCycle_identifiable,
+   ``SnaqChallenge.threeCycle_not_identifiable,
+   ``SnaqChallenge.badDiamond1_not_identifiable,
+   ``SnaqChallenge.badDiamond2_not_identifiable,
+   ``SnaqChallenge.goodTriangle_not_identifiable,
+   ``SnaqChallenge.network1_cycle,
+   ``SnaqChallenge.network3_cycle,
+   ``SnaqChallenge.goodTriangle6_cycle,
+   ``SnaqChallenge.network3_A1_iff,
+   ``SnaqChallenge.pairSep_tree]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

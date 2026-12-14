@@ -11,21 +11,29 @@ public import Mathlib.Topology.Instances.Matrix
 
 The definitions that the Challenge states its theorems with, between the markers of
 `scripts/sync_challenge_defs.py`, which copies them word for word into the Challenge,
-`palomar/Snaq/Challenge.lean`
-(formalize-math-paper, `references/palomar.md`, Section 2).
+`palomar/Snaq/Challenge.lean` (formalize-math-paper, `references/palomar.md`, Section 2), and after
+the markers the library's other networks of the paper.
 
 This module imports exactly what the Challenge imports: Lean, Mathlib, and nothing from this
 project, from `Phylogenetics` or from any other repository of the collection. The library proves
-that these definitions agree with those of `Phylogenetics` that it uses (`Snaq.Model`).
+that these definitions agree with those of `Phylogenetics` and of its own modules that it uses
+(`Snaq.Model`, `Snaq.Bridge.Cycles`, `Snaq.Bridge.Identifiability`).
 
 * The network multispecies coalescent with independent inheritance on rooted binary level-1
   networks, described recursively from the root (`Snaq.Net`, `Snaq.Side`), and the quartet
-  concordance factors (`Snaq.Net.quartetCF`). They are those of `Phylogenetics`
-  (`Phylogenetics.Net.quartetCF`), restated in Mathlib's vocabulary.
-* The 4-taxon networks of the paper with one hybridization (S1 Text, §1.1, Networks 1-5;
-  `Snaq.network1`, …, `Snaq.network5`), the main text's examples (Fig 2, Fig 3) and the quartet
-  tree, each as the family of its rooted networks: one for every edge on which the root can be
-  placed and every point of that edge. -/
+  concordance factors (`Snaq.Net.quartetCF`), those of `Phylogenetics` restated in Mathlib's
+  vocabulary.
+* Networks 1 and 3 of S1 Text, §1.1, and the quartet trees, each as the family of its rooted
+  networks: one for every edge on which the root can be placed and every point of that edge.
+* The cycles of a network and their components (`Snaq.Net.Cycle`), the assumption A1 and the
+  detectable and identifiable hybridizations (`Snaq.Net.A1`, `Snaq.Net.Detectable`,
+  `Snaq.Net.NotIdentifiable`), the separations of pairs of taxa (`Snaq.Net.Cycle.pairSep`) and the
+  good triangle (`Snaq.Net.goodTriangle6`). The library states them on the networks of
+  `Phylogenetics` (`Snaq.A1`, `Snaq.Detectable`, `Snaq.cyclePairSep`, …); here they are restated on
+  `Snaq.Net`, in the namespaces `Snaq.Net` and `Snaq.Net.Cycle`.
+* After the markers: Networks 2, 4 and 5 of S1 Text, §1.1, the diamonds of Fig. 4 on four taxa,
+  the 5-taxon networks of S1 Text, §2.1, and the vectors of quartet CFs `Snaq.Net.cfTriple` and
+  `Snaq.Net.cf15`. -/
 
 @[expose] public noncomputable section
 
@@ -150,23 +158,6 @@ def Net.geneTreeDist (N : Net X) (s : L → X) : Finset (Finset L) → ℝ :=
 def Net.quartetCF (N : Net X) (a b c e : X) : ℝ :=
   ∑ G, if ({0, 1} : Finset (Fin 4)) ∈ unroot G then N.geneTreeDist ![a, b, c, e] G else 0
 
-/-- The quartet CFs of the three splits of the taxa `0, 1, 2, 3` (`A, B, C, D`):
-`(CF_{AB|CD}, CF_{AC|BD}, CF_{AD|BC})`. -/
-def Net.cfTriple (N : Net (Fin 4)) : ℝ × ℝ × ℝ :=
-  (N.quartetCF 0 1 2 3, N.quartetCF 0 2 1 3, N.quartetCF 0 3 1 2)
-
-/-- The quartets of the taxa `0, …, 4` (`A, …, E`) in the order of S1 Text, §3.1:
-`ABCD: AB|CD, AD|BC, AC|BD`; `ABCE: AB|CE, AE|BC, AC|BE`; `ACDE: AC|DE, AD|CE, AE|CD`;
-`BCDE: BC|DE, BD|CE, BE|CD`; `ABDE: AB|DE, AD|BE, AE|BD`. The quartet `(a, b, c, e)` is `ab|ce`. -/
-def quartets15 : Fin 15 → Fin 5 × Fin 5 × Fin 5 × Fin 5 :=
-  ![(0, 1, 2, 3), (0, 3, 1, 2), (0, 2, 1, 3), (0, 1, 2, 4), (0, 4, 1, 2), (0, 2, 1, 4),
-    (0, 2, 3, 4), (0, 3, 2, 4), (0, 4, 2, 3), (1, 2, 3, 4), (1, 3, 2, 4), (1, 4, 2, 3),
-    (0, 1, 3, 4), (0, 3, 1, 4), (0, 4, 1, 3)]
-
-/-- The quartet CFs `c₁, …, c₁₅` of the taxa `0, …, 4`, in the order of `quartets15`. -/
-def Net.cf15 (N : Net (Fin 5)) (i : Fin 15) : ℝ :=
-  N.quartetCF (quartets15 i).1 (quartets15 i).2.1 (quartets15 i).2.2.1 (quartets15 i).2.2.2
-
 end Coalescent
 
 /-! ### The 4-taxon networks of the paper
@@ -208,43 +199,6 @@ def network1 (r : Root1) (s γ t₁ t₂ t₃ t₄ : ℝ) (p : Fin 4 → ℝ) : 
       (.cycle γ (.node t₃ (p 3) (.leaf 3) (.hyb t₄)) (.hyb t₂) t₁ AB)
   | .pendantD => .tree s (.leaf 3) (p 3 - s)
       (.cycle γ (.hyb t₄) (.node t₃ (p 2) (.leaf 2) (.hyb t₂)) t₁ AB)
-
-/-- The edges of Network 2 that can hold the root. -/
-inductive Root2
-  /-- the pendant edge of `A`, at distance `s` from `A` -/
-  | pendantA
-  /-- the pendant edge of `B`, at distance `s` from `B` -/
-  | pendantB
-  /-- the internal edge `t₁`, at distance `s` from the node of the cherry `AB` -/
-  | internal
-  /-- the tree edge `t₂` of the cycle, at distance `s` from the node `v` -/
-  | cycleEdge
-  /-- the pendant edge of `C`, at distance `s` from `C` -/
-  | pendantC
-  /-- the major hybrid edge (length `ℓ₁`), at distance `s` from the hybrid node -/
-  | major
-  /-- the minor hybrid edge (length `ℓ₂`), at distance `s` from the hybrid node -/
-  | minor
-
-/-- **Network 2** (S1 Text, §1.1): a 3-cycle whose hybrid node is the parent of `D`. The cherry
-`AB` hangs from the node `v` (internal edge `t₁`); `v` is the major parent of the hybrid node
-(hybrid edge `ℓ₁`, inheritance `1 - γ`) and is joined by the edge `t₂` to the node `w` of `C`, the
-minor parent (hybrid edge `ℓ₂`, inheritance `γ`). -/
-def network2 (r : Root2) (s γ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p : Fin 4 → ℝ) : Net (Fin 4) :=
-  let AB : Net (Fin 4) := .tree (p 0) (.leaf 0) (p 1) (.leaf 1)
-  let C₀ : Net (Fin 4) := .cycle γ (.node t₂ (p 2) (.leaf 2) (.hyb ℓ₂)) (.hyb ℓ₁) (p 3) (.leaf 3)
-  match r with
-  | .pendantA => .tree s (.leaf 0) (p 0 - s) (.tree (p 1) (.leaf 1) t₁ C₀)
-  | .pendantB => .tree s (.leaf 1) (p 1 - s) (.tree (p 0) (.leaf 0) t₁ C₀)
-  | .internal => .tree s AB (t₁ - s) C₀
-  | .cycleEdge => .cycle γ (.node (t₂ - s) (p 2) (.leaf 2) (.hyb ℓ₂)) (.node s t₁ AB (.hyb ℓ₁))
-      (p 3) (.leaf 3)
-  | .pendantC => .tree s (.leaf 2) (p 2 - s)
-      (.cycle γ (.hyb ℓ₂) (.node t₂ t₁ AB (.hyb ℓ₁)) (p 3) (.leaf 3))
-  | .major => .cycle γ (.node (ℓ₁ - s) t₁ AB (.node t₂ (p 2) (.leaf 2) (.hyb ℓ₂))) (.hyb s)
-      (p 3) (.leaf 3)
-  | .minor => .cycle γ (.hyb s) (.node (ℓ₂ - s) (p 2) (.leaf 2) (.node t₂ t₁ AB (.hyb ℓ₁)))
-      (p 3) (.leaf 3)
 
 /-- The edges of Network 3 that can hold the root. -/
 inductive Root3
@@ -288,6 +242,419 @@ def network3 (r : Root3) (s γ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p : Fin 4 → ℝ
   | .minor => .cycle γ (.hyb s)
       (.node (ℓ₂ - s) (p 1) (.leaf 1) (.node t₂ (p 0) (.leaf 0) (.node t₁ (p 3) (.leaf 3)
         (.hyb ℓ₁)))) (p 2) (.leaf 2)
+
+/-- The edges of the quartet tree `AB|CD`. -/
+inductive RootTree
+  /-- the pendant edge of `A`, at distance `s` from `A` -/
+  | pendantA
+  /-- the pendant edge of `B`, at distance `s` from `B` -/
+  | pendantB
+  /-- the pendant edge of `C`, at distance `s` from `C` -/
+  | pendantC
+  /-- the pendant edge of `D`, at distance `s` from `D` -/
+  | pendantD
+  /-- the internal edge, at distance `s` from the node of `AB` -/
+  | internal
+
+/-- **The quartet tree** `AB|CD` with internal edge `t`. -/
+def quartetTree (r : RootTree) (s t : ℝ) (p : Fin 4 → ℝ) : Net (Fin 4) :=
+  let AB : Net (Fin 4) := .tree (p 0) (.leaf 0) (p 1) (.leaf 1)
+  let CD : Net (Fin 4) := .tree (p 2) (.leaf 2) (p 3) (.leaf 3)
+  match r with
+  | .pendantA => .tree s (.leaf 0) (p 0 - s) (.tree (p 1) (.leaf 1) t CD)
+  | .pendantB => .tree s (.leaf 1) (p 1 - s) (.tree (p 0) (.leaf 0) t CD)
+  | .pendantC => .tree s (.leaf 2) (p 2 - s) (.tree (p 3) (.leaf 3) t AB)
+  | .pendantD => .tree s (.leaf 3) (p 3 - s) (.tree (p 2) (.leaf 2) t AB)
+  | .internal => .tree s AB (t - s) CD
+
+/-! ### Relabelling and the other quartet trees -/
+
+universe v
+
+section Relabel
+
+variable {X : Type u} {Y : Type v}
+
+mutual
+/-- Relabel the leaves of a network. -/
+def Net.relabel (σ : X → Y) : Net X → Net Y
+  | .leaf x => .leaf (σ x)
+  | .tree ℓ₁ N₁ ℓ₂ N₂ => .tree ℓ₁ (N₁.relabel σ) ℓ₂ (N₂.relabel σ)
+  | .cycle γ S₁ S₂ ℓ N => .cycle γ (S₁.relabel σ) (S₂.relabel σ) ℓ (N.relabel σ)
+
+/-- Relabel the leaves of a side. -/
+def Side.relabel (σ : X → Y) : Side X → Side Y
+  | .hyb ℓ => .hyb ℓ
+  | .node ℓ b N S => .node ℓ b (N.relabel σ) (S.relabel σ)
+end
+
+end Relabel
+
+/-- The quartet tree `AC|BD`: `quartetTree` with the labels `B` and `C` exchanged. -/
+def quartetTreeAC (r : RootTree) (s t : ℝ) (p : Fin 4 → ℝ) : Net (Fin 4) :=
+  (quartetTree r s t p).relabel ![0, 2, 1, 3]
+
+/-- The quartet tree `AD|BC`: `quartetTree` with the labels `B` and `D` exchanged. -/
+def quartetTreeAD (r : RootTree) (s t : ℝ) (p : Fin 4 → ℝ) : Net (Fin 4) :=
+  (quartetTree r s t p).relabel ![0, 3, 2, 1]
+
+/-- The transformed length of S1 Text for Network 1: `e^{-t̃₁}` of `subnetwork1`. -/
+def network1Transform (γ t₂ t₃ t₄ : ℝ) : ℝ :=
+  1 + γ * (1 - Real.exp (-t₃)) - γ ^ 2 * (1 - Real.exp (-t₄)) - γ ^ 2 * (1 - Real.exp (-t₃)) -
+    (1 - γ) ^ 2 * (1 - Real.exp (-t₂))
+
+/-! ### Leaves, subnetworks and cycles
+
+A cycle of a network is given by its top node: a subnetwork `.cycle γ S₁ S₂ ℓ B`. -/
+
+section Cycles
+
+variable {X : Type u}
+
+mutual
+/-- The labels of the leaves of a network. -/
+def Net.leaves : Net X → List X
+  | .leaf x => [x]
+  | .tree _ N₁ _ N₂ => N₁.leaves ++ N₂.leaves
+  | .cycle _ S₁ S₂ _ N => S₁.leaves ++ S₂.leaves ++ N.leaves
+
+/-- The labels of the leaves below the nodes of a side. -/
+def Side.leaves : Side X → List X
+  | .hyb _ => []
+  | .node _ _ N S => N.leaves ++ S.leaves
+end
+
+mutual
+/-- The network and its subnetworks below its cut edges: the child edges of the tree nodes, the
+pendant edges of the nodes of the sides of a cycle and the child edge of its hybrid node. -/
+def Net.subnets : Net X → List (Net X)
+  | .leaf x => [.leaf x]
+  | .tree ℓ₁ N₁ ℓ₂ N₂ => .tree ℓ₁ N₁ ℓ₂ N₂ :: (N₁.subnets ++ N₂.subnets)
+  | .cycle γ S₁ S₂ ℓ N => .cycle γ S₁ S₂ ℓ N :: (S₁.subnets ++ S₂.subnets ++ N.subnets)
+
+/-- The subnetworks hanging from the nodes of a side, and their subnetworks. -/
+def Side.subnets : Side X → List (Net X)
+  | .hyb _ => []
+  | .node _ _ N S => N.subnets ++ S.subnets
+end
+
+/-- The nodes of a side, from the top: for each, the length of the edge above it, the length of its
+pendant edge, and the network below the pendant edge. -/
+def Side.nodes : Side X → List (ℝ × ℝ × Net X)
+  | .hyb _ => []
+  | .node ℓ b N S => (ℓ, b, N) :: S.nodes
+
+/-- The length of the hybrid edge at the bottom of a side. -/
+def Side.hybLen : Side X → ℝ
+  | .hyb ℓ => ℓ
+  | .node _ _ _ S => S.hybLen
+
+variable [DecidableEq X]
+
+/-- The taxa of a network: the labels of its leaves. -/
+def Net.taxa (N : Net X) : Finset X := N.leaves.toFinset
+
+/-- A cycle `Ω` of the network `N`: `.cycle Ω.γ Ω.side₁ Ω.side₂ Ω.ℓ Ω.below`, the subnetwork below
+the top node of the cycle, is a subnetwork of `N`. -/
+structure Net.Cycle (N : Net X) where
+  /-- The inheritance probability of the hybrid edge ending `side₁`. -/
+  γ : ℝ
+  /-- The side whose hybrid edge has inheritance probability `γ`. -/
+  side₁ : Side X
+  /-- The side whose hybrid edge has inheritance probability `1 - γ`. -/
+  side₂ : Side X
+  /-- The length of the child edge of the hybrid node. -/
+  ℓ : ℝ
+  /-- The network below the hybrid node. -/
+  below : Net X
+  mem : Net.cycle γ side₁ side₂ ℓ below ∈ N.subnets
+
+namespace Net.Cycle
+
+variable {N : Net X} (Ω : N.Cycle)
+
+/-- The subnetwork of `N` below the top node of `Ω`. -/
+def top : Net X := .cycle Ω.γ Ω.side₁ Ω.side₂ Ω.ℓ Ω.below
+
+open Classical in
+/-- The components `C₀, …, C_{d-1}` of `Ω` (their sets of taxa) in the cyclic order around the cycle
+of the semi-directed network: the hybrid component `C₀`, below the hybrid node; the components
+hanging from `side₁`, from the hybrid node up; the component of the root of `N`, attached at the top
+node, unless the root of `N` is the top node of `Ω` (the root is then suppressed, and is not a node
+of the cycle); the components hanging from `side₂`, from the top node down. -/
+def components : List (Finset X) :=
+  [Ω.below.taxa] ++ Ω.side₁.nodes.reverse.map (fun n => n.2.2.taxa) ++
+    (if Ω.top = N then [] else [N.taxa \ Ω.top.taxa]) ++ Ω.side₂.nodes.map (fun n => n.2.2.taxa)
+
+/-- The size `d` of `Ω`: its number of components, which is the number of its nodes in the
+semi-directed network. -/
+def size : ℕ := Ω.components.length
+
+/-- The component at position `i` (empty if `i ≥ d`). -/
+def component (i : ℕ) : Finset X := Ω.components.getD i ∅
+
+open Classical in
+/-- The lengths of the edges of `Ω` in the semi-directed network, in the cyclic order: the edge at
+index `m` joins the nodes of the components at positions `m` and `m + 1` (mod `d`), so that index
+`0` is the hybrid edge of `γ` and index `d - 1` the hybrid edge of `1 - γ`. If the root of `N` is
+the top node of `Ω`, its two edges form one edge. -/
+def edges : List ℝ :=
+  let E := [Ω.side₁.hybLen] ++ Ω.side₁.nodes.reverse.map (fun n => n.1) ++
+    Ω.side₂.nodes.map (fun n => n.1) ++ [Ω.side₂.hybLen]
+  let p := Ω.side₁.nodes.length
+  if Ω.top = N then E.take p ++ [E.getD p 0 + E.getD (p + 1) 0] ++ E.drop (p + 2) else E
+
+/-- The length of the edge of `Ω` at index `m`. -/
+def edgeLen (m : ℕ) : ℝ := Ω.edges.getD m 0
+
+end Net.Cycle
+
+end Cycles
+
+/-! ### Detection and identifiability (main text)
+
+The assumption A1 and the notions of detectable and identifiable hybridizations, for a cycle `Ω`
+of a network `N`. The network `N'` of the paper is `N` with one hybrid edge of `Ω` removed. -/
+
+section Identifiability
+
+variable {X : Type u}
+
+mutual
+/-- The edge lengths of a network satisfy `P` on its tree edges (the child edges of tree nodes and
+of hybrid nodes, the edges of the sides of a cycle between tree nodes, and their pendant edges) and
+`Q` on its hybrid edges (the last edge of each side). -/
+def Net.Lengths (P Q : ℝ → Prop) : Net X → Prop
+  | .leaf _ => True
+  | .tree ℓ₁ N₁ ℓ₂ N₂ => P ℓ₁ ∧ P ℓ₂ ∧ N₁.Lengths P Q ∧ N₂.Lengths P Q
+  | .cycle _ S₁ S₂ ℓ N => P ℓ ∧ S₁.Lengths P Q ∧ S₂.Lengths P Q ∧ N.Lengths P Q
+
+/-- The edge lengths of a side satisfy `P` on its tree edges and `Q` on its hybrid edge. -/
+def Side.Lengths (P Q : ℝ → Prop) : Side X → Prop
+  | .hyb ℓ => Q ℓ
+  | .node ℓ b N S => P ℓ ∧ P b ∧ N.Lengths P Q ∧ S.Lengths P Q
+end
+
+/-- The root of `N` is not the top node of a cycle whose two sides are single hybrid edges: such a
+root would join the hybrid node by two parallel edges, a loop once the root is suppressed. -/
+def Net.NoRootTwoCycle (N : Net X) : Prop :=
+  ∀ γ a b ℓ B, N ≠ Net.cycle γ (.hyb a) (.hyb b) ℓ B
+
+/-- **A1** (main text, "Detecting the presence of a hybridization"): every tree edge has a positive
+length, every hybrid edge a nonnegative one, and every inheritance probability lies in `(0, 1)`;
+the leaf labels are distinct, and the root is not on two parallel hybrid edges. -/
+def Net.A1 (N : Net X) : Prop :=
+  N.leaves.Nodup ∧ N.NoRootTwoCycle ∧ N.Lengths (0 < ·) (0 ≤ ·) ∧
+    ∀ γ S₁ S₂ ℓ B, Net.cycle γ S₁ S₂ ℓ B ∈ N.subnets → 0 < γ ∧ γ < 1
+
+/-- A1 with every edge, hybrid edges included, of positive length. -/
+def Net.A1Pos (N : Net X) : Prop :=
+  N.leaves.Nodup ∧ N.NoRootTwoCycle ∧ N.Lengths (0 < ·) (0 < ·) ∧
+    ∀ γ S₁ S₂ ℓ B, Net.cycle γ S₁ S₂ ℓ B ∈ N.subnets → 0 < γ ∧ γ < 1
+
+/-- Any parameters of the model: distinct leaf labels, the root not on two parallel hybrid edges,
+nonnegative edge lengths and inheritance probabilities in `[0, 1]`. -/
+def Net.Stochastic (N : Net X) : Prop :=
+  N.leaves.Nodup ∧ N.NoRootTwoCycle ∧ N.Lengths (0 ≤ ·) (0 ≤ ·) ∧
+    ∀ γ S₁ S₂ ℓ B, Net.cycle γ S₁ S₂ ℓ B ∈ N.subnets → 0 ≤ γ ∧ γ ≤ 1
+
+mutual
+/-- Two networks with the same topology, rooted in the same way: the same term up to the edge
+lengths and the inheritance probabilities. -/
+inductive Net.SameTopology : Net X → Net X → Prop
+  | leaf (x : X) : Net.SameTopology (.leaf x) (.leaf x)
+  | tree {ℓ₁ ℓ₂ ℓ₁' ℓ₂' : ℝ} {N₁ N₂ N₁' N₂' : Net X} :
+      Net.SameTopology N₁ N₁' → Net.SameTopology N₂ N₂' →
+        Net.SameTopology (.tree ℓ₁ N₁ ℓ₂ N₂) (.tree ℓ₁' N₁' ℓ₂' N₂')
+  | cycle {γ γ' ℓ ℓ' : ℝ} {S₁ S₂ S₁' S₂' : Side X} {N N' : Net X} :
+      Side.SameTopology S₁ S₁' → Side.SameTopology S₂ S₂' → Net.SameTopology N N' →
+        Net.SameTopology (.cycle γ S₁ S₂ ℓ N) (.cycle γ' S₁' S₂' ℓ' N')
+
+/-- Two sides with the same topology. -/
+inductive Side.SameTopology : Side X → Side X → Prop
+  | hyb (ℓ ℓ' : ℝ) : Side.SameTopology (.hyb ℓ) (.hyb ℓ')
+  | node {ℓ b ℓ' b' : ℝ} {N N' : Net X} {S S' : Side X} :
+      Net.SameTopology N N' → Side.SameTopology S S' →
+        Side.SameTopology (.node ℓ b N S) (.node ℓ' b' N' S')
+end
+
+variable [DecidableEq X]
+
+/-- The parameters of the network `N'` obtained by removing a hybrid edge of the cycle `Ω₂` of
+`N₂`: the inheritance probability of `Ω₂` is `0` or `1` (one of its hybrid edges carries no
+lineage), and the rest satisfies A1. -/
+def Net.A1Without (N₂ : Net X) (Ω₂ : N₂.Cycle) : Prop :=
+  N₂.leaves.Nodup ∧ N₂.NoRootTwoCycle ∧ N₂.Lengths (0 < ·) (0 ≤ ·) ∧ (Ω₂.γ = 0 ∨ Ω₂.γ = 1) ∧
+    ∀ γ S₁ S₂ ℓ B, Net.cycle γ S₁ S₂ ℓ B ∈ N₂.subnets → Net.cycle γ S₁ S₂ ℓ B ≠ Ω₂.top →
+      0 < γ ∧ γ < 1
+
+/-- The networks `N` and `N₂` have the same taxa and the same quartet CFs on every set of four
+distinct taxa. -/
+def Net.SameCFs (N N₂ : Net X) : Prop :=
+  N₂.taxa = N.taxa ∧
+    ∀ a ∈ N.taxa, ∀ b ∈ N.taxa, ∀ c ∈ N.taxa, ∀ e ∈ N.taxa, [a, b, c, e].Nodup →
+      N.quartetCF a b c e = N₂.quartetCF a b c e
+
+/-- **The hybridization of the cycle `Ω` is detectable** (main text): the quartet CFs of `N` are not
+those of any network `N₂` with a cycle `Ω₂` of the same components, in the same cyclic order, whose
+parameters are those of `N'` (`Net.A1Without`). -/
+def Net.Detectable (N : Net X) (Ω : N.Cycle) : Prop :=
+  ∀ (N₂ : Net X) (Ω₂ : N₂.Cycle), Ω₂.components = Ω.components → N₂.A1Without Ω₂ →
+    ¬ N.SameCFs N₂
+
+/-- **The hybridization of the cycle `Ω` is not detectable** (main text): a network `N₂` with the
+topology of `N`, whose cycle `Ω₂` has the same components and the parameters of `N'`
+(`Net.A1Without`), has the quartet CFs of `N`. -/
+def Net.Undetectable (N : Net X) (Ω : N.Cycle) : Prop :=
+  ∃ (N₂ : Net X) (Ω₂ : N₂.Cycle), N.SameTopology N₂ ∧ Ω₂.components = Ω.components ∧
+    N₂.A1Without Ω₂ ∧ N.SameCFs N₂
+
+/-- **The parameters of the cycle `Ω` are not identifiable** (main text): a network `N₂` with the
+topology of `N` under A1, whose cycle `Ω₂` has the same components and another inheritance
+probability, has the quartet CFs of `N`. -/
+def Net.NotIdentifiable (N : Net X) (Ω : N.Cycle) : Prop :=
+  ∃ (N₂ : Net X) (Ω₂ : N₂.Cycle), N.SameTopology N₂ ∧ N₂.A1 ∧ Ω₂.components = Ω.components ∧
+    N.SameCFs N₂ ∧ Ω₂.γ ≠ Ω.γ
+
+end Identifiability
+
+/-! ### The separation of two taxa of a component of a cycle (S1 Text, §2.2, §3.3) -/
+
+section Separation
+
+variable {X : Type u} [DecidableEq X]
+
+open Matrix in
+/-- The probability that the gene lineages of the taxa `a` and `b`, one sampled from each, are still
+two lineages at the top of an edge of length `ℓ` above the root of the network `M`. -/
+def Net.pairSep (M : Net X) (ℓ : ℝ) (a b : X) : ℝ :=
+  (M.forestDist ![a, b] ᵥ* kingmanTransition ℓ) {{0}, {1}}
+
+open Classical in
+mutual
+/-- The context of the subnetwork `C` in a network: the network with every occurrence of `C`
+replaced by a leaf `none`, and every other leaf `x` relabelled `some x`. -/
+def Net.context (C : Net X) : Net X → Net (Option X)
+  | .leaf x => if Net.leaf x = C then .leaf none else .leaf (some x)
+  | .tree ℓ₁ N₁ ℓ₂ N₂ =>
+      if Net.tree ℓ₁ N₁ ℓ₂ N₂ = C then .leaf none
+      else .tree ℓ₁ (Net.context C N₁) ℓ₂ (Net.context C N₂)
+  | .cycle γ S₁ S₂ ℓ N =>
+      if Net.cycle γ S₁ S₂ ℓ N = C then .leaf none
+      else .cycle γ (Side.context C S₁) (Side.context C S₂) ℓ (Net.context C N)
+
+/-- The context of `C` along a side. -/
+def Side.context (C : Net X) : Side X → Side (Option X)
+  | .hyb ℓ => .hyb ℓ
+  | .node ℓ b N S => .node ℓ b (Net.context C N) (Side.context C S)
+end
+
+/-- The separation of two taxa `w, w'` of the part of `N` above its subnetwork `C`: in the context
+of `C`, with one gene lineage sampled from each of `w` and `w'` and two from the leaf `none` that
+replaces `C`, the quartet CF of `w w' | ∙∙` is `1 - (2/3) N.rootPairSep C w w'`. If the part of `N`
+above `C` is a tree, it is `e^{-D}`, `D` the length of the path from the top of `C` to the path
+between `w` and `w'`. -/
+def Net.rootPairSep (N C : Net X) (w w' : X) : ℝ :=
+  3 / 2 * (1 - (Net.context C N).quartetCF (some w) (some w') none none)
+
+namespace Net.Cycle
+
+variable {N : Net X} (Ω : N.Cycle)
+
+open Classical in
+/-- The subnetworks attached to the cycle `Ω`, with the lengths of the edges joining them to it, in
+the order of `Ω.components`: the network below the hybrid node (with the child edge of the hybrid
+node), the networks hanging from `side₁` from the hybrid node up and from `side₂` from the top node
+down (with their pendant edges); `none` for the component of the root of `N`. -/
+def pendants : List (Option (ℝ × Net X)) :=
+  [some (Ω.ℓ, Ω.below)] ++ Ω.side₁.nodes.reverse.map (fun n => some (n.2.1, n.2.2)) ++
+    (if Ω.top = N then [] else [none]) ++ Ω.side₂.nodes.map (fun n => some (n.2.1, n.2.2))
+
+/-- The separation `π_i(a, b)` of two taxa `a, b` of the component at position `i` of `Ω`: for a
+subnetwork attached to the cycle, the probability that their lineages reach the cycle apart
+(`Net.pairSep`); for the component of the root, `Net.rootPairSep`. -/
+def pairSep (i : ℕ) (a b : X) : ℝ :=
+  match Ω.pendants.getD i none with
+  | some (ℓ, M) => M.pairSep ℓ a b
+  | none => N.rootPairSep Ω.top a b
+
+end Net.Cycle
+
+end Separation
+
+/-- **A good triangle on six taxa** (Fig. 5, `k = 3`, `n₀ = n₁ = n₂ = 2`): the hybrid node is the
+parent of the cherry `{0, 1}` by an edge of length `ℓ` (the paper's `t₁₂`); its parents are the node
+of the cherry `{2, 3}` (hybrid edge `θ 3`, the paper's `t₂`, of inheritance probability `γ = θ 0`;
+edge to the cherry `θ 4`, `t₁₀`) and the node of the cherry `{4, 5}` (hybrid edge `θ 2`, `t₁`; edge
+to the cherry `θ 5`, `t₁₁`), joined by the tree edge `θ 1` (`t₀`), in the middle of which is the
+root. The pendant edges of the leaves have length `1`. -/
+def Net.goodTriangle6 (θ : Fin 6 → ℝ) (ℓ : ℝ) : Net (Fin 6) :=
+  .cycle (θ 0) (.node (θ 1 / 2) (θ 4) (.tree 1 (.leaf 2) 1 (.leaf 3)) (.hyb (θ 3)))
+    (.node (θ 1 / 2) (θ 5) (.tree 1 (.leaf 4) 1 (.leaf 5)) (.hyb (θ 2))) ℓ
+    (.tree 1 (.leaf 0) 1 (.leaf 1))
+
+end Snaq
+-- END SHARED DEFINITIONS
+
+namespace Snaq
+
+/-! ### The vectors of quartet CFs of four and five taxa -/
+
+/-- The quartet CFs of the three splits of the taxa `0, 1, 2, 3` (`A, B, C, D`):
+`(CF_{AB|CD}, CF_{AC|BD}, CF_{AD|BC})`. -/
+def Net.cfTriple (N : Net (Fin 4)) : ℝ × ℝ × ℝ :=
+  (N.quartetCF 0 1 2 3, N.quartetCF 0 2 1 3, N.quartetCF 0 3 1 2)
+
+/-- The quartets of the taxa `0, …, 4` (`A, …, E`) in the order of S1 Text, §3.1:
+`ABCD: AB|CD, AD|BC, AC|BD`; `ABCE: AB|CE, AE|BC, AC|BE`; `ACDE: AC|DE, AD|CE, AE|CD`;
+`BCDE: BC|DE, BD|CE, BE|CD`; `ABDE: AB|DE, AD|BE, AE|BD`. The quartet `(a, b, c, e)` is `ab|ce`. -/
+def quartets15 : Fin 15 → Fin 5 × Fin 5 × Fin 5 × Fin 5 :=
+  ![(0, 1, 2, 3), (0, 3, 1, 2), (0, 2, 1, 3), (0, 1, 2, 4), (0, 4, 1, 2), (0, 2, 1, 4),
+    (0, 2, 3, 4), (0, 3, 2, 4), (0, 4, 2, 3), (1, 2, 3, 4), (1, 3, 2, 4), (1, 4, 2, 3),
+    (0, 1, 3, 4), (0, 3, 1, 4), (0, 4, 1, 3)]
+
+/-- The quartet CFs `c₁, …, c₁₅` of the taxa `0, …, 4`, in the order of `quartets15`. -/
+def Net.cf15 (N : Net (Fin 5)) (i : Fin 15) : ℝ :=
+  N.quartetCF (quartets15 i).1 (quartets15 i).2.1 (quartets15 i).2.2.1 (quartets15 i).2.2.2
+
+/-! ### Networks 2, 4 and 5 of S1 Text, §1.1, and the diamonds of Fig. 4 on four taxa -/
+
+/-- The edges of Network 2 that can hold the root. -/
+inductive Root2
+  /-- the pendant edge of `A`, at distance `s` from `A` -/
+  | pendantA
+  /-- the pendant edge of `B`, at distance `s` from `B` -/
+  | pendantB
+  /-- the internal edge `t₁`, at distance `s` from the node of the cherry `AB` -/
+  | internal
+  /-- the tree edge `t₂` of the cycle, at distance `s` from the node `v` -/
+  | cycleEdge
+  /-- the pendant edge of `C`, at distance `s` from `C` -/
+  | pendantC
+  /-- the major hybrid edge (length `ℓ₁`), at distance `s` from the hybrid node -/
+  | major
+  /-- the minor hybrid edge (length `ℓ₂`), at distance `s` from the hybrid node -/
+  | minor
+
+/-- **Network 2** (S1 Text, §1.1): a 3-cycle whose hybrid node is the parent of `D`. The cherry
+`AB` hangs from the node `v` (internal edge `t₁`); `v` is the major parent of the hybrid node
+(hybrid edge `ℓ₁`, inheritance `1 - γ`) and is joined by the edge `t₂` to the node `w` of `C`, the
+minor parent (hybrid edge `ℓ₂`, inheritance `γ`). -/
+def network2 (r : Root2) (s γ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p : Fin 4 → ℝ) : Net (Fin 4) :=
+  let AB : Net (Fin 4) := .tree (p 0) (.leaf 0) (p 1) (.leaf 1)
+  let C₀ : Net (Fin 4) := .cycle γ (.node t₂ (p 2) (.leaf 2) (.hyb ℓ₂)) (.hyb ℓ₁) (p 3) (.leaf 3)
+  match r with
+  | .pendantA => .tree s (.leaf 0) (p 0 - s) (.tree (p 1) (.leaf 1) t₁ C₀)
+  | .pendantB => .tree s (.leaf 1) (p 1 - s) (.tree (p 0) (.leaf 0) t₁ C₀)
+  | .internal => .tree s AB (t₁ - s) C₀
+  | .cycleEdge => .cycle γ (.node (t₂ - s) (p 2) (.leaf 2) (.hyb ℓ₂)) (.node s t₁ AB (.hyb ℓ₁))
+      (p 3) (.leaf 3)
+  | .pendantC => .tree s (.leaf 2) (p 2 - s)
+      (.cycle γ (.hyb ℓ₂) (.node t₂ t₁ AB (.hyb ℓ₁)) (p 3) (.leaf 3))
+  | .major => .cycle γ (.node (ℓ₁ - s) t₁ AB (.node t₂ (p 2) (.leaf 2) (.hyb ℓ₂))) (.hyb s)
+      (p 3) (.leaf 3)
+  | .minor => .cycle γ (.hyb s) (.node (ℓ₂ - s) (p 2) (.leaf 2) (.node t₂ t₁ AB (.hyb ℓ₁)))
+      (p 3) (.leaf 3)
 
 /-- The edges of Network 4 that can hold the root. -/
 inductive Root4
@@ -354,64 +721,6 @@ def network5 (r : Root5) (s γ t₁ a b e₁ e₂ : ℝ) (p : Fin 4 → ℝ) : N
   | .hyb₂ => .cycle γ (.node (e₂ - s) a (.tree t₁ AB (p 3) (.leaf 3)) (.hyb e₁)) (.hyb s) b
       (.leaf 2)
 
-/-- The edges of the quartet tree `AB|CD`. -/
-inductive RootTree
-  /-- the pendant edge of `A`, at distance `s` from `A` -/
-  | pendantA
-  /-- the pendant edge of `B`, at distance `s` from `B` -/
-  | pendantB
-  /-- the pendant edge of `C`, at distance `s` from `C` -/
-  | pendantC
-  /-- the pendant edge of `D`, at distance `s` from `D` -/
-  | pendantD
-  /-- the internal edge, at distance `s` from the node of `AB` -/
-  | internal
-
-/-- **The quartet tree** `AB|CD` with internal edge `t`. -/
-def quartetTree (r : RootTree) (s t : ℝ) (p : Fin 4 → ℝ) : Net (Fin 4) :=
-  let AB : Net (Fin 4) := .tree (p 0) (.leaf 0) (p 1) (.leaf 1)
-  let CD : Net (Fin 4) := .tree (p 2) (.leaf 2) (p 3) (.leaf 3)
-  match r with
-  | .pendantA => .tree s (.leaf 0) (p 0 - s) (.tree (p 1) (.leaf 1) t CD)
-  | .pendantB => .tree s (.leaf 1) (p 1 - s) (.tree (p 0) (.leaf 0) t CD)
-  | .pendantC => .tree s (.leaf 2) (p 2 - s) (.tree (p 3) (.leaf 3) t AB)
-  | .pendantD => .tree s (.leaf 3) (p 3 - s) (.tree (p 2) (.leaf 2) t AB)
-  | .internal => .tree s AB (t - s) CD
-
-
-/-! ### Relabelling, the other quartet trees, the diamonds of Fig. 4 on four taxa -/
-
-universe v
-
-section Relabel
-
-variable {X : Type u} {Y : Type v}
-
-mutual
-/-- Relabel the leaves of a network. -/
-def Net.relabel (σ : X → Y) : Net X → Net Y
-  | .leaf x => .leaf (σ x)
-  | .tree ℓ₁ N₁ ℓ₂ N₂ => .tree ℓ₁ (N₁.relabel σ) ℓ₂ (N₂.relabel σ)
-  | .cycle γ S₁ S₂ ℓ N => .cycle γ (S₁.relabel σ) (S₂.relabel σ) ℓ (N.relabel σ)
-
-/-- Relabel the leaves of a side. -/
-def Side.relabel (σ : X → Y) : Side X → Side Y
-  | .hyb ℓ => .hyb ℓ
-  | .node ℓ b N S => .node ℓ b (N.relabel σ) (S.relabel σ)
-end
-
-
-end Relabel
-
-/-- The quartet tree `AC|BD`: `quartetTree` with the labels `B` and `C` exchanged. -/
-def quartetTreeAC (r : RootTree) (s t : ℝ) (p : Fin 4 → ℝ) : Net (Fin 4) :=
-  (quartetTree r s t p).relabel ![0, 2, 1, 3]
-
-/-- The quartet tree `AD|BC`: `quartetTree` with the labels `B` and `D` exchanged. -/
-def quartetTreeAD (r : RootTree) (s t : ℝ) (p : Fin 4 → ℝ) : Net (Fin 4) :=
-  (quartetTree r s t p).relabel ![0, 3, 2, 1]
-
-
 /-- **The good diamond of Fig. 4** on `A, B, C, D₁` (taxa `0, 1, 2, 3`, `D₁ = 3`): the 4-cycle
 whose hybrid node is the parent of `A`, with parents the node of `B` (hybrid edge of inheritance
 `γ₁`) and the node of `D₁` (inheritance `1 - γ₁`), the node of `C` joined to the node of `B` by
@@ -424,13 +733,6 @@ def goodDiamond4 (r : Root3) (s γ₁ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p : Fin 4 
 the node of `D₁` joined to the node of `A` by `t₁` and to the node of `C` by `t₂`. -/
 def badDiamond4 (r : Root3) (s γ₁ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p : Fin 4 → ℝ) : Net (Fin 4) :=
   (network3 r s γ₁ t₂ t₁ ℓ₁ ℓ₂ p).relabel ![3, 0, 1, 2]
-
-
-/-- The transformed length of S1 Text for Network 1: `e^{-t̃₁}` of `subnetwork1`. -/
-def network1Transform (γ t₂ t₃ t₄ : ℝ) : ℝ :=
-  1 + γ * (1 - Real.exp (-t₃)) - γ ^ 2 * (1 - Real.exp (-t₄)) - γ ^ 2 * (1 - Real.exp (-t₃)) -
-    (1 - γ) ^ 2 * (1 - Real.exp (-t₂))
-
 
 /-! ### The 5-taxon networks of the paper
 
@@ -612,4 +914,3 @@ def threeCycle5 (r : RootCycle5) (s γ t₀ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p : 
       (p 0) (.leaf 0)
 
 end Snaq
--- END SHARED DEFINITIONS
