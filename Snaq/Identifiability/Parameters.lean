@@ -58,19 +58,58 @@ theorem cycle_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : 5 ≤ �
         cyclePairSep Ω₂ i a b = cyclePairSep Ω i a b := by
   sorry
 
-/-- **A good diamond is identifiable** (`snaq:paramsN`, `snaq:parK`; main text; S1 Text, §3.2): for
-`k = 4`, if `n₀ ≥ 2` or `n₂ ≥ 2` (the components at positions `1` and `3`, next to the hybrid
-edges), or `n₁ ≥ 2` and `n₃ ≥ 2` (the components at positions `2` and `0`), the parameters are
-identifiable as for `k ≥ 5`. -/
+/-- The quantity whose vanishing makes the parameters of a 4-cycle with two taxa below its hybrid
+node degenerate (`Snaq.fourCycle_identifiable_of_opposite`, `Snaq.badDiamond2_identifiable`):
+`D = (1-γ)((1 - e^{-w₂}) + (1 - e^{-w₃})) - γ((1 - e^{-w₀}) + (1 - e^{-w₁}))`, the edges of the
+cycle being `w₀` (hybrid edge of `γ`), `w₁`, `w₂`, `w₃` (hybrid edge of `1 - γ`). -/
+def diamondD (γ w₀ w₁ w₂ w₃ : ℝ) : ℝ :=
+  (1 - γ) * ((1 - exp (-w₂)) + (1 - exp (-w₃))) - γ * ((1 - exp (-w₀)) + (1 - exp (-w₁)))
+
+/-- **A good diamond with a large component next to a hybrid edge is identifiable**
+(`snaq:paramsN`, `snaq:parK`; main text; S1 Text, §3.2): for `k = 4`, if `n₀ ≥ 2` or `n₂ ≥ 2` (the
+components at positions `1` and `3`, next to the hybrid edges), the parameters are identifiable as
+for `k ≥ 5`, for every parameter under A1. -/
 theorem fourCycle_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : Ω.size = 4)
-    (hgood : 2 ≤ #(Ω.component 1) ∨ 2 ≤ #(Ω.component 3) ∨
-      (2 ≤ #(Ω.component 2) ∧ 2 ≤ #(Ω.component 0)))
+    (hgood : 2 ≤ #(Ω.component 1) ∨ 2 ≤ #(Ω.component 3))
     (N₂ : PNet X) (Ω₂ : N₂.Cycle) (hA₂ : A1 N₂) (hc : Ω₂.components = Ω.components)
     (h : SameCFs N N₂) :
     Ω₂.γ = Ω.γ ∧ Ω₂.edgeLen 1 = Ω.edgeLen 1 ∧ Ω₂.edgeLen 2 = Ω.edgeLen 2 ∧
       (2 ≤ #(Ω.component 0) → Ω₂.edgeLen 0 = Ω.edgeLen 0 ∧ Ω₂.edgeLen 3 = Ω.edgeLen 3) ∧
       ∀ i < 4, ∀ a ∈ Ω.component i, ∀ b ∈ Ω.component i, a ≠ b →
         cyclePairSep Ω₂ i a b = cyclePairSep Ω i a b := by
+  sorry
+
+/-- **A good diamond with large opposite components is generically identifiable**
+(`snaq:paramsN`, `snaq:parK`; main text, "or if both `n₁` and `n₃ ≥ 2`"): for `k = 4`, if the
+hybrid component and the component opposite the hybrid node have two taxa or more, the parameters
+are identifiable wherever `diamondD ≠ 0`, a set whose complement is null
+(`Snaq.diamondD_null`); where `diamondD = 0` and the components next to the hybrid edges have one
+taxon, they are not (`Snaq.fourCycle_not_identifiable_of_diamondD`). -/
+theorem fourCycle_identifiable_of_opposite (N : PNet X) (Ω : N.Cycle) (hA : A1 N)
+    (hk : Ω.size = 4) (h0 : 2 ≤ #(Ω.component 0)) (h2 : 2 ≤ #(Ω.component 2))
+    (hD : diamondD Ω.γ (Ω.edgeLen 0) (Ω.edgeLen 1) (Ω.edgeLen 2) (Ω.edgeLen 3) ≠ 0)
+    (N₂ : PNet X) (Ω₂ : N₂.Cycle) (hA₂ : A1 N₂) (hc : Ω₂.components = Ω.components)
+    (h : SameCFs N N₂) :
+    Ω₂.γ = Ω.γ ∧ (∀ m < 4, Ω₂.edgeLen m = Ω.edgeLen m) ∧
+      ∀ i < 4, ∀ a ∈ Ω.component i, ∀ b ∈ Ω.component i, a ≠ b →
+        cyclePairSep Ω₂ i a b = cyclePairSep Ω i a b := by
+  sorry
+
+/-- **The set where `diamondD` vanishes is null** (the generic sense of the paper): in the
+coordinates `(γ, w₀, w₁, w₂, w₃)`. -/
+theorem diamondD_null :
+    MeasureTheory.volume {v : Fin 5 → ℝ | diamondD (v 0) (v 1) (v 2) (v 3) (v 4) = 0} = 0 := by
+  sorry
+
+/-- **Where `diamondD` vanishes, a diamond with large hybrid and opposite components and one taxon
+next to the hybrid edges is not identifiable**: such a network with all edges of positive length
+has the quartet CFs of a network under A1 with a cycle of the same components and another
+inheritance probability. -/
+theorem fourCycle_not_identifiable_of_diamondD (N : PNet X) (Ω : N.Cycle) (hA : A1Pos N)
+    (hk : Ω.size = 4) (h1 : #(Ω.component 1) = 1) (h3 : #(Ω.component 3) = 1)
+    (hD : diamondD Ω.γ (Ω.edgeLen 0) (Ω.edgeLen 1) (Ω.edgeLen 2) (Ω.edgeLen 3) = 0) :
+    ∃ (N₂ : PNet X) (Ω₂ : N₂.Cycle), A1 N₂ ∧ Ω₂.components = Ω.components ∧ SameCFs N N₂ ∧
+      Ω₂.γ ≠ Ω.γ := by
   sorry
 
 /-! ### Bad diamond I -/
@@ -134,7 +173,9 @@ theorem badDiamond2_not_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1Pos N) 
 (`snaq:practical`; main text, "For bad diamonds II, we set `t₁₃ = 0` and kept the other 5
 parameters `(γ, t₀, t₁, t₂, t₃)`"). With `t₁₃ = 0`, two taxa `h, h'` of the hybrid component whose
 paths meet at its root reach the hybrid node apart: their separation is `1`. Two such networks with
-the same quartet CFs have the same inheritance probability and the same edge lengths of the cycle. -/
+the same quartet CFs have the same inheritance probability and the same edge lengths of the cycle,
+wherever `diamondD ≠ 0` (a set whose complement is null, `Snaq.diamondD_null`; where it vanishes
+they are not identifiable). -/
 theorem badDiamond2_identifiable (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.Nodup)
     (hk : Ω.size = 4) (h1 : #(Ω.component 1) = 1) (h2 : #(Ω.component 2) = 1)
     (h3 : #(Ω.component 3) = 1) (hγ₀ : 0 < Ω.γ) (hγ₁ : Ω.γ < 1)
@@ -142,7 +183,9 @@ theorem badDiamond2_identifiable (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.Nodu
     (N₂ : PNet X) (Ω₂ : N₂.Cycle) (hN₂ : N₂.leaves.Nodup) (hγ₂₀ : 0 < Ω₂.γ) (hγ₂₁ : Ω₂.γ < 1)
     (hw₂' : ∀ m < 4, 0 ≤ Ω₂.edgeLen m) (hc : Ω₂.components = Ω.components)
     {h h' : X} (hh : h ∈ Ω.component 0) (hh' : h' ∈ Ω.component 0) (hne : h ≠ h')
-    (hπ : cyclePairSep Ω 0 h h' = 1) (hπ₂ : cyclePairSep Ω₂ 0 h h' = 1) (hs : SameCFs N N₂) :
+    (hπ : cyclePairSep Ω 0 h h' = 1) (hπ₂ : cyclePairSep Ω₂ 0 h h' = 1)
+    (hD : diamondD Ω.γ (Ω.edgeLen 0) (Ω.edgeLen 1) (Ω.edgeLen 2) (Ω.edgeLen 3) ≠ 0)
+    (hs : SameCFs N N₂) :
     Ω₂.γ = Ω.γ ∧ ∀ m < 4, Ω₂.edgeLen m = Ω.edgeLen m := by
   sorry
 
