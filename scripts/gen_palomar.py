@@ -3,8 +3,10 @@
 
 Each theorem of THEOREMS is copied from its module of the library, docstring and statement, into
 the Challenge (with a `sorry` proof, in the namespace `SnaqChallenge`) and into the Solution (with
-the proof `Snaq.<name> …`). The shared definitions of the Challenge are copied separately, by
-scripts/sync_challenge_defs.py. Run from the repository root:
+the proof `Snaq.<name> …`). A theorem `Snaq.Net.foo` restates on the Challenge's networks a result
+`Snaq.foo` that the library states on the networks of `Phylogenetics`; it is copied as
+`SnaqChallenge.foo`, under the name of the result. The shared definitions of the Challenge are
+copied separately, by scripts/sync_challenge_defs.py. Run from the repository root:
 
     python3 scripts/gen_palomar.py           # rewrite both files
     python3 scripts/gen_palomar.py --check   # exit 1 if either differs
@@ -17,28 +19,24 @@ ROOT = Path(__file__).resolve().parent.parent
 THEOREMS = [
     ('Snaq/Quartets/QuartetTree.lean', 'quartetTree_quartetCF_all'),
     ('Snaq/Quartets/Network1.lean', 'network1_quartetCF'),
-    ('Snaq/Quartets/Network2.lean', 'network2_quartetCF'),
     ('Snaq/Quartets/Network3.lean', 'network3_quartetCF'),
-    ('Snaq/Quartets/Network4.lean', 'network4_quartetCF'),
-    ('Snaq/Quartets/Network5.lean', 'network5_quartetCF'),
-    ('Snaq/Quartets/Subnetworks.lean', 'subnetwork1'),
-    ('Snaq/Quartets/Subnetworks.lean', 'subnetwork2'),
-    ('Snaq/Quartets/Subnetworks.lean', 'subnetwork3'),
-    ('Snaq/Quartets/Subnetworks.lean', 'subnetwork4'),
-    ('Snaq/Identifiability/FourTaxa.lean', 'network2_treelike'),
-    ('Snaq/Identifiability/FourTaxa.lean', 'network4_treelike'),
-    ('Snaq/Identifiability/FourTaxa.lean', 'network5_treelike'),
-    ('Snaq/Identifiability/FourTaxa.lean', 'network1_treelike_iff'),
     ('Snaq/Identifiability/FourTaxa.lean', 'network1_not_treelike'),
-    ('Snaq/Identifiability/FourTaxa.lean', 'network3_detectable'),
-    ('Snaq/Identifiability/FourTaxa.lean', 'diamond4_indistinguishable'),
-    ('Snaq/Identifiability/FourTaxa.lean', 'diamond4_x_identifiable'),
-    ('Snaq/Identifiability/FourTaxa.lean', 'diamond4_not_identifiable'),
-    ('Snaq/Identifiability/FiveTaxa.lean', 'badDiamond5_ne_fiveTaxonTree'),
-    ('Snaq/Identifiability/FiveTaxa.lean', 'badDiamond5_reparam_identifiable'),
-    ('Snaq/Identifiability/FiveTaxa.lean', 'badDiamond5_not_identifiable'),
-    ('Snaq/Identifiability/FiveTaxa.lean', 'goodDiamond5_ne_badDiamond5'),
-    ('Snaq/Identifiability/FiveTaxa.lean', 'threeCycle5_not_identifiable'),
+    ('Snaq/Bridge/Statements.lean', 'Net.twoCycle_not_detectable'),
+    ('Snaq/Bridge/Statements.lean', 'Net.threeCycle_hybridSingle_not_detectable'),
+    ('Snaq/Bridge/Statements.lean', 'Net.threeCycle_hybridLarge_detectable'),
+    ('Snaq/Bridge/Statements.lean', 'Net.threeCycle_detectable'),
+    ('Snaq/Bridge/Statements.lean', 'Net.cycle_detectable'),
+    ('Snaq/Bridge/Statements.lean', 'Net.cycle_identifiable'),
+    ('Snaq/Bridge/Statements.lean', 'Net.fourCycle_identifiable'),
+    ('Snaq/Bridge/Statements.lean', 'Net.threeCycle_not_identifiable'),
+    ('Snaq/Bridge/Statements.lean', 'Net.badDiamond1_not_identifiable'),
+    ('Snaq/Bridge/Statements.lean', 'Net.badDiamond2_not_identifiable'),
+    ('Snaq/Bridge/Statements.lean', 'Net.goodTriangle_not_identifiable'),
+    ('Snaq/Bridge/Statements.lean', 'network1_cycle'),
+    ('Snaq/Bridge/Statements.lean', 'network3_cycle'),
+    ('Snaq/Bridge/Statements.lean', 'goodTriangle6_cycle'),
+    ('Snaq/Bridge/Statements.lean', 'network3_A1_iff'),
+    ('Snaq/Bridge/Statements.lean', 'Net.pairSep_tree'),
 ]
 
 
@@ -95,9 +93,11 @@ def build() -> tuple[str, str]:
     cbody, sbody = [], []
     for path, name in THEOREMS:
         doc, stmt, names = extract(path, name)
+        # the Challenge's name of `Net.foo` is `foo`
+        stmt = 'theorem ' + name.rsplit('.', 1)[-1] + stmt[len('theorem ' + name):]
         cbody.append(f'{doc}\n{stmt} := by\n  sorry\n')
-        args = ' '.join(names)
-        sbody.append(f'{doc}\n{stmt} :=\n  Snaq.{name} {args}\n')
+        proof = ' '.join([f'Snaq.{name}'] + names)
+        sbody.append(f'{doc}\n{stmt} :=\n  {proof}\n')
     chal_new = head + '\nnamespace SnaqChallenge\n\nopen Snaq Real\n\n' + '\n'.join(cbody) + \
         '\nend SnaqChallenge\n'
     sol = sol_path.read_text()

@@ -337,6 +337,9 @@ import all Phylogenetics.Tree.Splice
 import all Phylogenetics.Tree.Splits
 import all Phylogenetics.Tree.SplitsEquivalence
 import all Phylogenetics.Tree.XTree
+import all Snaq.Bridge.Cycles
+import all Snaq.Bridge.Identifiability
+import all Snaq.Bridge.Statements
 import all Snaq.Components.Arms
 import all Snaq.Components.Context
 import all Snaq.Components.Cover
@@ -350,7 +353,15 @@ import all Snaq.Components.Root
 import all Snaq.Components.Swap
 import all Snaq.Components.Top
 import all Snaq.Components.Transformed
+import all Snaq.Components.TypeOne
 import all Snaq.Defs
+import all Snaq.Discussion.Independence
+import all Snaq.Discussion.Independence.Bounds
+import all Snaq.Discussion.Independence.Counterexample
+import all Snaq.Discussion.Independence.Defs
+import all Snaq.Discussion.Independence.Graph
+import all Snaq.Discussion.Independence.Process
+import all Snaq.Discussion.Independence.Quarnet
 import all Snaq.External.AllmanDegnanRhodes2011.Compute
 import all Snaq.External.AllmanDegnanRhodes2011.QuartetTrees
 import all Snaq.External.AllmanDegnanRhodes2011.Score
@@ -505,6 +516,9 @@ meta def paperResults : List (String × Name) :=
    ("snaq:hmono: more hybridizations", ``Snaq.maxPseudolikelihood_mono),
    ("snaq:bucky: BUCKy's prior", ``Snaq.bucky_prior_one),
    ("snaq:count4: C(n,4) ~ n⁴/24", ``Snaq.choose_four_tendsto),
+   ("snaq:indep: quartets of two sets sharing at most one taxon, rooted networks", ``Snaq.quartets_independent),
+   ("snaq:indep: quartets of two sets sharing at most one taxon", ``Snaq.net_quartets_independent),
+   ("snaq:indep: the reading with the 4-taxon networks' internal edges fails", ``Snaq.quarnet_reading_fails),
    ("snaq:net1: Network 1", ``Snaq.network1_quartetCF),
    ("snaq:net2: Network 2", ``Snaq.network2_quartetCF),
    ("snaq:net3: Network 3", ``Snaq.network3_quartetCF),
@@ -514,6 +528,14 @@ meta def paperResults : List (String × Name) :=
    ("snaq:sub2: Subnetwork 2", ``Snaq.subnetwork2),
    ("snaq:sub3: Subnetwork 3", ``Snaq.subnetwork3),
    ("snaq:sub4: Subnetwork 4", ``Snaq.subnetwork4),
+   ("snaq:sub1: Subnetwork 1 in a larger network, the pair below the hybrid node", ``Snaq.pairCycleCF_hybridPair),
+   ("snaq:sub1: Subnetwork 1 in a larger network, as a quartet tree", ``Snaq.net1_treeCFs),
+   ("snaq:sub2: Subnetwork 2 in a larger network", ``Snaq.pairSep_hybridLeaf),
+   ("snaq:sub2: Subnetwork 2 on a cycle of any size", ``Snaq.pairCycleCF_hybridSingle),
+   ("snaq:sub2: Subnetwork 2 on a cycle of any size, the other side", ``Snaq.pairCycleCF_hybridSingle'),
+   ("snaq:sub4: Subnetwork 4 in a larger network", ``Snaq.pairSep_twoCycle),
+   ("snaq:sub4: Subnetwork 4 on a cycle of any size", ``Snaq.pairCycleCF_twoPairs_hybrid),
+   ("snaq:sub4: Subnetwork 4 on a cycle of any size, the other side", ``Snaq.pairCycleCF_twoPairs_hybrid'),
    ("snaq:morehyb: Fig. S1 (left) is tree-like", ``Snaq.figureS1Left_treelike),
    ("snaq:morehyb: Fig. S1 (left), the printed lengths", ``Snaq.figureS1Left_not_treelike),
    ("snaq:morehyb: Fig. S1 (right) is tree-like", ``Snaq.figureS1Right_treelike),
@@ -557,28 +579,24 @@ meta def paperResults : List (String × Name) :=
 meta def solutionResults : List Name :=
   [``SnaqChallenge.quartetTree_quartetCF_all,
    ``SnaqChallenge.network1_quartetCF,
-   ``SnaqChallenge.network2_quartetCF,
    ``SnaqChallenge.network3_quartetCF,
-   ``SnaqChallenge.network4_quartetCF,
-   ``SnaqChallenge.network5_quartetCF,
-   ``SnaqChallenge.subnetwork1,
-   ``SnaqChallenge.subnetwork2,
-   ``SnaqChallenge.subnetwork3,
-   ``SnaqChallenge.subnetwork4,
-   ``SnaqChallenge.network2_treelike,
-   ``SnaqChallenge.network4_treelike,
-   ``SnaqChallenge.network5_treelike,
-   ``SnaqChallenge.network1_treelike_iff,
    ``SnaqChallenge.network1_not_treelike,
-   ``SnaqChallenge.network3_detectable,
-   ``SnaqChallenge.diamond4_indistinguishable,
-   ``SnaqChallenge.diamond4_x_identifiable,
-   ``SnaqChallenge.diamond4_not_identifiable,
-   ``SnaqChallenge.badDiamond5_ne_fiveTaxonTree,
-   ``SnaqChallenge.badDiamond5_reparam_identifiable,
-   ``SnaqChallenge.badDiamond5_not_identifiable,
-   ``SnaqChallenge.goodDiamond5_ne_badDiamond5,
-   ``SnaqChallenge.threeCycle5_not_identifiable]
+   ``SnaqChallenge.twoCycle_not_detectable,
+   ``SnaqChallenge.threeCycle_hybridSingle_not_detectable,
+   ``SnaqChallenge.threeCycle_hybridLarge_detectable,
+   ``SnaqChallenge.threeCycle_detectable,
+   ``SnaqChallenge.cycle_detectable,
+   ``SnaqChallenge.cycle_identifiable,
+   ``SnaqChallenge.fourCycle_identifiable,
+   ``SnaqChallenge.threeCycle_not_identifiable,
+   ``SnaqChallenge.badDiamond1_not_identifiable,
+   ``SnaqChallenge.badDiamond2_not_identifiable,
+   ``SnaqChallenge.goodTriangle_not_identifiable,
+   ``SnaqChallenge.network1_cycle,
+   ``SnaqChallenge.network3_cycle,
+   ``SnaqChallenge.goodTriangle6_cycle,
+   ``SnaqChallenge.network3_A1_iff,
+   ``SnaqChallenge.pairSep_tree]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

@@ -1,3 +1,4 @@
 # Differences between the routes of the Lean proofs and those of the paper (docs/Snaq/paper_routes.tsv),
 # each with its reason: LABEL<TAB>+/-OTHER<TAB>reason.
 snaq:par5	-snaq:alg	departure: the paper reads generic identifiability off the count of algebraically independent equations (Cox, Little, O'Shea 2007), which gives finitely many solutions, not uniqueness (E11); the formalization proves the identifiability of (x, y, t11) and the non-identifiability of (gamma, t0, t1, t11) from the CFs directly
+snaq:reduce4	+snaq:idnReduce	the main text only sketches the reduction; inside a larger network the CFs of a cycle of type 1 are read through the separations of its components (Snaq.quartetCF_eq_pairCycleCF) and three taxa of one subnetwork through that subnetwork (Snaq.quartetCF_eq_sum_subnet), the argument of S1 Text, section 2.2, which the main text leaves implicit

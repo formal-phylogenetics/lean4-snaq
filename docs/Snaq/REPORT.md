@@ -26,8 +26,8 @@ Status of the formalization:
 - `lake build` succeeds; there is no `sorry` outside the Challenge, no `axiom` and no
   `native_decide`. `scripts/Audit.lean` checks that every declaration of the project and of the
   libraries it requires (`lean4-phylogenetics`, `lean4-phylo-network`, `lean4-allman2011`) uses
-  only `propext`, `Classical.choice` and `Quot.sound`. Comparator accepts the Solution of the 24
-  Challenge theorems (`palomar/Snaq/`).
+  only `propext`, `Classical.choice` and `Quot.sound`. Comparator accepts the Solution of the
+  Challenge's theorems (`palomar/Snaq/`).
 - Statements of the paper that are false are formalized with a counterexample and, where there is
   one, the correct version: the 3-cycles on four taxa (E3), the starting length (E6), the 5-taxon
   networks with a 3-cycle (E9, which also settles the case of E4 and E10 that it covers) and the
@@ -272,6 +272,8 @@ the search's limits are affected.
   root: leaves, tree nodes with two child edges, and the top nodes of cycles, each with its two sides
   down to the hybrid node. The model is the library's (`Phylogenetics.Net`), copied into
   `Snaq/Defs.lean` for the Challenge (`Snaq.Net.toPhylo` maps one to the other and keeps the CFs).
+  The Challenge states the results on `n` taxa on these terms; `Snaq/Bridge/` carries the cycles,
+  A1, detection and identifiability across `Snaq.Net.toPhylo`, a bijection.
 - **Semi-directed networks.** The paper's networks are semi-directed: the root's position is
   unknown. Each is the family of its rooted networks, one for each edge that can hold the root (an
   edge not below the hybrid node) and each point `s` of it. The theorems hold for every member of
@@ -498,6 +500,14 @@ Plans for follow-up papers are kept in `NEXT.md`, which is not published.
   (`Snaq.goodDiamond5_ne_badDiamond5`). The composite parameters `x` and `y` of the bad diamond I are
   the paper's, and Allman, Baños, Garrote-López and Rhodes (2024, App. A.1) credit it with the
   4-taxon differences of the same kind. Checked in Lean.
+- **Four taxa of a level-1 network by exchangeability.** The paper reduces a 4-taxon network cycle
+  by cycle to one with a single hybridization or none, with transformed lengths
+  (`Snaq.reduce4`, through `Snaq.cycle_or_typeOne`). A shorter argument gives the same result: a
+  subnetwork that holds exactly two of the four taxa sends them to its root apart or coalesced, the
+  rest of the network does not tell them apart (`Snaq.forestDist_swap_of_pair`), so the two splits
+  that separate them have equal CFs; if no subnetwork holds exactly two of the taxa, a cycle has
+  them in four distinct components (`Snaq.pair_or_cycle`). Checked in Lean as
+  `Snaq.reduce4_direct`, outside the chain of the paper's proofs.
 
 ### The formalization
 

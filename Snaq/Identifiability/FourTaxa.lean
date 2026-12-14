@@ -114,13 +114,13 @@ theorem network5_treelike (r : Root5) (r' : RootTree) (s s' γ t₁ a b e₁ e�
 
 /-! ### Network 1: not always the CFs of a tree -/
 
-/-- **Network 1 is not always tree-like** (`snaq:undetect4`, a finding: the main text's "the same holds true for all
-4-taxon networks with `k = 2` or `3`" and the "type 1" equivalence of Subnetwork 1 in S1 Text
-fail). With `γ = 1/2`, `t₁ = log(10/9)`, `t₃ = log 2` and hybrid edges of length `0` (A1 holds:
-the tree edges `t₁, t₃` are positive), Network 1 has the quartet CFs `13/40, 27/80, 27/80`, for
-every placement of the root. No quartet tree has them: not `AB|CD` with internal edge `≥ 0`, whose
-two equal CFs are at most `1/3`, and not `AC|BD` or `AD|BC`, with any internal edge. The
-transformed length of S1 Text has `e^{-t̃₁} = 9/8`, so that `t₁ + t̃₁ < 0`. -/
+/-- **E3: Network 1 is not always tree-like** (`snaq:undetect4`; refutes the main text's "the same
+holds true for all 4-taxon networks with `k = 2` or `3`" and the "type 1" equivalence of
+Subnetwork 1 in S1 Text). With `γ = 1/2`, `t₁ = log(10/9)`, `t₃ = log 2` and hybrid edges of
+length `0` (A1 holds: the tree edges `t₁, t₃` are positive), Network 1 has the quartet CFs
+`13/40, 27/80, 27/80`, for every placement of the root. No quartet tree has them: not `AB|CD` with
+internal edge `≥ 0`, whose two equal CFs are at most `1/3`, and not `AC|BD` or `AD|BC`, with any
+internal edge. The transformed length of S1 Text has `e^{-t̃₁} = 9/8`, so that `t₁ + t̃₁ < 0`. -/
 theorem network1_not_treelike (r : Root1) (s : ℝ) (p : Fin 4 → ℝ) :
     (network1 r s (1 / 2) (log (10 / 9)) 0 (log 2) 0 p).quartetCF 0 1 2 3 = 13 / 40 ∧
     (network1 r s (1 / 2) (log (10 / 9)) 0 (log 2) 0 p).quartetCF 0 2 1 3 = 27 / 80 ∧
