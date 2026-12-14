@@ -3,6 +3,7 @@ module
 public import Snaq.Identifiability.Defs
 public import Snaq.Components.Pairs
 public import Snaq.Identifiability.WitnessDetection
+public import Snaq.Identifiability.WitnessConcrete
 import Snaq.Identifiability.Inversion
 import Phylogenetics.ForMathlib.Analysis.AnalyticZeroSet
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -327,8 +328,8 @@ theorem threeCycle_detectable_printed_false :
         Ω.γ * ((1 - exp (-Ω.edgeLen 0)) + (1 - exp (-Ω.edgeLen 1))) ∧
       Ω.γ * (1 - exp (-Ω.edgeLen 0)) ≠
         (1 - Ω.γ) * ((1 - exp (-Ω.edgeLen 1)) + (1 - exp (-Ω.edgeLen 2))) ∧
-      Undetectable N Ω := by
-  sorry
+      Undetectable N Ω :=
+  sampleNet₁_printed
 
 /-- **The conditions for `k = 3` fail only on a null set** (`snaq:idnK`; "we use the terms detectable
 or identifiable in their generic sense ... all these conditions are met except on a subset of
@@ -380,7 +381,11 @@ theorem taxonSampling_detects :
       (∀ a ∈ N₁.taxa, ∀ b ∈ N₁.taxa, ∀ c ∈ N₁.taxa, ∀ e ∈ N₁.taxa, [a, b, c, e].Nodup →
         N₂.quartetCF a b c e = N₁.quartetCF a b c e) ∧
       Undetectable N₁ Ω₁ ∧ Detectable N₂ Ω₂ := by
-  sorry
+  obtain ⟨hA₁, hA₂, hs₁, hs₂, h4, htax, hcomp, hγ, hedge, hcf, hund, ht₀, hγ₂, hbig, hc₁, hc₂⟩ :=
+    sample_spec
+  exact ⟨sampleNet₁, sampleCycle₁, sampleNet₂, sampleCycle₂, 1, hA₁, hA₂, hs₁, hs₂, h4, htax, hcomp,
+    hγ, hedge, hcf, hund, threeCycle_detectable sampleNet₂ sampleCycle₂ (stochastic_of_A1 hA₂) hs₂
+      hbig ht₀ (by rw [hγ₂]; norm_num) (by rw [hγ₂]; norm_num) hc₁ hc₂⟩
 
 /-! ### `k ≥ 4` -/
 

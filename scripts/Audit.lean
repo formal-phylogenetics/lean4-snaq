@@ -378,6 +378,7 @@ import all Snaq.Identifiability.RootInvariance
 import all Snaq.Identifiability.Separation
 import all Snaq.Identifiability.Witness
 import all Snaq.Identifiability.WitnessAlgebra
+import all Snaq.Identifiability.WitnessConcrete
 import all Snaq.Identifiability.WitnessDetection
 import all Snaq.Identifiability.WitnessDiamond
 import all Snaq.Identifiability.WitnessDiamondAlgebra
