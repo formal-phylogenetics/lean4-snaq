@@ -202,10 +202,10 @@ theorem Net.goodTriangle_not_identifiable :
 
 /-! ### Compared theorems -/
 
-/-- **The separation of two taxa below a tree node** (S1 Text, §3.2-3.3): if the network `M` is a
-tree node with the taxa `a` and `a'` on its two sides, the probability that their lineages are
-still apart at the top of an edge of length `b` above it is `e^{-b}`, the probability that two
-lineages do not coalesce along that edge. -/
+/-- **The separation of two taxa below a tree node** (S1 Text, §3.2-3.3): for a network
+`.tree ℓ₁ M₁ ℓ₂ M₂` with distinct leaf labels and taxa `a` in `M₁` and `a'` in `M₂`, the probability
+that their lineages are still apart at the top of an edge of length `b` above its root is `e^{-b}`,
+the probability that two lineages do not coalesce along that edge. -/
 theorem Net.pairSep_tree {X : Type*} [DecidableEq X] (ℓ₁ ℓ₂ b : ℝ) (M₁ M₂ : Net X)
     (hM : (Net.tree ℓ₁ M₁ ℓ₂ M₂).leaves.Nodup) {a a' : X} (ha : a ∈ M₁.taxa)
     (ha' : a' ∈ M₂.taxa) : (Net.tree ℓ₁ M₁ ℓ₂ M₂).pairSep b a a' = Real.exp (-b) := by
