@@ -1,0 +1,292 @@
+module
+
+public import Snaq.Bridge.Identifiability
+public import Snaq.Identifiability.Detection
+public import Snaq.Identifiability.Parameters
+
+/-! # The results on `n` taxa on the Challenge's networks
+
+The library states the results on detection and identifiability on `n` taxa on the networks of
+`Phylogenetics` (`Snaq.Identifiability.Detection`, `Snaq.Identifiability.Parameters`). This module
+restates the main ones on `Snaq.Net`, in the Challenge's vocabulary, and proves each from the
+library's through `Snaq.Bridge.Identifiability`: the result `Snaq.foo` on `Phylogenetics.Net` gives
+`Snaq.Net.foo` on `Snaq.Net`, which the Challenge states as `SnaqChallenge.foo`.
+
+It also proves the compared theorems of the Challenge, which tie its definitions to the paper's
+objects: the cycles of Network 1 (`Snaq.network1_cycle`), of Network 3 (`Snaq.network3_cycle`) and
+of the good triangle (`Snaq.goodTriangle6_cycle`), A1 for Network 3 (`Snaq.network3_A1_iff`) and the
+separation of two taxa below a tree node (`Snaq.Net.pairSep_tree`).
+
+The positions of the components and the edges of a cycle `Ω` go around the cycle from the hybrid
+component, at position `0`, through the hybrid edge of `γ`, at index `0`; the paper's Fig. 5
+numbers them from the node of that hybrid edge: its `n₀, …, n_{k-2}` are the components at positions
+`1, …, k-1`, and `n_{k-1}` is the hybrid component; its tree edges `t₀, …, t_{k-3}` are
+`Ω.edgeLen 1, …, Ω.edgeLen (k-2)`, its hybrid edge `t_{k-2}` (inheritance `1 - γ`) is
+`Ω.edgeLen (k-1)` and `t_{k-1}` (inheritance `γ`) is `Ω.edgeLen 0`. -/
+
+@[expose] public noncomputable section
+
+namespace Snaq
+
+/-! ### Detection -/
+
+/-- **A 2-cycle is never detectable** (`snaq:detectN`; main text, "if the cycle only involves
+`k = 2` nodes, then `N` is not distinguishable from `N'`, regardless of `n`"): for every network
+under A1 whose cycle `Ω` has two nodes, a network with the topology of `N` and the parameters of
+`N'` (a hybrid edge of `Ω` removed) has the same quartet CFs. -/
+theorem Net.twoCycle_not_detectable {X : Type*} [DecidableEq X] (N : Net X) (Ω : N.Cycle)
+    (hA : N.A1) (hk : Ω.size = 2) : N.Undetectable Ω :=
+  (Net.undetectable_toPhylo N Ω).1 <| Snaq.twoCycle_not_detectable N.toPhylo Ω.toPhylo
+    ((Net.a1_toPhylo N).2 hA) (by rwa [Net.Cycle.size_toPhylo])
+
+/-- **A 3-cycle whose hybrid node is above one taxon, next to a component of one taxon, is never
+detectable** (`snaq:detectN`; main text, "If any two of the three subtrees defined by the
+hybridization cycle have only one taxon, then the hybridization is not detectable", in this case).
+On five taxa it refutes S1 Text, §2.1 (E9): such a network is not identifiable from the tree. -/
+theorem Net.threeCycle_hybridSingle_not_detectable {X : Type*} [DecidableEq X] (N : Net X)
+    (Ω : N.Cycle) (hA : N.A1) (hk : Ω.size = 3) (h0 : (Ω.component 0).card = 1)
+    (h12 : (Ω.component 1).card = 1 ∨ (Ω.component 2).card = 1) : N.Undetectable Ω :=
+  (Net.undetectable_toPhylo N Ω).1 <| Snaq.threeCycle_hybridSingle_not_detectable N.toPhylo
+    Ω.toPhylo ((Net.a1_toPhylo N).2 hA) (by rwa [Net.Cycle.size_toPhylo])
+    (by rwa [Net.Cycle.component_toPhylo]) (by rwa [Net.Cycle.component_toPhylo,
+      Net.Cycle.component_toPhylo])
+
+/-- **E4: a 3-cycle whose hybrid node is above the large subtree can be detected**
+(`snaq:detectN`; refutes the main text's "If any two of the three subtrees defined by the
+hybridization cycle have only one taxon, then the hybridization is not detectable" in this case).
+If the hybrid component has two taxa `h, h'` whose lineages reach the hybrid node apart with
+probability `π = Ω.pairSep 0 h h'`, and `π Y > 1` with
+`Y = γ² e^{-w₀} + (1-γ)² e^{-w₂} + γ(1-γ)(3 - e^{-w₁})` (`wₘ = Ω.edgeLen m`), the CF of
+`hh'|uw`, with `u` and `w` in the two other components, is below `1/3`, which no network with the
+parameters of `N'` gives. -/
+theorem Net.threeCycle_hybridLarge_detectable {X : Type*} [DecidableEq X] (N : Net X)
+    (Ω : N.Cycle) (hA : N.A1) (hk : Ω.size = 3) (h1 : (Ω.component 1).card = 1)
+    (h2 : (Ω.component 2).card = 1) {h h' : X} (hh : h ∈ Ω.component 0)
+    (hh' : h' ∈ Ω.component 0) (hne : h ≠ h')
+    (hY : 1 < Ω.pairSep 0 h h' * (Ω.γ ^ 2 * Real.exp (-Ω.edgeLen 0) +
+      (1 - Ω.γ) ^ 2 * Real.exp (-Ω.edgeLen 2) + Ω.γ * (1 - Ω.γ) * (3 - Real.exp (-Ω.edgeLen 1)))) :
+    N.Detectable Ω :=
+  (Net.detectable_toPhylo N Ω).1 <| Snaq.threeCycle_hybridLarge_detectable N.toPhylo Ω.toPhylo
+    ((Net.a1_toPhylo N).2 hA) (by rwa [Net.Cycle.size_toPhylo])
+    (by rwa [Net.Cycle.component_toPhylo]) (by rwa [Net.Cycle.component_toPhylo])
+    (by rwa [Net.Cycle.component_toPhylo]) (by rwa [Net.Cycle.component_toPhylo]) hne
+    (by simpa only [threeCycleY, Net.Cycle.pairSep_toPhylo, Net.Cycle.γ_toPhylo,
+      Net.Cycle.edgeLen_toPhylo] using hY)
+
+/-- **The sufficient conditions for `k = 3`** (`snaq:idnK`; S1 Text, §2.2), with the hypothesis that
+at least two of the three subtrees have two taxa or more (E10: without it the printed conditions do
+not suffice; the main text, "It is, if instead at least two subtrees contain more than one taxon"),
+for any parameters of the model that satisfy the paper's conditions in place of A1: `t₀ > 0`,
+`γ ∈ (0, 1)`, `(1-γ)(1 - e^{-t₁}) ≠ γ((1 - e^{-t₂}) + (1 - e^{-t₀}))` and
+`γ(1 - e^{-t₂}) ≠ (1-γ)((1 - e^{-t₀}) + (1 - e^{-t₁}))`, with `t₀ = Ω.edgeLen 1`, `t₁ = Ω.edgeLen 2`
+(hybrid edge of `1 - γ`) and `t₂ = Ω.edgeLen 0` (hybrid edge of `γ`). Lengths are real numbers, so
+the paper's `t₁₀, t₁₁, t₁₂ < ∞` always holds. -/
+theorem Net.threeCycle_detectable {X : Type*} [DecidableEq X] (N : Net X) (Ω : N.Cycle)
+    (hS : N.Stochastic) (hk : Ω.size = 3)
+    (hbig : 2 ≤ ((Finset.range 3).filter fun i => 2 ≤ (Ω.component i).card).card)
+    (ht₀ : 0 < Ω.edgeLen 1) (hγ₀ : 0 < Ω.γ) (hγ₁ : Ω.γ < 1)
+    (hc₁ : (1 - Ω.γ) * (1 - Real.exp (-Ω.edgeLen 2)) ≠
+      Ω.γ * ((1 - Real.exp (-Ω.edgeLen 0)) + (1 - Real.exp (-Ω.edgeLen 1))))
+    (hc₂ : Ω.γ * (1 - Real.exp (-Ω.edgeLen 0)) ≠
+      (1 - Ω.γ) * ((1 - Real.exp (-Ω.edgeLen 1)) + (1 - Real.exp (-Ω.edgeLen 2)))) :
+    N.Detectable Ω :=
+  (Net.detectable_toPhylo N Ω).1 <| Snaq.threeCycle_detectable N.toPhylo Ω.toPhylo
+    ((Net.stochastic_toPhylo N).2 hS) (by rwa [Net.Cycle.size_toPhylo])
+    (by simpa only [Net.Cycle.component_toPhylo] using hbig) (by rwa [Net.Cycle.edgeLen_toPhylo])
+    hγ₀ hγ₁ (by simpa only [Net.Cycle.γ_toPhylo, Net.Cycle.edgeLen_toPhylo] using hc₁)
+    (by simpa only [Net.Cycle.γ_toPhylo, Net.Cycle.edgeLen_toPhylo] using hc₂)
+
+/-- **Hybridizations with `k ≥ 4` are detectable** (`snaq:detectN`; main text, "In general,
+hybridizations with `k ≥ 4` can be detected if `n ≥ 5`"): under A1, for every parameter. -/
+theorem Net.cycle_detectable {X : Type*} [DecidableEq X] (N : Net X) (Ω : N.Cycle) (hA : N.A1)
+    (hk : 4 ≤ Ω.size) : N.Detectable Ω :=
+  (Net.detectable_toPhylo N Ω).1 <| Snaq.cycle_detectable N.toPhylo Ω.toPhylo
+    ((Net.a1_toPhylo N).2 hA) (by rwa [Net.Cycle.size_toPhylo])
+
+/-! ### Identifiability -/
+
+/-- **For `k ≥ 5` all the parameters are identifiable** (`snaq:paramsN`, `snaq:parK`; main text,
+"If `k ≥ 5`, all the parameters are identifiable"; S1 Text, §3.2-3.3): two networks under A1 with
+cycles of the same components and the same quartet CFs have the same inheritance probability, the
+same lengths of the tree edges of the cycle, the same lengths of the hybrid edges if the hybrid
+component has two taxa or more, and the same separation of every pair of taxa of a component. -/
+theorem Net.cycle_identifiable {X : Type*} [DecidableEq X] (N : Net X) (Ω : N.Cycle) (hA : N.A1)
+    (hk : 5 ≤ Ω.size) (N₂ : Net X) (Ω₂ : N₂.Cycle) (hA₂ : N₂.A1)
+    (hc : Ω₂.components = Ω.components) (h : N.SameCFs N₂) :
+    Ω₂.γ = Ω.γ ∧ (∀ m, 1 ≤ m → m ≤ Ω.size - 2 → Ω₂.edgeLen m = Ω.edgeLen m) ∧
+      (2 ≤ (Ω.component 0).card →
+        Ω₂.edgeLen 0 = Ω.edgeLen 0 ∧ Ω₂.edgeLen (Ω.size - 1) = Ω.edgeLen (Ω.size - 1)) ∧
+      ∀ i < Ω.size, ∀ a ∈ Ω.component i, ∀ b ∈ Ω.component i, a ≠ b →
+        Ω₂.pairSep i a b = Ω.pairSep i a b := by
+  simpa only [Net.Cycle.γ_toPhylo, Net.Cycle.edgeLen_toPhylo, Net.Cycle.size_toPhylo,
+    Net.Cycle.component_toPhylo, Net.Cycle.pairSep_toPhylo] using
+    Snaq.cycle_identifiable N.toPhylo Ω.toPhylo ((Net.a1_toPhylo N).2 hA)
+      (by rwa [Net.Cycle.size_toPhylo]) N₂.toPhylo Ω₂.toPhylo ((Net.a1_toPhylo N₂).2 hA₂)
+      (by rw [Net.Cycle.components_toPhylo, Net.Cycle.components_toPhylo, hc])
+      ((Net.sameCFs_toPhylo N N₂).2 h)
+
+/-- **A good diamond with a large component next to a hybrid edge is identifiable**
+(`snaq:paramsN`, `snaq:parK`; main text, "If `k = 4`, parameters are identifiable if either
+`n₀ ≥ 2` (or `n₂`, symmetrically)"; S1 Text, §3.2): for `k = 4`, if the component at position `1`
+or `3`, next to a hybrid edge, has two taxa or more, the parameters are identifiable as for
+`k ≥ 5`, for every parameter under A1. -/
+theorem Net.fourCycle_identifiable {X : Type*} [DecidableEq X] (N : Net X) (Ω : N.Cycle)
+    (hA : N.A1) (hk : Ω.size = 4)
+    (hgood : 2 ≤ (Ω.component 1).card ∨ 2 ≤ (Ω.component 3).card)
+    (N₂ : Net X) (Ω₂ : N₂.Cycle) (hA₂ : N₂.A1) (hc : Ω₂.components = Ω.components)
+    (h : N.SameCFs N₂) :
+    Ω₂.γ = Ω.γ ∧ Ω₂.edgeLen 1 = Ω.edgeLen 1 ∧ Ω₂.edgeLen 2 = Ω.edgeLen 2 ∧
+      (2 ≤ (Ω.component 0).card → Ω₂.edgeLen 0 = Ω.edgeLen 0 ∧ Ω₂.edgeLen 3 = Ω.edgeLen 3) ∧
+      ∀ i < 4, ∀ a ∈ Ω.component i, ∀ b ∈ Ω.component i, a ≠ b →
+        Ω₂.pairSep i a b = Ω.pairSep i a b := by
+  simpa only [Net.Cycle.γ_toPhylo, Net.Cycle.edgeLen_toPhylo, Net.Cycle.component_toPhylo,
+    Net.Cycle.pairSep_toPhylo] using
+    Snaq.fourCycle_identifiable N.toPhylo Ω.toPhylo ((Net.a1_toPhylo N).2 hA)
+      (by rwa [Net.Cycle.size_toPhylo]) (by simpa only [Net.Cycle.component_toPhylo] using hgood)
+      N₂.toPhylo Ω₂.toPhylo ((Net.a1_toPhylo N₂).2 hA₂)
+      (by rw [Net.Cycle.components_toPhylo, Net.Cycle.components_toPhylo, hc])
+      ((Net.sameCFs_toPhylo N N₂).2 h)
+
+/-- **For `k = 3` the parameters are not identifiable** (`snaq:paramsN`, `snaq:parK`; main text,
+"If `k ≤ 3`, parameters are not identifiable"; S1 Text, §3.2), whatever the sizes of the
+components: for every network under A1 with edges of positive length, a network with the same
+topology under A1, whose cycle has the same components and another inheritance probability, has
+the same quartet CFs. -/
+theorem Net.threeCycle_not_identifiable {X : Type*} [DecidableEq X] (N : Net X) (Ω : N.Cycle)
+    (hA : N.A1Pos) (hk : Ω.size = 3) : N.NotIdentifiable Ω :=
+  (Net.notIdentifiable_toPhylo N Ω).1 <| Snaq.threeCycle_not_identifiable N.toPhylo Ω.toPhylo
+    ((Net.a1Pos_toPhylo N).2 hA) (by rwa [Net.Cycle.size_toPhylo])
+
+/-- **Bad diamond I: `(γ, t₀, t₁)` is not identifiable** (`snaq:paramsN`, `snaq:parK`; main text,
+"Parameters are not all identifiable in the remaining 2 cases, which we call bad diamonds I and
+II"): for `k = 4`, with two taxa or more in the component opposite the hybrid node (position `2`)
+and one taxon in each other component, every network under A1 has the quartet CFs of a network of
+the same topology under A1 with another inheritance probability. -/
+theorem Net.badDiamond1_not_identifiable {X : Type*} [DecidableEq X] (N : Net X) (Ω : N.Cycle)
+    (hA : N.A1) (hk : Ω.size = 4) (h0 : (Ω.component 0).card = 1)
+    (h1 : (Ω.component 1).card = 1) (h3 : (Ω.component 3).card = 1)
+    (h2 : 2 ≤ (Ω.component 2).card) : N.NotIdentifiable Ω :=
+  (Net.notIdentifiable_toPhylo N Ω).1 <| Snaq.badDiamond1_not_identifiable N.toPhylo Ω.toPhylo
+    ((Net.a1_toPhylo N).2 hA) (by rwa [Net.Cycle.size_toPhylo])
+    (by rwa [Net.Cycle.component_toPhylo]) (by rwa [Net.Cycle.component_toPhylo])
+    (by rwa [Net.Cycle.component_toPhylo]) (by rwa [Net.Cycle.component_toPhylo])
+
+/-- **Bad diamond II: not identifiable** (`snaq:paramsN`, `snaq:parK`; S1 Text, §3.2: "6
+parameters are needed around the hybridization and we found only 5 algebraically independent
+equations"): for `k = 4`, with two taxa or more in the hybrid component and one taxon in each other
+component, every network under A1 with edges of positive length has the quartet CFs of a network
+of the same topology under A1 with another inheritance probability. -/
+theorem Net.badDiamond2_not_identifiable {X : Type*} [DecidableEq X] (N : Net X) (Ω : N.Cycle)
+    (hA : N.A1Pos) (hk : Ω.size = 4) (h0 : 2 ≤ (Ω.component 0).card)
+    (h1 : (Ω.component 1).card = 1) (h2 : (Ω.component 2).card = 1)
+    (h3 : (Ω.component 3).card = 1) : N.NotIdentifiable Ω :=
+  (Net.notIdentifiable_toPhylo N Ω).1 <| Snaq.badDiamond2_not_identifiable N.toPhylo Ω.toPhylo
+    ((Net.a1Pos_toPhylo N).2 hA) (by rwa [Net.Cycle.size_toPhylo])
+    (by rwa [Net.Cycle.component_toPhylo]) (by rwa [Net.Cycle.component_toPhylo])
+    (by rwa [Net.Cycle.component_toPhylo]) (by rwa [Net.Cycle.component_toPhylo])
+
+/-- **E5: with `t₁₂ = 0` the six other parameters of a good triangle are not identifiable**
+(`snaq:practical`; refutes the main text's "we enforced `t₁₂ = 0` to make the other 6 parameters
+identifiable", in its sense of generic identifiability, uniqueness off a set of measure zero): on a
+nonempty open set of parameters `θ` (`γ = θ 0 ∈ (0, 1)` and positive lengths), another parameter
+vector gives `Net.goodTriangle6` with `t₁₂ = 0` the same quartet CFs. -/
+theorem Net.goodTriangle_not_identifiable :
+    ∃ U : Set (Fin 6 → ℝ), IsOpen U ∧ U.Nonempty ∧ ∀ θ ∈ U, (θ 0 < 1 ∧ ∀ i, 0 < θ i) ∧
+      ∃ θ', θ' ≠ θ ∧ (θ' 0 < 1 ∧ ∀ i, 0 < θ' i) ∧
+        (Net.goodTriangle6 θ 0).SameCFs (Net.goodTriangle6 θ' 0) := by
+  obtain ⟨U, hU, hne, h⟩ := Snaq.goodTriangle_not_identifiable
+  refine ⟨U, hU, hne, fun θ hθ => ?_⟩
+  obtain ⟨hp, θ', hθ', hp', hs⟩ := h θ hθ
+  exact ⟨hp, θ', hθ', hp',
+    (Net.sameCFs_toPhylo (Net.goodTriangle6 θ 0) (Net.goodTriangle6 θ' 0)).1 hs⟩
+
+/-! ### Compared theorems -/
+
+/-- **The separation of two taxa below a tree node** (S1 Text, §3.2-3.3): if the network `M` is a
+tree node with the taxa `a` and `a'` on its two sides, the probability that their lineages are
+still apart at the top of an edge of length `b` above it is `e^{-b}`, the probability that two
+lineages do not coalesce along that edge. -/
+theorem Net.pairSep_tree {X : Type*} [DecidableEq X] (ℓ₁ ℓ₂ b : ℝ) (M₁ M₂ : Net X)
+    (hM : (Net.tree ℓ₁ M₁ ℓ₂ M₂).leaves.Nodup) {a a' : X} (ha : a ∈ M₁.taxa)
+    (ha' : a' ∈ M₂.taxa) : (Net.tree ℓ₁ M₁ ℓ₂ M₂).pairSep b a a' = Real.exp (-b) := by
+  rw [← Net.pairSep_toPhylo]
+  exact Snaq.pairSep_tree ℓ₁ ℓ₂ b M₁.toPhylo M₂.toPhylo
+    (by rwa [← Net.leaves_toPhylo] at hM) (by rwa [Net.taxa_toPhylo])
+    (by rwa [Net.taxa_toPhylo])
+
+/-- The cycle whose top node is the root of the network. -/
+def Net.Cycle.ofRoot {X : Type*} (γ : ℝ) (S₁ S₂ : Side X) (ℓ : ℝ) (B : Net X) :
+    (Net.cycle γ S₁ S₂ ℓ B).Cycle :=
+  ⟨γ, S₁, S₂, ℓ, B, by simp [Net.subnets]⟩
+
+/-- A cycle of the second child of a tree node at the root. -/
+def Net.Cycle.ofRight {X : Type*} (ℓ₁ : ℝ) (L : Net X) (ℓ₂ : ℝ) {N : Net X} (Ω : N.Cycle) :
+    (Net.tree ℓ₁ L ℓ₂ N).Cycle :=
+  ⟨Ω.γ, Ω.side₁, Ω.side₂, Ω.ℓ, Ω.below, by simp [Net.subnets, Ω.mem]⟩
+
+/-- **The cycle of Network 1** (S1 Text, §1.1): for every placement of the root, Network 1 has a
+cycle of three components, the cherry `AB` below the hybrid node, then `D` (the node of the hybrid
+edge of `γ`) and `C`, with inheritance probability `γ` and edges `t₄` (the hybrid edge of `γ`),
+`t₃` and `t₂` (the hybrid edge of `1 - γ`). -/
+theorem network1_cycle (r : Root1) (s γ t₁ t₂ t₃ t₄ : ℝ) (p : Fin 4 → ℝ) :
+    ∃ Ω : (network1 r s γ t₁ t₂ t₃ t₄ p).Cycle, Ω.components = [{0, 1}, {3}, {2}] ∧ Ω.γ = γ ∧
+      Ω.edges = [t₄, t₃, t₂] := by
+  cases r
+  case major | minor | cycleEdge =>
+    exact ⟨Net.Cycle.ofRoot _ _ _ _ _, by
+      simp [network1, Net.Cycle.ofRoot, Net.Cycle.components, Net.Cycle.edges, Net.Cycle.top,
+        Side.nodes, Side.hybLen, Net.taxa, Net.leaves]⟩
+  case pendantC | pendantD =>
+    exact ⟨Net.Cycle.ofRight _ _ _ (Net.Cycle.ofRoot _ _ _ _ _), by
+      simp [network1, Net.Cycle.ofRoot, Net.Cycle.ofRight, Net.Cycle.components,
+        Net.Cycle.edges, Net.Cycle.top, Side.nodes, Side.hybLen, Net.taxa, Net.leaves,
+        Side.leaves]⟩
+
+/-- **The cycle of Network 3** (S1 Text, §1.1): for every placement of the root, Network 3 has a
+cycle of four components, `C` below the hybrid node, then `B` (the node of the hybrid edge of `γ`),
+`A` and `D`, with inheritance probability `γ` and edges `ℓ₂` (the hybrid edge of `γ`), `t₂`, `t₁`
+and `ℓ₁` (the hybrid edge of `1 - γ`). -/
+theorem network3_cycle (r : Root3) (s γ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p : Fin 4 → ℝ) :
+    ∃ Ω : (network3 r s γ t₁ t₂ ℓ₁ ℓ₂ p).Cycle, Ω.components = [{2}, {1}, {0}, {3}] ∧ Ω.γ = γ ∧
+      Ω.edges = [ℓ₂, t₂, t₁, ℓ₁] := by
+  cases r
+  case edgeB | internal | major | minor =>
+    exact ⟨Net.Cycle.ofRoot _ _ _ _ _, by
+      simp [network3, Net.Cycle.ofRoot, Net.Cycle.components, Net.Cycle.edges, Net.Cycle.top,
+        Side.nodes, Side.hybLen, Net.taxa, Net.leaves]⟩
+  case pendantA | pendantB | pendantD =>
+    exact ⟨Net.Cycle.ofRight _ _ _ (Net.Cycle.ofRoot _ _ _ _ _), by
+      simp [network3, Net.Cycle.ofRoot, Net.Cycle.ofRight, Net.Cycle.components,
+        Net.Cycle.edges, Net.Cycle.top, Side.nodes, Side.hybLen, Net.taxa, Net.leaves,
+        Side.leaves]⟩
+
+/-- **The cycle of the good triangle**: `Net.goodTriangle6 θ ℓ` has a cycle whose components are
+the three cherries, `{0, 1}` below the hybrid node, then `{2, 3}` and `{4, 5}`, with inheritance
+probability `θ 0` and edges `θ 3` (the hybrid edge of `θ 0`), `θ 1` and `θ 2` (the hybrid edge of
+`1 - θ 0`). -/
+theorem goodTriangle6_cycle (θ : Fin 6 → ℝ) (ℓ : ℝ) :
+    ∃ Ω : (Net.goodTriangle6 θ ℓ).Cycle, Ω.components = [{0, 1}, {2, 3}, {4, 5}] ∧ Ω.γ = θ 0 ∧
+      Ω.edges = [θ 3, θ 1, θ 2] :=
+  ⟨Net.Cycle.ofRoot _ _ _ _ _, by
+    simp [Net.goodTriangle6, Net.Cycle.ofRoot, Net.Cycle.components, Net.Cycle.edges,
+      Net.Cycle.top, Side.nodes, Side.hybLen, Net.taxa, Net.leaves]⟩
+
+/-- **A1 for Network 3** (main text, A1, "`t ∈ (0, ∞)` for all tree branches and `γ ∈ (0, 1)`"):
+with the root on the internal edge `t₁`, at distance `s` from the node of `A`, Network 3 satisfies
+A1 exactly when `γ ∈ (0, 1)`, the tree edges `s`, `t₁ - s`, `t₂` and the pendant edges are
+positive, and the hybrid edges `ℓ₁`, `ℓ₂` are nonnegative. -/
+theorem network3_A1_iff (s γ t₁ t₂ ℓ₁ ℓ₂ : ℝ) (p : Fin 4 → ℝ) :
+    (network3 .internal s γ t₁ t₂ ℓ₁ ℓ₂ p).A1 ↔
+      0 < γ ∧ γ < 1 ∧ 0 < s ∧ s < t₁ ∧ 0 < t₂ ∧ 0 ≤ ℓ₁ ∧ 0 ≤ ℓ₂ ∧ ∀ i, 0 < p i := by
+  simp [network3, Net.A1, Net.NoRootTwoCycle, Net.Lengths, Side.Lengths, Net.subnets,
+    Side.subnets, Net.leaves, Side.leaves, Fin.forall_fin_succ]
+  constructor
+  · rintro ⟨⟨h2, ⟨hs, h0, ht₂, h1, hℓ₂⟩, hst, h3, hℓ₁⟩, hγ⟩
+    obtain ⟨hγ₀, hγ₁⟩ := hγ γ _ _ _ _ rfl rfl rfl rfl rfl
+    exact ⟨hγ₀, hγ₁, hs, hst, ht₂, hℓ₁, hℓ₂, h0, h1, h2, h3⟩
+  · rintro ⟨hγ₀, hγ₁, hs, hst, ht₂, hℓ₁, hℓ₂, h0, h1, h2, h3⟩
+    exact ⟨⟨h2, ⟨hs, h0, ht₂, h1, hℓ₂⟩, hst, h3, hℓ₁⟩, by
+      rintro _ _ _ _ _ rfl - - - -
+      exact ⟨hγ₀, hγ₁⟩⟩
+
+end Snaq

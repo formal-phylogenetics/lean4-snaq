@@ -337,6 +337,9 @@ import all PhyloNetwork.Testing.Trinomial.Statistics
 import all PhyloNetwork.Testing.Trinomial.Tests
 import all PhyloNetwork.Testing.Trinomial.Whiten
 import all PhyloNetwork.Wedge
+import all Snaq.Bridge.Cycles
+import all Snaq.Bridge.Identifiability
+import all Snaq.Bridge.Statements
 import all Snaq.Components.Arms
 import all Snaq.Components.Context
 import all Snaq.Components.Defs

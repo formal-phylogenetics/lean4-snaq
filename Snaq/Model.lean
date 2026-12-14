@@ -8,9 +8,11 @@ public import Phylogenetics.NMSC.Level1.Defs
 The definitions of `Snaq.Defs`, which the Challenge copies, restate those of `Phylogenetics` in
 Mathlib's vocabulary: the network terms (`Snaq.Net`, `Snaq.Side` are `Phylogenetics.Net`,
 `Phylogenetics.Side`), Kingman's coalescent, the network multispecies coalescent and the quartet
-CFs. This module maps the terms to the library's (`Snaq.Net.toPhylo`) and proves that the quartet
-CFs agree (`Snaq.Net.quartetCF_toPhylo`), so that the library's theory applies to the Challenge's
-statements. -/
+CFs. This module maps the terms to the library's (`Snaq.Net.toPhylo`, a bijection with inverse
+`Snaq.Net.ofPhylo`: `Snaq.Net.equivPhylo`) and proves that the quartet CFs agree
+(`Snaq.Net.quartetCF_toPhylo`), so that the library's theory applies to the Challenge's statements.
+`Snaq.Bridge.Cycles` and `Snaq.Bridge.Identifiability` carry the cycles of a network, A1 and the
+notions of detection and identifiability across the same map. -/
 
 @[expose] public noncomputable section
 
@@ -34,6 +36,77 @@ def Side.toPhylo : Side X → Phylogenetics.Side X
   | .hyb ℓ => .hyb ℓ
   | .node ℓ b N S => .node ℓ b N.toPhylo S.toPhylo
 end
+
+mutual
+/-- A network term of `Phylogenetics` as a network term of the Challenge: the inverse of
+`Snaq.Net.toPhylo`. -/
+def Net.ofPhylo : Phylogenetics.Net X → Net X
+  | .leaf x => .leaf x
+  | .tree ℓ₁ N₁ ℓ₂ N₂ => .tree ℓ₁ (Net.ofPhylo N₁) ℓ₂ (Net.ofPhylo N₂)
+  | .cycle γ S₁ S₂ ℓ N => .cycle γ (Side.ofPhylo S₁) (Side.ofPhylo S₂) ℓ (Net.ofPhylo N)
+
+/-- A side of `Phylogenetics` as a side of the Challenge. -/
+def Side.ofPhylo : Phylogenetics.Side X → Side X
+  | .hyb ℓ => .hyb ℓ
+  | .node ℓ b N S => .node ℓ b (Net.ofPhylo N) (Side.ofPhylo S)
+end
+
+mutual
+theorem Net.toPhylo_ofPhylo : ∀ N : Phylogenetics.Net X, (Net.ofPhylo N).toPhylo = N
+  | .leaf _ => rfl
+  | .tree ℓ₁ N₁ ℓ₂ N₂ => by
+      simp only [Net.ofPhylo, Net.toPhylo, Net.toPhylo_ofPhylo N₁, Net.toPhylo_ofPhylo N₂]
+  | .cycle γ S₁ S₂ ℓ N => by
+      simp only [Net.ofPhylo, Net.toPhylo, Side.toPhylo_ofPhylo S₁, Side.toPhylo_ofPhylo S₂,
+        Net.toPhylo_ofPhylo N]
+
+theorem Side.toPhylo_ofPhylo : ∀ S : Phylogenetics.Side X, (Side.ofPhylo S).toPhylo = S
+  | .hyb _ => rfl
+  | .node ℓ b N S => by
+      simp only [Side.ofPhylo, Side.toPhylo, Net.toPhylo_ofPhylo N, Side.toPhylo_ofPhylo S]
+end
+
+mutual
+theorem Net.ofPhylo_toPhylo : ∀ N : Net X, Net.ofPhylo N.toPhylo = N
+  | .leaf _ => rfl
+  | .tree ℓ₁ N₁ ℓ₂ N₂ => by
+      simp only [Net.ofPhylo, Net.toPhylo, Net.ofPhylo_toPhylo N₁, Net.ofPhylo_toPhylo N₂]
+  | .cycle γ S₁ S₂ ℓ N => by
+      simp only [Net.ofPhylo, Net.toPhylo, Side.ofPhylo_toPhylo S₁, Side.ofPhylo_toPhylo S₂,
+        Net.ofPhylo_toPhylo N]
+
+theorem Side.ofPhylo_toPhylo : ∀ S : Side X, Side.ofPhylo S.toPhylo = S
+  | .hyb _ => rfl
+  | .node ℓ b N S => by
+      simp only [Side.ofPhylo, Side.toPhylo, Net.ofPhylo_toPhylo N, Side.ofPhylo_toPhylo S]
+end
+
+/-- **The network terms of the Challenge are those of `Phylogenetics`**: `Snaq.Net.toPhylo` is a
+bijection, with inverse `Snaq.Net.ofPhylo`. -/
+def Net.equivPhylo : Net X ≃ Phylogenetics.Net X where
+  toFun := Net.toPhylo
+  invFun := Net.ofPhylo
+  left_inv := Net.ofPhylo_toPhylo
+  right_inv := Net.toPhylo_ofPhylo
+
+/-- The sides of the Challenge are those of `Phylogenetics`. -/
+def Side.equivPhylo : Side X ≃ Phylogenetics.Side X where
+  toFun := Side.toPhylo
+  invFun := Side.ofPhylo
+  left_inv := Side.ofPhylo_toPhylo
+  right_inv := Side.toPhylo_ofPhylo
+
+theorem Net.toPhylo_injective : Function.Injective (Net.toPhylo (X := X)) :=
+  Net.equivPhylo.injective
+
+theorem Net.toPhylo_surjective : Function.Surjective (Net.toPhylo (X := X)) :=
+  Net.equivPhylo.surjective
+
+theorem Side.toPhylo_injective : Function.Injective (Side.toPhylo (X := X)) :=
+  Side.equivPhylo.injective
+
+theorem Side.toPhylo_surjective : Function.Surjective (Side.toPhylo (X := X)) :=
+  Side.equivPhylo.surjective
 
 section Kingman
 

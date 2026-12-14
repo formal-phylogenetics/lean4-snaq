@@ -165,10 +165,10 @@ macro "perm_count" : tactic => `(tactic|
 
 theorem leaves_graft (ℓ : ℝ) (M : PNet X) :
     ∀ S : PSide X, (graft S ℓ M).2.leaves.Perm (M.leaves ++ S.leaves)
-  | .hyb _ => by simp [graft, Side.leaves]
+  | .hyb _ => by simp [graft, Phylogenetics.Side.leaves]
   | .node e b N S => by
       have ih := List.perm_iff_count.1 (leaves_graft ℓ M S)
-      simp only [graft, Net.leaves, Side.leaves]
+      simp only [graft, Phylogenetics.Net.leaves, Phylogenetics.Side.leaves]
       rw [List.perm_iff_count]
       intro z
       have := ih z
@@ -176,30 +176,30 @@ theorem leaves_graft (ℓ : ℝ) (M : PNet X) :
       omega
 
 theorem leaves_prune : ∀ S : PSide X, (optLeaves (prune S)).Perm S.leaves
-  | .hyb _ => by simp [prune, optLeaves, Side.leaves]
+  | .hyb _ => by simp [prune, optLeaves, Phylogenetics.Side.leaves]
   | .node e b N S => by
       have ih := List.perm_iff_count.1 (leaves_prune S)
-      simp only [prune, Side.leaves]
+      simp only [prune, Phylogenetics.Side.leaves]
       rw [List.perm_iff_count]
       intro z
       have := ih z
-      cases h : prune S <;> simp only [h, optLeaves, Net.leaves, List.count_append,
+      cases h : prune S <;> simp only [h, optLeaves, Phylogenetics.Net.leaves, List.count_append,
         List.count_nil] at this ⊢ <;> omega
 
 omit [DecidableEq X] in
 theorem leaves_joinL (P : ℝ × PNet X) (O : Option (ℝ × PNet X)) :
     (joinL P O).2.leaves = P.2.leaves ++ optLeaves O := by
-  cases O <;> simp [joinL, optLeaves, Net.leaves]
+  cases O <;> simp [joinL, optLeaves, Phylogenetics.Net.leaves]
 
 omit [DecidableEq X] in
 theorem leaves_joinR (O : Option (ℝ × PNet X)) (Q : ℝ × PNet X) :
     (joinR O Q).2.leaves = optLeaves O ++ Q.2.leaves := by
-  cases O <;> simp [joinR, optLeaves, Net.leaves]
+  cases O <;> simp [joinR, optLeaves, Phylogenetics.Net.leaves]
 
 theorem leaves_displayed (c : Bool) : ∀ N : PNet X, (displayed c N).2.leaves.Perm N.leaves
   | .leaf _ => by simp [displayed]
   | .tree ℓ₁ N₁ ℓ₂ N₂ => by
-      simp only [displayed, Net.leaves]
+      simp only [displayed, Phylogenetics.Net.leaves]
       exact (leaves_displayed c N₁).append (leaves_displayed c N₂)
   | .cycle _ S₁ S₂ ℓ N => by
       rw [List.perm_iff_count]
@@ -209,7 +209,7 @@ theorem leaves_displayed (c : Bool) : ∀ N : PNet X, (displayed c N).2.leaves.P
       have h₃ := List.perm_iff_count.1 (leaves_prune S₁) z
       have h₄ := List.perm_iff_count.1 (leaves_prune S₂) z
       cases c <;> simp only [displayed, Bool.cond_false, Bool.cond_true, leaves_joinL, leaves_joinR,
-        Net.leaves, List.count_append] at h₁ h₂ h₃ h₄ ⊢ <;> omega
+        Phylogenetics.Net.leaves, List.count_append] at h₁ h₂ h₃ h₄ ⊢ <;> omega
 
 theorem leaves_cherryTree (c₁ c₂ : Bool) (S₁ S₂ : PSide X) (a : ℝ) (x : X) (b : ℝ)
     (y : X) :
@@ -224,18 +224,19 @@ theorem leaves_cherryTree (c₁ c₂ : Bool) (S₁ S₂ : PSide X) (a : ℝ) (x 
   have h₆ := List.perm_iff_count.1 (leaves_graft a (.leaf x) S₂) z
   have h₇ := List.perm_iff_count.1 (leaves_graft b (.leaf y) S₁) z
   have h₈ := List.perm_iff_count.1 (leaves_graft b (.leaf y) S₂) z
-  cases c₁ <;> cases c₂ <;> simp only [cherryTree, leaves_joinL, leaves_joinR, optLeaves,
-    Net.leaves, List.count_append, List.count_cons, List.count_nil] at h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ ⊢ <;>
+  cases c₁ <;> cases c₂ <;>
+    simp only [cherryTree, leaves_joinL, leaves_joinR, optLeaves, Phylogenetics.Net.leaves,
+      List.count_append, List.count_cons, List.count_nil] at h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ ⊢ <;>
     omega
 
 theorem leaves_displayed₂ (c₁ c₂ : Bool) :
     ∀ N : PNet X, (displayed₂ c₁ c₂ N).2.leaves.Perm N.leaves
   | .leaf _ => by simp [displayed₂]
   | .tree ℓ₁ N₁ ℓ₂ N₂ => by
-      simp only [displayed₂, Net.leaves]
+      simp only [displayed₂, Phylogenetics.Net.leaves]
       exact (leaves_displayed₂ c₁ c₂ N₁).append (leaves_displayed₂ c₁ c₂ N₂)
   | .cycle _ S₁ S₂ _ (.tree a (.leaf x) b (.leaf y)) => by
-      simp only [displayed₂, Net.leaves]
+      simp only [displayed₂, Phylogenetics.Net.leaves]
       exact (leaves_cherryTree c₁ c₂ S₁ S₂ a x b y).trans (by simp)
   | .cycle _ _ _ _ (.leaf _) => by simp [displayed₂]
   | .cycle _ _ _ _ (.cycle ..) => by simp [displayed₂]
@@ -617,12 +618,12 @@ theorem mem_leaves_of_oneCycle₂ {γ ℓ : ℝ} {x y : X} :
     ∀ N : PNet X, OneCycle₂ γ ℓ x y N → x ∈ N.leaves ∧ y ∈ N.leaves
   | .leaf _, h => h.elim
   | .tree _ N₁ _ N₂, h => by
-      simp only [Net.leaves, List.mem_append]
+      simp only [Phylogenetics.Net.leaves, List.mem_append]
       rcases h with ⟨h₁, -⟩ | ⟨-, h₂⟩
       · exact ⟨Or.inl (mem_leaves_of_oneCycle₂ N₁ h₁).1, Or.inl (mem_leaves_of_oneCycle₂ N₁ h₁).2⟩
       · exact ⟨Or.inr (mem_leaves_of_oneCycle₂ N₂ h₂).1, Or.inr (mem_leaves_of_oneCycle₂ N₂ h₂).2⟩
   | .cycle _ _ _ _ (.tree _ (.leaf _) _ (.leaf _)), ⟨_, _, rfl, rfl⟩ => by
-      simp [Net.leaves]
+      simp [Phylogenetics.Net.leaves]
   | .cycle _ _ _ _ (.leaf _), h => h.elim
   | .cycle _ _ _ _ (.cycle ..), h => h.elim
   | .cycle _ _ _ _ (.tree _ (.tree ..) _ _), h => h.elim
@@ -656,7 +657,7 @@ theorem forestDist_eq_displayed₂ (γ ℓ : ℝ) (x y : X) {lx ly : L}
         (1 - Real.exp (-ℓ)) • N.forestDistOf (coalInput s x y) + Real.exp (-ℓ) • mix₂ s γ N
   | .leaf _, _, h => h.elim
   | .tree ℓ₁ N₁ ℓ₂ N₂, hN, h => by
-      simp only [Net.leaves] at hN
+      simp only [Phylogenetics.Net.leaves] at hN
       have hd := List.disjoint_of_nodup_append hN
       rcases h with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
       · obtain ⟨hx₁, hy₁⟩ := mem_leaves_of_oneCycle₂ N₁ h₁
@@ -673,7 +674,7 @@ theorem forestDist_eq_displayed₂ (γ ℓ : ℝ) (x y : X) {lx ly : L}
           forestUnion_add_left, forestUnion_smul_left]
   | .cycle γ' S₁ S₂ ℓ' (.tree a (.leaf x') b (.leaf y')), hN, ⟨hγ, hℓ, hx', hy'⟩ => by
       subst hγ hℓ hx' hy'
-      simp only [Net.leaves, List.append_assoc, List.nodup_append, List.mem_append,
+      simp only [Phylogenetics.Net.leaves, List.append_assoc, List.nodup_append, List.mem_append,
         List.mem_cons, List.mem_nil_iff, or_false] at hN
       refine forestDist_cycle_eq_displayed₂ s γ' ℓ' a b S₁ S₂ x' y' hx hy hxy ⟨?_, ?_⟩ ⟨?_, ?_⟩
       · exact fun h => hN.2.2 x' h x' (Or.inr (Or.inl rfl)) rfl
