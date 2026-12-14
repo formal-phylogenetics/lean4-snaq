@@ -59,6 +59,41 @@ def displaysQuartet {X : Type u} [DecidableEq X] (G : Finset (Finset X)) (s : X 
     Phylogenetics.geneTreeDisplays G s.1 s.2.2.1 s.2.1 s.2.2.2,
     Phylogenetics.geneTreeDisplays G s.1 s.2.2.2 s.2.1 s.2.2.1]
 
+/-- The first quartet, `q₁ = ab|cd`, of `s = (a, b, c, d)`. -/
+theorem displaysQuartet_zero {X : Type u} [DecidableEq X] (G : Finset (Finset X))
+    (s : X × X × X × X) :
+    displaysQuartet G s 0 = Phylogenetics.geneTreeDisplays G s.1 s.2.1 s.2.2.1 s.2.2.2 :=
+  Matrix.cons_val_zero _ _
+
+/-- The second quartet, `q₂ = ac|bd`, of `s = (a, b, c, d)`. -/
+theorem displaysQuartet_one {X : Type u} [DecidableEq X] (G : Finset (Finset X))
+    (s : X × X × X × X) :
+    displaysQuartet G s 1 = Phylogenetics.geneTreeDisplays G s.1 s.2.2.1 s.2.1 s.2.2.2 :=
+  (Matrix.cons_val_one _ _).trans (Matrix.head_cons _ _)
+
+/-- The third quartet, `q₃ = ad|bc`, of `s = (a, b, c, d)`. -/
+theorem displaysQuartet_two {X : Type u} [DecidableEq X] (G : Finset (Finset X))
+    (s : X × X × X × X) :
+    displaysQuartet G s 2 = Phylogenetics.geneTreeDisplays G s.1 s.2.2.2 s.2.1 s.2.2.1 :=
+  (Matrix.cons_val_two _ _).trans ((congrArg Matrix.vecHead (Matrix.tail_cons _ _)).trans
+    (Matrix.head_cons _ _))
+
+/-- The CF of the first quartet, `q₁ = ab|cd`. -/
+theorem quartetCFs_zero {X : Type u} [DecidableEq X] (N : Net X) (s : X × X × X × X) :
+    quartetCFs N s 0 = N.quartetCF s.1 s.2.1 s.2.2.1 s.2.2.2 :=
+  Matrix.cons_val_zero _ _
+
+/-- The CF of the second quartet, `q₂ = ac|bd`. -/
+theorem quartetCFs_one {X : Type u} [DecidableEq X] (N : Net X) (s : X × X × X × X) :
+    quartetCFs N s 1 = N.quartetCF s.1 s.2.2.1 s.2.1 s.2.2.2 :=
+  (Matrix.cons_val_one _ _).trans (Matrix.head_cons _ _)
+
+/-- The CF of the third quartet, `q₃ = ad|bc`. -/
+theorem quartetCFs_two {X : Type u} [DecidableEq X] (N : Net X) (s : X × X × X × X) :
+    quartetCFs N s 2 = N.quartetCF s.1 s.2.2.2 s.2.1 s.2.2.1 :=
+  (Matrix.cons_val_two _ _).trans ((congrArg Matrix.vecHead (Matrix.tail_cons _ _)).trans
+    (Matrix.head_cons _ _))
+
 /-- **The likelihood of the quartets of a 4-taxon set** (`snaq:multinomial`). Let `G₁, …, G_g` be
 independent gene trees, each distributed as the gene tree of the network multispecies coalescent
 on `N` (one lineage per taxon). The probability that `G_j` displays the quartet `q_{k(j)}` of the
@@ -78,16 +113,13 @@ theorem prob_quartets_eq {X : Type u} [Fintype X] [DecidableEq X] {N : Net X}
   have hone : ∀ j i, P.real {ω | displaysQuartet (G j ω) s i = true} = quartetCFs N s i := by
     intro j i
     fin_cases i
-    · simp only [displaysQuartet, quartetCFs, Fin.zero_eta, Matrix.cons_val_zero,
-        Net.quartetCF_toPhylo]
+    · simp only [Fin.zero_eta, displaysQuartet_zero, quartetCFs_zero, Net.quartetCF_toPhylo]
       exact Phylogenetics.measureReal_geneTreeDisplays hN P (G j) (hG j) (hlaw j) hab hac had hbc
         hbd hcd
-    · simp only [displaysQuartet, quartetCFs, Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero,
-        Net.quartetCF_toPhylo]
+    · simp only [Fin.mk_one, displaysQuartet_one, quartetCFs_one, Net.quartetCF_toPhylo]
       exact Phylogenetics.measureReal_geneTreeDisplays hN P (G j) (hG j) (hlaw j) hac hab had
         hbc.symm hcd hbd
-    · simp only [displaysQuartet, quartetCFs, Fin.reduceFinMk, Matrix.cons_val, Fin.isValue,
-        Net.quartetCF_toPhylo]
+    · simp only [Fin.reduceFinMk, displaysQuartet_two, quartetCFs_two, Net.quartetCF_toPhylo]
       exact Phylogenetics.measureReal_geneTreeDisplays hN P (G j) (hG j) (hlaw j) had hab hac
         hbd.symm hcd.symm hbc
   -- independence across loci

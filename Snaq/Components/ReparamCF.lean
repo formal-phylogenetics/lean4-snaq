@@ -115,10 +115,10 @@ theorem rootPairSep_stretch {N C N₂ C₂ : PNet X} (hK : Net.punch C N ≠ .le
     funext o
     cases o with
     | none =>
-      show Pi.single {{2}, {3}} 1 ᵥ* kingmanTransition δ = _
-      rw [single_vecMul_kingmanTransition_two hF (A := {2}) (B := {3}) (by decide) (by decide) δ]
-      rfl
-    | some x => rfl
+      simp only [stretchInput, Option.elim, rootInput]
+      rw [single_vecMul_kingmanTransition_two hF (A := {2}) (B := {3}) (by decide) (by decide) δ,
+        ← Finset.insert_eq]
+    | some x => simp only [stretchInput, Option.elim, hι]
   -- the two lineages coalesced at the top node decide the split
   have hmerged : splitProb {0, 1} (Pi.single E₂ 1 ᵥ* Mat) = 1 := by
     set E : Option X → Finset (Finset (Fin 4)) :=
@@ -344,11 +344,11 @@ theorem reparam_forestDist_of_le_one (x : Fin 4 → X)
     rfl
   · rw [reparamContext, Net.forestDistOf_stretch _ _ _
       (fun h => ht (Net.punch_eq_hole_iff.1 h).symm)]
-    congr 1
+    refine congrArg (fun ι => Phylogenetics.Net.forestDistOf ι (Net.punch Ω.top N)) ?_
     funext o
     cases o with
     | none => exact hsingle _
-    | some z => rfl
+    | some z => simp only [stretchInput, Option.elim]
 
 end Cycle
 
