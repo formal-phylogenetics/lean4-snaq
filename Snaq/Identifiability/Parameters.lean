@@ -456,7 +456,9 @@ theorem diamondD_null :
 /-- **Where `diamondD` vanishes, a diamond with large hybrid and opposite components and one taxon
 next to the hybrid edges is not identifiable** (`snaq:paramsN`): such a network with all edges of
 positive length has the quartet CFs of a network under A1 with a cycle of the same components and
-another inheritance probability. -/
+another inheritance probability. The witness
+(`Snaq.fourCycle_notIdentifiable_of_diamondD`) is a point `γ' ≠ γ` of the curve
+`Snaq.diamond_curve`. -/
 theorem fourCycle_not_identifiable_of_diamondD (N : PNet X) (Ω : N.Cycle) (hA : A1Pos N)
     (hk : Ω.size = 4) (h1 : #(Ω.component 1) = 1) (h3 : #(Ω.component 3) = 1)
     (hD : diamondD Ω.γ (Ω.edgeLen 0) (Ω.edgeLen 1) (Ω.edgeLen 2) (Ω.edgeLen 3) = 0) :
@@ -559,7 +561,9 @@ theorem badDiamond1_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : �
 
 /-- **Bad diamond I: `(γ, t₀, t₁)` is not identifiable** (`snaq:paramsN`, `snaq:parK`): every bad
 diamond I under A1 has the quartet CFs of a network of the same shape under A1 with another
-inheritance probability. -/
+inheritance probability. The witness
+(`Snaq.badDiamond1_notIdentifiable`): `γ' = (γ + X)/2` with `x₁' = 1 - X/γ'` and
+`x₂' = 1 - Y/(1-γ')`, `X = γ(1 - x₁)`, `Y = (1-γ)(1 - x₂)`. -/
 theorem badDiamond1_not_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : Ω.size = 4)
     (h0 : #(Ω.component 0) = 1) (h1 : #(Ω.component 1) = 1) (h3 : #(Ω.component 3) = 1)
     (h2 : 2 ≤ #(Ω.component 2)) :
@@ -570,7 +574,9 @@ theorem badDiamond1_not_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk
 
 /-- **Bad diamond II: not identifiable** (`snaq:paramsN`, `snaq:parK`; S1 Text, §3.2: "6 parameters
 are needed around the hybridization and we found only 5 algebraically independent equations"):
-`k = 4`, `n₃ ≥ 2` (the hybrid component), the other components of one taxon. -/
+`k = 4`, `n₃ ≥ 2` (the hybrid component), the other components of one taxon. The witness
+(`Snaq.badDiamond2_notIdentifiable`) is a point `γ' ≠ γ` of the curve of parameters
+`Snaq.diamond_curve`. -/
 theorem badDiamond2_not_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1Pos N) (hk : Ω.size = 4)
     (h0 : 2 ≤ #(Ω.component 0)) (h1 : #(Ω.component 1) = 1) (h2 : #(Ω.component 2) = 1)
     (h3 : #(Ω.component 3) = 1) :
@@ -658,7 +664,9 @@ theorem badDiamond2_identifiable (N : PNet X) (Ω : N.Cycle) (hN : N.leaves.Nodu
 /-! ### `k ≤ 3`: not identifiable -/
 
 /-- **For `k = 2` the parameters are not identifiable** (`snaq:paramsN`; main text, "If `k ≤ 3`,
-parameters are not identifiable"). -/
+parameters are not identifiable"). The witness (`Snaq.twoCycle_notIdentifiable`):
+for `γ'` near `γ`, the hybrid edge of `γ'` takes the length that keeps
+`γ'² x₀' + (1-γ')² x₁ + 2γ'(1-γ')`. -/
 theorem twoCycle_not_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1Pos N) (hk : Ω.size = 2) :
     NotIdentifiable N Ω :=
   twoCycle_notIdentifiable Ω hA hk
@@ -666,7 +674,9 @@ theorem twoCycle_not_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1Pos N) (hk
 /-- **For `k = 3` the parameters are not identifiable** (`snaq:paramsN`, `snaq:parK`; main text;
 S1 Text, §3.2: "the parameters are not identifiable if `n ≤ 5`. If `n ≥ 6` and `nᵢ ≥ 2` for all
 `i` ... 6 algebraically independent equations and 7 parameters. Thus, the 7 parameters are not
-identifiable"), whatever the sizes of the components. -/
+identifiable"), whatever the sizes of the components. The witness
+(`Snaq.threeCycle_notIdentifiable`) is a point `γ' ≠ γ` of a curve of parameters through those
+of `N`, along which the CFs stay those of `N`. -/
 theorem threeCycle_not_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1Pos N) (hk : Ω.size = 3) :
     NotIdentifiable N Ω :=
   threeCycle_notIdentifiable Ω hA hk

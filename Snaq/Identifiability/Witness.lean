@@ -280,7 +280,8 @@ theorem targetEdge_A1 (hA : A1 N) (w : ℕ → ℝ) (hw : ∀ m < Ω.size, w m =
       rcases hw e (by omega) with hw' | hw'
       · rw [hw', edgeLen_of_ne Ω h]; exact ⟨id, id⟩
       · exact ⟨fun _ => hw'.le, fun _ => hw'⟩
-  exact ⟨(key 0 (by omega)).1 (hE 0 (by omega)).1, (key _ (by omega)).1 (hE (p + q + 1) (by omega)).1,
+  exact ⟨(key 0 (by omega)).1 (hE 0 (by omega)).1,
+    (key _ (by omega)).1 (hE (p + q + 1) (by omega)).1,
     fun e he1 he2 => (key e (by omega)).2 ((hE e (by omega)).2 he1 he2)⟩
 
 /-! ### The witnesses -/

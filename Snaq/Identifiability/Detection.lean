@@ -54,7 +54,9 @@ def threeCycleY (γ w₀ w₁ w₂ : ℝ) : ℝ :=
 
 /-- **A 2-cycle is never detectable** (`snaq:detectN`; main text): for every network under A1
 whose cycle `Ω` has two nodes, a network with the shape of `N` and the parameters of `N'` (the
-cycle replaced by an edge of transformed length) has the same quartet CFs. -/
+cycle replaced by an edge of transformed length) has the same quartet CFs. The witness
+(`Snaq.twoCycle_undetectable`): the lineages of `N'` take the hybrid edge of `1 - γ`, of length
+`-log (γ² x₀ + (1-γ)² x₁ + 2γ(1-γ))`. -/
 theorem twoCycle_not_detectable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : Ω.size = 2) :
     Undetectable N Ω :=
   twoCycle_undetectable Ω hA hk
@@ -64,7 +66,10 @@ theorem twoCycle_not_detectable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : Ω
 /-- **A 3-cycle whose hybrid node is above one taxon, next to a component of one taxon, is never
 detectable** (`snaq:detectN`; main text, "If any two of the three subtrees defined by the
 hybridization cycle have only one taxon, then the hybridization is not detectable"; on five taxa,
-`Snaq.threeCycle5_not_identifiable`). -/
+`Snaq.threeCycle5_not_identifiable`). The witness (`Snaq.threeCycle_hybridSingle_undetectable`):
+the lineage of the hybrid component takes the hybrid edge next to the other component of one
+taxon, and the tree edge of the cycle the length `-log (γ x₁ + 1 - γ)` (or
+`-log ((1-γ) x₁ + γ)`). -/
 theorem threeCycle_hybridSingle_not_detectable (N : PNet X) (Ω : N.Cycle) (hA : A1 N)
     (hk : Ω.size = 3) (h0 : #(Ω.component 0) = 1)
     (h12 : #(Ω.component 1) = 1 ∨ #(Ω.component 2) = 1) :
@@ -119,7 +124,9 @@ parameters** (`snaq:detectN`, E4): if `Y < e^{ℓ}`, `ℓ` the length of the chi
 node, a network with the parameters of `N'` has the same quartet CFs. With
 `Snaq.threeCycle_hybridLarge_detectable` the hybridization is detectable on an open set of
 parameters and not detectable on another (`Snaq.network1_not_treelike`, `Snaq.network1_treelike_iff`
-on four taxa). -/
+on four taxa). The witness (`Snaq.threeCycle_hybridLarge_undetectable`): the lineages of `N'`
+take the hybrid edge of `1 - γ`, and that edge and the child edge of the hybrid node both take the
+length `(ℓ - log Y)/2`. -/
 theorem threeCycle_hybridLarge_not_detectable (N : PNet X) (Ω : N.Cycle) (hA : A1 N)
     (hk : Ω.size = 3) (h1 : #(Ω.component 1) = 1) (h2 : #(Ω.component 2) = 1)
     (hY : threeCycleY Ω.γ (Ω.edgeLen 0) (Ω.edgeLen 1) (Ω.edgeLen 2) < exp Ω.ℓ) :
@@ -321,7 +328,7 @@ A1 (S1 Text, §2.2, "we found the same sufficient conditions as with `n = 5` for
 identifiability of the topology: `t ∈ (0, ∞)` for all tree branch lengths and `γ ∈ (0, 1)`"; for
 `n = 5` see E9): there is a network with a 3-cycle, under A1, that satisfies the printed
 conditions and whose hybridization is not detectable (its hybrid node is above one taxon, next to a
-component of one taxon). -/
+component of one taxon). The network is `Snaq.sampleNet₁`. -/
 theorem threeCycle_detectable_printed_false :
     ∃ (N : PNet (Fin 5)) (Ω : N.Cycle), A1 N ∧ Ω.size = 3 ∧ 0 < Ω.edgeLen 1 ∧ 0 < Ω.γ ∧
       Ω.γ < 1 ∧
@@ -372,7 +379,9 @@ added taxa increase the size of the reticulation cycle" fails for `k = 3`, by it
 a 3-cycle with two subtrees of more than one taxon is detectable). A network on four of the taxa
 `0, …, 4` with a 3-cycle that is not detectable (Network 2 of S1 Text), and the network with the
 taxon `4` added to a component of its cycle: the same cycle, of three nodes, with the same
-parameters and the same CFs on the taxa of the first network, detectable. -/
+parameters and the same CFs on the taxa of the first network, detectable. The networks are
+`Snaq.sampleNet₁` and `Snaq.sampleNet₂`; the second is detectable by
+`Snaq.threeCycle_detectable`. -/
 theorem taxonSampling_detects :
     ∃ (N₁ : PNet (Fin 5)) (Ω₁ : N₁.Cycle) (N₂ : PNet (Fin 5)) (Ω₂ : N₂.Cycle) (j : ℕ),
       A1 N₁ ∧ A1 N₂ ∧ Ω₁.size = 3 ∧ Ω₂.size = 3 ∧ (4 : Fin 5) ∉ N₁.taxa ∧
@@ -433,7 +442,8 @@ theorem cycle_detectable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : 4 ≤ Ω.
 /-- **A branch of length `0`** (`snaq:detectN`; main text, "we found that `N` and `N'` were not
 distinguishable when `t_b = 0` ... for some tree branches `b`, implying either a hard polytomy"): a
 4-cycle on four taxa with `γ ∈ (0, 1)`, one tree edge of the cycle of length `0` and the other
-positive is not detectable. -/
+positive is not detectable. The network is `Snaq.zeroNet`, the witness `Snaq.zeroNet₂`
+(inheritance probability `0`, the other tree edge of length `-log (γ + (1-γ) x₂)`). -/
 theorem detect_zero_branch :
     ∃ (N : PNet (Fin 4)) (Ω : N.Cycle), Stochastic N ∧ Ω.size = 4 ∧ 0 < Ω.γ ∧ Ω.γ < 1 ∧
       Ω.edgeLen 1 = 0 ∧ 0 < Ω.edgeLen 2 ∧ Undetectable N Ω :=
@@ -453,7 +463,9 @@ network"). Lengths are real numbers; `t_b = ∞` is the limit `t → ∞`. The 3
 `infiniteBranchNet t` has two subtrees of two taxa, so its hybridization is detectable for every
 `t > 0`; as `t → ∞` the lineages of the cherry above `t` always coalesce, the cherry acts as one
 taxon, and the network's quartet CFs on four distinct taxa approach those of networks with the
-parameters of `N'`. -/
+parameters of `N'`. The witness `Snaq.ibNet₂ t` has the inheritance probability `0` and the
+pendant edge of the cherry `{3, 4}` of length `1 - log ((1 + e^{-2})/2)`: its CFs differ from those
+of `infiniteBranchNet t` by `e^{-t}` times a constant (`Snaq.ib_tendsto`). -/
 theorem detect_infinite_branch :
     (∀ t > 0, ∃ Ω : (infiniteBranchNet t).Cycle, A1 (infiniteBranchNet t) ∧ Ω.size = 3 ∧
       Detectable (infiniteBranchNet t) Ω) ∧

@@ -801,7 +801,8 @@ theorem Net.punch_bind {γ ℓ : ℝ} {S₁ S₂ : PSide X} {B : PNet X} :
         Net.punch_bind K₂ fun x hx => h x (by simp [Phylogenetics.Net.leaves, hx])]
   | .cycle γ' S₁' S₂' ℓ' K₀, h => by
       simp only [Phylogenetics.Net.bind, Net.punch]
-      rw [ite_eq_right, Side.punch_bind S₁' fun x hx => h x (by simp [Phylogenetics.Net.leaves, hx]),
+      rw [ite_eq_right,
+        Side.punch_bind S₁' fun x hx => h x (by simp [Phylogenetics.Net.leaves, hx]),
         Side.punch_bind S₂' fun x hx => h x (by simp [Phylogenetics.Net.leaves, hx]),
         Net.punch_bind K₀ fun x hx => h x (by simp [Phylogenetics.Net.leaves, hx])]
       intro heq
@@ -1022,7 +1023,8 @@ theorem reparamCycle_component (hN : N.leaves.Nodup) (i : ℕ) :
 
 /-- The new network has the shape of `N`. -/
 theorem sameShape_reparamNet : Net.SameShape N (reparamNet Ω P) := by
-  have hfg : ∀ o : Option X, Net.SameShape (o.elim Ω.top .leaf) (o.elim (reparamTop Ω P) .leaf) := by
+  have hfg : ∀ o : Option X,
+      Net.SameShape (o.elim Ω.top .leaf) (o.elim (reparamTop Ω P) .leaf) := by
     intro o
     cases o with
     | none =>

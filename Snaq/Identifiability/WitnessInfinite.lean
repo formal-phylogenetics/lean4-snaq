@@ -131,7 +131,8 @@ theorem ibCycle₂_edges (t : ℝ) : (ibCycle₂ t).edges = [1, 2, 1] := by
   norm_num
 
 theorem ibNet_A1 {t : ℝ} (ht : 0 < t) : A1 (ibNet t) := by
-  refine ⟨by simp only [ibNet, Phylogenetics.Net.leaves, Phylogenetics.Side.leaves]; decide, fun γ a b ℓ B h => by simp [ibNet] at h, ?_, ?_⟩
+  refine ⟨by simp only [ibNet, Phylogenetics.Net.leaves, Phylogenetics.Side.leaves]; decide,
+    fun γ a b ℓ B h => by simp [ibNet] at h, ?_, ?_⟩
   · simp only [ibNet, Net.EdgesA1, Side.EdgesA1]
     exact ⟨one_pos, ⟨one_pos, ht, ⟨one_pos, one_pos, trivial, trivial⟩, zero_le_one⟩,
       ⟨one_pos, one_pos, ⟨one_pos, one_pos, trivial, trivial⟩, zero_le_one⟩, trivial⟩
@@ -141,7 +142,8 @@ theorem ibNet_A1 {t : ℝ} (ht : 0 < t) : A1 (ibNet t) := by
     norm_num
 
 theorem ibNet₂_A1Without {t : ℝ} (ht : 0 < t) : A1Without (ibNet₂ t) (ibCycle₂ t) := by
-  refine ⟨by simp only [ibNet₂, Phylogenetics.Net.leaves, Phylogenetics.Side.leaves]; decide, fun γ a b ℓ B h => by simp [ibNet₂] at h, ?_, Or.inl rfl, ?_⟩
+  refine ⟨by simp only [ibNet₂, Phylogenetics.Net.leaves, Phylogenetics.Side.leaves]; decide,
+    fun γ a b ℓ B h => by simp [ibNet₂] at h, ?_, Or.inl rfl, ?_⟩
   · simp only [ibNet₂, Net.EdgesA1, Side.EdgesA1]
     exact ⟨one_pos, ⟨one_pos, ht, ⟨one_pos, one_pos, trivial, trivial⟩, zero_le_one⟩,
       ⟨one_pos, ibLen_pos, ⟨one_pos, one_pos, trivial, trivial⟩, zero_le_one⟩, trivial⟩

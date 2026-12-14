@@ -120,7 +120,8 @@ theorem rootPairSep_stretch {N C N₂ C₂ : PNet X} (hK : Net.punch C N ≠ .le
     | some x => rfl
   -- the two lineages coalesced at the top node decide the split
   have hmerged : splitProb {0, 1} (Pi.single E₂ 1 ᵥ* Mat) = 1 := by
-    set E : Option X → Finset (Finset (Fin 4)) := fun o => o.elim E₂ fun x => rootForest w w' (some x)
+    set E : Option X → Finset (Finset (Fin 4)) :=
+      fun o => o.elim E₂ fun x => rootForest w w' (some x)
       with hE
     have hin : (fun o : Option X => o.elim (Pi.single E₂ 1) ι) = fun o => Pi.single (E o) 1 := by
       funext o
@@ -135,7 +136,8 @@ theorem rootPairSep_stretch {N C N₂ C₂ : PNet X} (hK : Net.punch C N ≠ .le
       cases a with
       | none => exact hm.1
       | some x => exact rootForest_good w w' (some x)
-    have hdisj : ∀ a ∈ K.leaves, ∀ b ∈ K.leaves, a ≠ b → Disjoint (lineages (E a)) (lineages (E b)) := by
+    have hdisj : ∀ a ∈ K.leaves, ∀ b ∈ K.leaves, a ≠ b →
+        Disjoint (lineages (E a)) (lineages (E b)) := by
       have hn : ∀ z, Disjoint (lineages E₂) (lineages (rootForest w w' (some z))) := fun z => by
         rw [hm.2]
         exact disjoint_of_subset_right (lineages_rootForest_some w w' z) (by decide)
@@ -155,8 +157,10 @@ theorem rootPairSep_stretch {N C N₂ C₂ : PNet X} (hK : Net.punch C N ≠ .le
       fin_cases l
       · exact ⟨some w, List.mem_toFinset.2 hw, m0⟩
       · exact ⟨some w', List.mem_toFinset.2 hw', m1⟩
-      · exact ⟨none, List.mem_toFinset.2 hnone, by show (2 : Fin 4) ∈ lineages E₂; rw [hm.2]; decide⟩
-      · exact ⟨none, List.mem_toFinset.2 hnone, by show (3 : Fin 4) ∈ lineages E₂; rw [hm.2]; decide⟩
+      · exact ⟨none, List.mem_toFinset.2 hnone,
+          by show (2 : Fin 4) ∈ lineages E₂; rw [hm.2]; decide⟩
+      · exact ⟨none, List.mem_toFinset.2 hnone,
+          by show (3 : Fin 4) ∈ lineages E₂; rw [hm.2]; decide⟩
     rw [← hMat, hin, splitProb_coalesced (C := {2, 3}) (by decide) (fun G hG => ?_)
       (Phylogenetics.Net.forestDistOf_single_sum K hKnd E hgood hdisj)]
     · exact ite_eq_left (Or.inr rfl)
@@ -164,7 +168,8 @@ theorem rootPairSep_stretch {N C N₂ C₂ : PNet X} (hK : Net.punch C N ≠ .le
       exact ⟨g1, g2 none hnone (mem_insert_self _ _), g3.trans hcover⟩
   have e₂ : rootPairSep N₂ C₂ w w' =
       3 / 2 * (1 - splitProb {0, 1} ((Net.punch C₂ N₂).forestDistOf (rootInput w w'))) := rfl
-  have e₁ : rootPairSep N C w w' = 3 / 2 * (1 - splitProb {0, 1} (K.forestDistOf (rootInput w w'))) :=
+  have e₁ : rootPairSep N C w w' =
+      3 / 2 * (1 - splitProb {0, 1} (K.forestDistOf (rootInput w w'))) :=
     rfl
   rw [e₂, e₁, h₂, Net.forestDistOf_stretch δ _ K hK, hstretch, hMat, hroot, hMat, add_vecMul,
     smul_vecMul, smul_vecMul, splitProb_add_smul, hmerged]

@@ -43,7 +43,8 @@ theorem rootBelow_quad {c κ : ℝ} (hc : 0 < c) (hκ : 0 < κ) :
   have h2cy : 2 * c * y = 2 * c + κ - s := by
     show 2 * c * ((2 * c + κ - s) / (2 * c)) = _
     field_simp
-  have key : (2 * c) ^ 2 * (c * (1 - y) ^ 2 - κ * y) = c * (s ^ 2 - ((2 * c + κ) ^ 2 - 4 * c ^ 2)) := by
+  have key : (2 * c) ^ 2 * (c * (1 - y) ^ 2 - κ * y) =
+      c * (s ^ 2 - ((2 * c + κ) ^ 2 - 4 * c ^ 2)) := by
     linear_combination (-c * (4 * c - 2 * c * y - (2 * c + κ) + s) - 2 * c * κ) * h2cy
   rw [hs, sub_self, mul_zero] at key
   have := (mul_eq_zero.1 key).resolve_left (by positivity)

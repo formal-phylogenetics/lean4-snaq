@@ -129,7 +129,8 @@ theorem sampleNet₁_printed :
 
 /-- `Snaq.sampleNet₂` is `Snaq.sampleNet₁` with the cherry `{1, 4}` substituted for `1`. -/
 theorem sampleNet₂_eq_bind :
-    sampleNet₂ = sampleNet₁.bind fun z => if z = 1 then .tree 1 (.leaf 1) 1 (.leaf 4) else .leaf z := by
+    sampleNet₂ =
+      sampleNet₁.bind fun z => if z = 1 then .tree 1 (.leaf 1) 1 (.leaf 4) else .leaf z := by
   simp [sampleNet₁, sampleNet₂, Phylogenetics.Net.bind, Phylogenetics.Side.bind]
 
 /-- **Adding the taxon `4` keeps the CFs of the other taxa.** -/
