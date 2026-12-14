@@ -30,7 +30,7 @@ variable {X : Type u} [DecidableEq X] {N : PNet X} (Ω : N.Cycle)
 theorem twoCycle_notIdentifiable (hA : A1Pos N) (hk : Ω.size = 2) : NotIdentifiable N Ω := by
   have hA1 := A1_of_A1Pos hA
   set γ := Ω.γ with hγdef
-  obtain ⟨hγ0, hγ1⟩ := gamma_mem_of_A1 Ω hA1
+  obtain ⟨hγ0, hγ1⟩ := gamma_mem_A1 Ω hA1
   have hx0 : 0 < Real.exp (-Ω.edgeLen 0) := Real.exp_pos _
   have hx0' := expEdge_lt_one_of_A1Pos Ω hA (m := 0) (by omega)
   set x0 := Real.exp (-Ω.edgeLen 0)
@@ -66,7 +66,7 @@ theorem badDiamond1_notIdentifiable (hA : A1 N) (hk : Ω.size = 4)
     (h0 : #(Ω.component 0) = 1) (h1 : #(Ω.component 1) = 1) (h3 : #(Ω.component 3) = 1) :
     NotIdentifiable N Ω := by
   set γ := Ω.γ with hγdef
-  obtain ⟨hγ0, hγ1⟩ := gamma_mem_of_A1 Ω hA
+  obtain ⟨hγ0, hγ1⟩ := gamma_mem_A1 Ω hA
   have hx1 : 0 < Real.exp (-Ω.edgeLen 1) := Real.exp_pos _
   have hx1' := expEdge_lt_one Ω hA (m := 1) le_rfl (by omega)
   have hx2 : 0 < Real.exp (-Ω.edgeLen 2) := Real.exp_pos _

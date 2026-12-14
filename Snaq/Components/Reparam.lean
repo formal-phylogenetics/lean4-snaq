@@ -45,7 +45,7 @@ theorem Net.mem_subnets_self : ∀ N : PNet α, N ∈ N.subnets
 
 mutual
 /-- The subnetworks of a subnetwork are subnetworks. -/
-theorem Net.mem_subnets_trans {K : PNet α} :
+theorem Net.subnets_trans {K : PNet α} :
     ∀ {N M : PNet α}, M ∈ N.subnets → K ∈ M.subnets → K ∈ N.subnets
   | .leaf x, M, h, hK => by
       simp only [Phylogenetics.Net.subnets, List.mem_singleton] at h
@@ -55,25 +55,25 @@ theorem Net.mem_subnets_trans {K : PNet α} :
       simp only [Phylogenetics.Net.subnets, List.mem_cons, List.mem_append] at h ⊢
       rcases h with rfl | h | h
       · simpa [Phylogenetics.Net.subnets] using hK
-      · exact Or.inr (Or.inl (Net.mem_subnets_trans h hK))
-      · exact Or.inr (Or.inr (Net.mem_subnets_trans h hK))
+      · exact Or.inr (Or.inl (Net.subnets_trans h hK))
+      · exact Or.inr (Or.inr (Net.subnets_trans h hK))
   | .cycle γ S₁ S₂ ℓ N, M, h, hK => by
       simp only [Phylogenetics.Net.subnets, List.mem_cons, List.mem_append] at h ⊢
       rcases h with rfl | (h | h) | h
       · simpa [Phylogenetics.Net.subnets, or_assoc] using hK
-      · exact Or.inr (Or.inl (Or.inl (Side.mem_subnets_trans h hK)))
-      · exact Or.inr (Or.inl (Or.inr (Side.mem_subnets_trans h hK)))
-      · exact Or.inr (Or.inr (Net.mem_subnets_trans h hK))
+      · exact Or.inr (Or.inl (Or.inl (Side.subnets_trans h hK)))
+      · exact Or.inr (Or.inl (Or.inr (Side.subnets_trans h hK)))
+      · exact Or.inr (Or.inr (Net.subnets_trans h hK))
 
 /-- The same for the subnetworks hanging from a side. -/
-theorem Side.mem_subnets_trans {K : PNet α} :
+theorem Side.subnets_trans {K : PNet α} :
     ∀ {S : PSide α} {M : PNet α}, M ∈ S.subnets → K ∈ M.subnets → K ∈ S.subnets
   | .hyb _, M, h, _ => by simp [Phylogenetics.Side.subnets] at h
   | .node ℓ b N S, M, h, hK => by
       simp only [Phylogenetics.Side.subnets, List.mem_append] at h ⊢
       rcases h with h | h
-      · exact Or.inl (Net.mem_subnets_trans h hK)
-      · exact Or.inr (Side.mem_subnets_trans h hK)
+      · exact Or.inl (Net.subnets_trans h hK)
+      · exact Or.inr (Side.subnets_trans h hK)
 end
 
 mutual
@@ -397,7 +397,7 @@ end
 
 mutual
 /-- The edge lengths of A1 pass to subnetworks. -/
-theorem Net.edgesA1_of_mem_subnets :
+theorem Net.edgesA1_subnet :
     ∀ {N M : PNet α}, M ∈ N.subnets → Net.EdgesA1 N → Net.EdgesA1 M
   | .leaf x, M, h, hN => by
       simp only [Phylogenetics.Net.subnets, List.mem_singleton] at h
@@ -407,25 +407,25 @@ theorem Net.edgesA1_of_mem_subnets :
       simp only [Phylogenetics.Net.subnets, List.mem_cons, List.mem_append] at h
       rcases h with rfl | h | h
       · exact hN
-      · exact Net.edgesA1_of_mem_subnets h hN.2.2.1
-      · exact Net.edgesA1_of_mem_subnets h hN.2.2.2
+      · exact Net.edgesA1_subnet h hN.2.2.1
+      · exact Net.edgesA1_subnet h hN.2.2.2
   | .cycle γ S₁ S₂ ℓ N, M, h, hN => by
       simp only [Phylogenetics.Net.subnets, List.mem_cons, List.mem_append] at h
       rcases h with rfl | (h | h) | h
       · exact hN
-      · exact Side.edgesA1_of_mem_subnets h hN.2.1
-      · exact Side.edgesA1_of_mem_subnets h hN.2.2.1
-      · exact Net.edgesA1_of_mem_subnets h hN.2.2.2
+      · exact Side.edgesA1_subnet h hN.2.1
+      · exact Side.edgesA1_subnet h hN.2.2.1
+      · exact Net.edgesA1_subnet h hN.2.2.2
 
 /-- The same along a side. -/
-theorem Side.edgesA1_of_mem_subnets :
+theorem Side.edgesA1_subnet :
     ∀ {S : PSide α} {M : PNet α}, M ∈ S.subnets → Side.EdgesA1 S → Net.EdgesA1 M
   | .hyb _, M, h, _ => by simp [Phylogenetics.Side.subnets] at h
   | .node ℓ b N S, M, h, hS => by
       simp only [Phylogenetics.Side.subnets, List.mem_append] at h
       rcases h with h | h
-      · exact Net.edgesA1_of_mem_subnets h hS.2.2.1
-      · exact Side.edgesA1_of_mem_subnets h hS.2.2.2
+      · exact Net.edgesA1_subnet h hS.2.2.1
+      · exact Side.edgesA1_subnet h hS.2.2.2
 end
 
 /-- The root of a network with the shape of a network whose root is not on two parallel hybrid
@@ -1128,11 +1128,11 @@ theorem sideEdges_length :
     (sideEdges Ω).length = Ω.side₁.nodes.length + Ω.side₂.nodes.length + 2 := ncE_length Ω
 
 /-- The edges of the sides of a cycle under A1: hybrid edges nonnegative, the others positive. -/
-theorem Side.edgesA1_nodes {Y : Type u} :
+theorem Side.nodes_edgesA1 {Y : Type u} :
     ∀ {S : PSide Y}, Side.EdgesA1 S → (∀ n ∈ S.nodes, 0 < n.1 ∧ 0 < n.2.1) ∧ 0 ≤ S.hybLen
   | .hyb ℓ, h => ⟨by simp [Phylogenetics.Side.nodes], h⟩
   | .node ℓ b M S, h => by
-    obtain ⟨h1, h2⟩ := Side.edgesA1_nodes h.2.2.2
+    obtain ⟨h1, h2⟩ := Side.nodes_edgesA1 h.2.2.2
     refine ⟨?_, h2⟩
     intro n hn
     simp only [Phylogenetics.Side.nodes, List.mem_cons] at hn
@@ -1141,11 +1141,11 @@ theorem Side.edgesA1_nodes {Y : Type u} :
     · exact h1 n hn
 
 /-- The edges of the sides of a cycle with positive edge lengths. -/
-theorem Side.edgesPos_nodes {Y : Type u} :
+theorem Side.nodes_edgesPos {Y : Type u} :
     ∀ {S : PSide Y}, Side.EdgesPos S → (∀ n ∈ S.nodes, 0 < n.1 ∧ 0 < n.2.1) ∧ 0 < S.hybLen
   | .hyb ℓ, h => ⟨by simp [Phylogenetics.Side.nodes], h⟩
   | .node ℓ b M S, h => by
-    obtain ⟨h1, h2⟩ := Side.edgesPos_nodes h.2.2.2
+    obtain ⟨h1, h2⟩ := Side.nodes_edgesPos h.2.2.2
     refine ⟨?_, h2⟩
     intro n hn
     simp only [Phylogenetics.Side.nodes, List.mem_cons] at hn
@@ -1161,8 +1161,8 @@ theorem sideEdges_of_edgesA1 (h : Net.EdgesA1 Ω.top) (e : ℕ)
     0 ≤ (sideEdges Ω).getD e 0 ∧
       (1 ≤ e → e ≤ Ω.side₁.nodes.length + Ω.side₂.nodes.length → 0 < (sideEdges Ω).getD e 0) := by
   obtain ⟨-, h₁, h₂, -⟩ := h
-  obtain ⟨n₁, k₁⟩ := Side.edgesA1_nodes h₁
-  obtain ⟨n₂, k₂⟩ := Side.edgesA1_nodes h₂
+  obtain ⟨n₁, k₁⟩ := Side.nodes_edgesA1 h₁
+  obtain ⟨n₂, k₂⟩ := Side.nodes_edgesA1 h₂
   rw [sideEdges_eq]
   rcases Nat.eq_zero_or_pos e with rfl | he0
   · rw [ncE_zero]; exact ⟨k₁, fun h => absurd h (by omega)⟩
@@ -1190,8 +1190,8 @@ theorem sideEdges_of_edgesPos (h : Net.EdgesPos Ω.top) (e : ℕ)
     (he : e < Ω.side₁.nodes.length + Ω.side₂.nodes.length + 2) :
     0 < (sideEdges Ω).getD e 0 := by
   obtain ⟨-, h₁, h₂, -⟩ := h
-  obtain ⟨n₁, k₁⟩ := Side.edgesPos_nodes h₁
-  obtain ⟨n₂, k₂⟩ := Side.edgesPos_nodes h₂
+  obtain ⟨n₁, k₁⟩ := Side.nodes_edgesPos h₁
+  obtain ⟨n₂, k₂⟩ := Side.nodes_edgesPos h₂
   rw [sideEdges_eq]
   rcases Nat.eq_zero_or_pos e with rfl | he0
   · rw [ncE_zero]; exact k₁
@@ -1308,7 +1308,7 @@ theorem reparam_cycle_mem_subnets {γ ℓ : ℝ} {S₁ S₂ : PSide X} {B : PNet
         List.mem_append, reparamSide₁, reparamSide₂, Side.relen_subnets] at hM
       rcases hM with hM | hM
       · exact Or.inl hM
-      · refine Or.inr ⟨S₁, S₂, ℓ, B, Net.mem_subnets_trans Ω.mem ?_⟩
+      · refine Or.inr ⟨S₁, S₂, ℓ, B, Net.subnets_trans Ω.mem ?_⟩
         simp only [Phylogenetics.Net.subnets, List.mem_cons, List.mem_append]
         exact Or.inr hM
     | some x => simp [Option.elim, Phylogenetics.Net.subnets] at hM

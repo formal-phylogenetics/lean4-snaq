@@ -33,11 +33,11 @@ variable {X : Type u} [DecidableEq X] {N : PNet X} (Ω : N.Cycle)
 omit [DecidableEq X] in
 /-- The subnetwork below the top node of a cycle satisfies A1. -/
 theorem edgesA1_top (hA : A1 N) : Net.EdgesA1 Ω.top :=
-  Net.edgesA1_of_mem_subnets Ω.mem hA.2.2.1
+  Net.edgesA1_subnet Ω.mem hA.2.2.1
 
 omit [DecidableEq X] in
 /-- The inheritance probability of a cycle under A1. -/
-theorem gamma_mem_of_A1 (hA : A1 N) : 0 < Ω.γ ∧ Ω.γ < 1 :=
+theorem gamma_mem_A1 (hA : A1 N) : 0 < Ω.γ ∧ Ω.γ < 1 :=
   hA.2.2.2 _ _ _ _ _ Ω.mem
 
 omit [DecidableEq X] in
@@ -73,7 +73,7 @@ theorem edgeLen_root_pos (hA : A1 N) (h : Ω.top = N) : 0 < Ω.edgeLen Ω.side�
   · exact add_pos_of_pos_of_nonneg ((hE p (by omega)).2 (by omega) (by omega)) h1
 
 /-- Under A1 the edges of a cycle are nonnegative. -/
-theorem edgeLen_nonneg (hA : A1 N) {m : ℕ} (hm : m < Ω.size) : 0 ≤ Ω.edgeLen m := by
+theorem edgeLen_nonneg_of_A1 (hA : A1 N) {m : ℕ} (hm : m < Ω.size) : 0 ≤ Ω.edgeLen m := by
   have hE := sideEdges_of_edgesA1 Ω (edgesA1_top Ω hA)
   by_cases h : Ω.top = N
   · have hs := Net.Cycle.size_of_top_eq Ω h
@@ -146,9 +146,9 @@ theorem exists_pendant_lower (hA : A1 N) :
         Option.some.injEq, Prod.mk.injEq] at hmem
       rcases hmem with ((⟨rfl, -⟩ | ⟨n, hn, rfl, -⟩) | hr) | ⟨n, hn, rfl, -⟩
       · exact h₀
-      · exact ((Side.edgesA1_nodes hS₁).1 n hn).2
+      · exact ((Side.nodes_edgesA1 hS₁).1 n hn).2
       · split_ifs at hr <;> simp at hr
-      · exact ((Side.edgesA1_nodes hS₂).1 n hn).2
+      · exact ((Side.nodes_edgesA1 hS₂).1 n hn).2
     · have hNK := (Net.edgesA1_bind (fun o => o.elim Ω.top .leaf) (Net.punch Ω.top N)).1
         (by rw [Net.bind_punch]; exact hA.2.2.1)
       exact Net.holeLens_pos hNK.1 b hb
@@ -188,7 +188,7 @@ theorem lam_one (hA : A1 N) :
 /-- Under A1, `0 < e^{-w} ≤ 1` for the edges of the cycle. -/
 theorem expEdge_mem (hA : A1 N) {m : ℕ} (hm : m < Ω.size) :
     0 < Real.exp (-Ω.edgeLen m) ∧ Real.exp (-Ω.edgeLen m) ≤ 1 :=
-  ⟨Real.exp_pos _, Real.exp_le_one_iff.2 (neg_nonpos.2 (edgeLen_nonneg Ω hA hm))⟩
+  ⟨Real.exp_pos _, Real.exp_le_one_iff.2 (neg_nonpos.2 (edgeLen_nonneg_of_A1 Ω hA hm))⟩
 
 /-- Under A1, `e^{-w} < 1` for the tree edges of the cycle. -/
 theorem expEdge_lt_one (hA : A1 N) {m : ℕ} (hm1 : 1 ≤ m) (hm : m + 2 ≤ Ω.size) :

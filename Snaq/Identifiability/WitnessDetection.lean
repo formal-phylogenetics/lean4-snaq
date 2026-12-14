@@ -29,7 +29,7 @@ variable {X : Type u} [DecidableEq X] {N : PNet X} (Ω : N.Cycle)
 the hybrid edge of `1 - γ`, whose length becomes `-log (γ² x₀ + (1-γ)² x₁ + 2γ(1-γ))`. -/
 theorem twoCycle_undetectable (hA : A1 N) (hk : Ω.size = 2) : Undetectable N Ω := by
   set γ := Ω.γ with hγdef
-  obtain ⟨hγ0, hγ1⟩ := gamma_mem_of_A1 Ω hA
+  obtain ⟨hγ0, hγ1⟩ := gamma_mem_A1 Ω hA
   obtain ⟨hx0, hx0'⟩ := expEdge_mem Ω hA (m := 0) (by omega)
   obtain ⟨hx1, hx1'⟩ := expEdge_mem Ω hA (m := 1) (by omega)
   set x0 := Real.exp (-Ω.edgeLen 0)
@@ -64,7 +64,7 @@ theorem threeCycle_hybridSingle_undetectable (hA : A1 N) (hk : Ω.size = 3)
     (h0 : #(Ω.component 0) = 1) (h12 : #(Ω.component 1) = 1 ∨ #(Ω.component 2) = 1) :
     Undetectable N Ω := by
   set γ := Ω.γ with hγdef
-  obtain ⟨hγ0, hγ1⟩ := gamma_mem_of_A1 Ω hA
+  obtain ⟨hγ0, hγ1⟩ := gamma_mem_A1 Ω hA
   have hx1 := expEdge_mem Ω hA (m := 1) (by omega)
   have hx1' := expEdge_lt_one Ω hA (m := 1) le_rfl (by omega)
   set x1 := Real.exp (-Ω.edgeLen 1)
@@ -100,7 +100,7 @@ theorem threeCycle_hybridLarge_undetectable (hA : A1 N) (hk : Ω.size = 3)
       Ω.γ * (1 - Ω.γ) * (3 - Real.exp (-Ω.edgeLen 1)) < Real.exp Ω.ℓ) :
     Undetectable N Ω := by
   set γ := Ω.γ with hγdef
-  obtain ⟨hγ0, hγ1⟩ := gamma_mem_of_A1 Ω hA
+  obtain ⟨hγ0, hγ1⟩ := gamma_mem_A1 Ω hA
   obtain ⟨hx0, -⟩ := expEdge_mem Ω hA (m := 0) (by omega)
   obtain ⟨hx1, hx1'⟩ := expEdge_mem Ω hA (m := 1) (by omega)
   obtain ⟨hx2, -⟩ := expEdge_mem Ω hA (m := 2) (by omega)

@@ -3,6 +3,9 @@ module
 public import Snaq.Identifiability.Defs
 public import Snaq.Components.Pairs
 public import Snaq.Identifiability.WitnessDetection
+import Snaq.Identifiability.Inversion
+import Phylogenetics.ForMathlib.Analysis.AnalyticZeroSet
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-! # Detecting a hybridization on `n` taxa (main text; S1 Text, §2.2)
 
@@ -70,14 +73,44 @@ theorem threeCycle_hybridSingle_not_detectable (N : PNet X) (Ω : N.Cycle) (hA :
 (`snaq:detectN`; refutes the main text's "If any two of the three subtrees ... have only one taxon,
 then the hybridization is not detectable" in this case). If the hybrid component has two taxa
 `h, h'` whose lineages reach the hybrid node apart with probability `π` and `π · Y > 1`, the CF of
-`hh' | u w` is below `1/3`, which no network with the parameters of `N'` gives. -/
+`hh' | u w` is below `1/3`, which no network with the parameters of `N'` gives: the CF of that
+quartet is `1 - (2/3) π Y` (`Snaq.pcf_hybPair`), and with `γ' ∈ {0, 1}` it is `1 - (2/3) π' x'`, `π'`
+the separation of `h, h'` (at most `1`, `Snaq.cyclePairSep_zero_mem`) and `x'` the exponential of
+minus a hybrid edge (at most `1`). -/
 theorem threeCycle_hybridLarge_detectable (N : PNet X) (Ω : N.Cycle) (hA : A1 N)
     (hk : Ω.size = 3) (h1 : #(Ω.component 1) = 1) (h2 : #(Ω.component 2) = 1) {h h' : X}
     (hh : h ∈ Ω.component 0) (hh' : h' ∈ Ω.component 0) (hne : h ≠ h')
     (hY : 1 < cyclePairSep Ω 0 h h' *
       threeCycleY Ω.γ (Ω.edgeLen 0) (Ω.edgeLen 1) (Ω.edgeLen 2)) :
     Detectable N Ω := by
-  sorry
+  intro N₂ Ω₂ hc hA₂ hs
+  obtain ⟨u, hu⟩ := card_eq_one.1 h1
+  obtain ⟨w, hw⟩ := card_eq_one.1 h2
+  have hu' : u ∈ Ω.component 1 := hu ▸ mem_singleton_self u
+  have hw' : w ∈ Ω.component 2 := hw ▸ mem_singleton_self w
+  -- `CF(h h' | u w) = 1 - (2/3) π Y` for `N`, `1 - (2/3) π' x'` for `N₂`
+  have E := sameCF_pair hs hA.1 hA₂.1 Ω Ω₂ hc (r := 0) (j := 1) (k := 2) (by norm_num)
+    (by norm_num) (by norm_num) (by omega) (by omega) (by omega) hh hh' hne hu' hw'
+  rw [hk, pcf_hybPair 3 _ _ _ le_rfl (by norm_num) (by norm_num),
+    pcf_hybPair 3 _ _ _ le_rfl (by norm_num) (by norm_num),
+    show pathLen Ω.edgeLen 0 1 = Ω.edgeLen 0 from pathLen_succ _ 0,
+    show pathLen Ω.edgeLen 1 2 = Ω.edgeLen 1 from pathLen_succ _ 1,
+    show pathLen Ω.edgeLen 2 3 = Ω.edgeLen 2 from pathLen_succ _ 2,
+    show pathLen Ω₂.edgeLen 0 1 = Ω₂.edgeLen 0 from pathLen_succ _ 0,
+    show pathLen Ω₂.edgeLen 1 2 = Ω₂.edgeLen 1 from pathLen_succ _ 1,
+    show pathLen Ω₂.edgeLen 2 3 = Ω₂.edgeLen 2 from pathLen_succ _ 2] at E
+  have hW₂ := hA₂.weak
+  obtain ⟨hπ₀, hπ₁⟩ := cyclePairSep_zero_mem Ω₂ hA₂.1 hW₂ h h'
+  have hx0 : exp (-Ω₂.edgeLen 0) ≤ 1 := exp_le_one_iff.2 (by linarith [edgeLen_nonneg Ω₂ hW₂ 0])
+  have hx2 : exp (-Ω₂.edgeLen 2) ≤ 1 := exp_le_one_iff.2 (by linarith [edgeLen_nonneg Ω₂ hW₂ 2])
+  have hx0' := (exp_pos (-Ω₂.edgeLen 0)).le
+  have hx2' := (exp_pos (-Ω₂.edgeLen 2)).le
+  unfold threeCycleY at hY
+  rcases hA₂.2.2.2.1 with h0 | h1'
+  · rw [h0] at E
+    nlinarith [mul_le_mul hπ₁ hx2 hx2' zero_le_one]
+  · rw [h1'] at E
+    nlinarith [mul_le_mul hπ₁ hx0 hx0' zero_le_one]
 
 /-- **A 3-cycle whose hybrid node is above the large subtree is not detectable for other
 parameters** (`snaq:detectN`, E4): if `Y < e^{ℓ}`, `ℓ` the length of the child edge of the hybrid
@@ -99,7 +132,16 @@ the paper's conditions in place of A1 (`Snaq.Stochastic`; lengths are real numbe
 `t₀ > 0`, `γ ∈ (0, 1)`,
 `(1-γ)(1 - e^{-t₁}) ≠ γ((1 - e^{-t₂}) + (1 - e^{-t₀}))` and
 `γ(1 - e^{-t₂}) ≠ (1-γ)((1 - e^{-t₀}) + (1 - e^{-t₁}))`, with `t₀ = Ω.edgeLen 1`,
-`t₁ = Ω.edgeLen 2` (hybrid edge of `1 - γ`) and `t₂ = Ω.edgeLen 0` (hybrid edge of `γ`). -/
+`t₁ = Ω.edgeLen 2` (hybrid edge of `1 - γ`) and `t₂ = Ω.edgeLen 0` (hybrid edge of `γ`).
+
+The paper finds the conditions by computer algebra and does not give the computation; the argument
+here is the formalization's own, by product relations among the CFs. Take `h, h'` in the hybrid
+component, `u, u'` at position `1`, `w, w'` at position `2` (as many as the components hold), and
+write `eᵢ = (3/2)(1 - CFᵢ)` for the quartets `uu'|hw`, `ww'|hu`, `uu'|ww'`, `hh'|uw`, `hh'|uu'` and
+`hh'|ww'`. With `γ' ∈ {0, 1}` every network satisfies `e₁e₂ = e₃`, `e₄e₁ = e₅` and `e₄e₂ = e₆`;
+for `N` the differences are `γ(1-γ)π₁π₂(1-x₁)²`, `γ(1-γ)π₀π₁(1-x₁)c₂` and `γ(1-γ)π₀π₂(1-x₁)c₁`, with
+`x₁ = e^{-t₀} < 1`, `c₁, c₂` the differences in the two inequalities and the separations `πᵢ`
+positive (`Snaq.cyclePairSep_pos`). Two large components give one of the three relations. -/
 theorem threeCycle_detectable (N : PNet X) (Ω : N.Cycle) (hS : Stochastic N) (hk : Ω.size = 3)
     (hbig : 2 ≤ #((range 3).filter fun i => 2 ≤ #(Ω.component i)))
     (ht₀ : 0 < Ω.edgeLen 1) (hγ₀ : 0 < Ω.γ) (hγ₁ : Ω.γ < 1)
@@ -108,7 +150,169 @@ theorem threeCycle_detectable (N : PNet X) (Ω : N.Cycle) (hS : Stochastic N) (h
     (hc₂ : Ω.γ * (1 - exp (-Ω.edgeLen 0)) ≠
       (1 - Ω.γ) * ((1 - exp (-Ω.edgeLen 1)) + (1 - exp (-Ω.edgeLen 2)))) :
     Detectable N Ω := by
-  sorry
+  have hN := hS.1
+  have hR := hS.2.1
+  have hW := hS.weak
+  intro N₂ Ω₂ hc hA₂ hs
+  have hN₂ := hA₂.1
+  have hr : range 3 = {0, 1, 2} := by decide
+  rw [hr, filter_insert, filter_insert, filter_singleton] at hbig
+  have hcases : (2 ≤ #(Ω.component 1) ∧ 2 ≤ #(Ω.component 2)) ∨
+      (2 ≤ #(Ω.component 0) ∧ 2 ≤ #(Ω.component 1)) ∨
+      (2 ≤ #(Ω.component 0) ∧ 2 ≤ #(Ω.component 2)) := by
+    by_cases h0 : 2 ≤ #(Ω.component 0) <;> by_cases h1 : 2 ≤ #(Ω.component 1) <;>
+      by_cases h2 : 2 ≤ #(Ω.component 2) <;> simp_all
+  have hx1 := exp_neg_lt_one ht₀
+  have hcγ : 0 < Ω.γ * (1 - Ω.γ) := mul_pos hγ₀ (by linarith)
+  have hP : ∀ w : ℕ → ℝ, exp (-pathLen w 0 1) = exp (-w 0) ∧ exp (-pathLen w 1 2) = exp (-w 1) ∧
+      exp (-pathLen w 2 3) = exp (-w 2) ∧ exp (-pathLen w 1 3) = exp (-w 1) * exp (-w 2) ∧
+      exp (-pathLen w 0 2) = exp (-w 0) * exp (-w 1) := fun w =>
+    ⟨by rw [show pathLen w 0 1 = w 0 from pathLen_succ w 0],
+      by rw [show pathLen w 1 2 = w 1 from pathLen_succ w 1],
+      by rw [show pathLen w 2 3 = w 2 from pathLen_succ w 2],
+      by rw [exp_pathLen_trans w (b := 2) (by norm_num) (by norm_num),
+        show pathLen w 1 2 = w 1 from pathLen_succ w 1, show pathLen w 2 3 = w 2 from pathLen_succ w 2],
+      by rw [exp_pathLen_trans w (b := 1) (by norm_num) (by norm_num),
+        show pathLen w 0 1 = w 0 from pathLen_succ w 0, show pathLen w 1 2 = w 1 from pathLen_succ w 1]⟩
+  obtain ⟨p01, p12, p23, p13, p02⟩ := hP Ω.edgeLen
+  obtain ⟨q01, q12, q23, q13, q02⟩ := hP Ω₂.edgeLen
+  rcases hcases with ⟨h1, h2⟩ | ⟨h0, h1⟩ | ⟨h0, h2⟩
+  · -- pairs at `1` and `2`: `e₁e₂ - e₃ = γ(1-γ)π₁π₂(1-x₁)²`
+    obtain ⟨u, hu, u', hu', huu⟩ := one_lt_card.1 h1
+    obtain ⟨w, hw, w', hw', hww⟩ := one_lt_card.1 h2
+    obtain ⟨h, hh⟩ := component_nonempty Ω hN hR (i := 0) (by omega)
+    have E1 := sameCF_pair hs hN hN₂ Ω Ω₂ hc (r := 1) (j := 0) (k := 2) (by norm_num)
+      (by norm_num) (by norm_num) (by omega) (by omega) (by omega) hu hu' huu hh hw
+    have E2 := sameCF_pair hs hN hN₂ Ω Ω₂ hc (r := 2) (j := 0) (k := 1) (by norm_num)
+      (by norm_num) (by norm_num) (by omega) (by omega) (by omega) hw hw' hww hh hu
+    have E3 := sameCF_two hs hN hN₂ Ω Ω₂ hc (r := 1) (s := 2) (by norm_num) (by omega)
+      (by omega) hu hu' huu hw hw' hww
+    rw [hk, pcf_pair_hyb_low 3 _ _ _ le_rfl (by norm_num) (by norm_num),
+      pcf_pair_hyb_low 3 _ _ _ le_rfl (by norm_num) (by norm_num), p12, q12] at E1
+    rw [hk, pcf_pair_hyb_high 3 _ _ _ le_rfl (by norm_num) (by norm_num),
+      pcf_pair_hyb_high 3 _ _ _ le_rfl (by norm_num) (by norm_num), p12, q12] at E2
+    rw [hk, pcf_twoPairs 3 _ _ _ le_rfl (by norm_num), pcf_twoPairs 3 _ _ _ le_rfl (by norm_num),
+      p12, q12] at E3
+    simp only [ite_true, show (2 : ℕ) ≠ 1 by norm_num, ite_false] at E1 E2 E3
+    have hρ1 := cyclePairSep_pos Ω hN hW (by omega) hu hu' huu
+    have hρ2 := cyclePairSep_pos Ω hN hW (by omega) hw hw' hww
+    set g := Ω.γ
+    set x := exp (-Ω.edgeLen 1)
+    set r1 := cyclePairSep Ω 1 u u'
+    set r2 := cyclePairSep Ω 2 w w'
+    set g' := Ω₂.γ
+    set x' := exp (-Ω₂.edgeLen 1)
+    set r1' := cyclePairSep Ω₂ 1 u u'
+    set r2' := cyclePairSep Ω₂ 2 w w'
+    have key : r1 * r2 * (g * (1 - g) * (1 - x) ^ 2) = 0 := by
+      rcases hA₂.2.2.2.1 with h0 | h1'
+      · linear_combination (-3 / 2 : ℝ) * (r2 * ((1 - g) + g * x)) * E1 +
+          (-3 / 2 : ℝ) * (r1' * (g' + (1 - g') * x')) * E2 + (3 / 2 : ℝ) * E3 +
+          (r1' * r2' * (1 - g') * (1 - x') ^ 2) * h0
+      · linear_combination (-3 / 2 : ℝ) * (r2 * ((1 - g) + g * x)) * E1 +
+          (-3 / 2 : ℝ) * (r1' * (g' + (1 - g') * x')) * E2 + (3 / 2 : ℝ) * E3 -
+          (r1' * r2' * g' * (1 - x') ^ 2) * h1'
+    have : 0 < r1 * r2 * (g * (1 - g) * (1 - x) ^ 2) :=
+      mul_pos (mul_pos hρ1 hρ2) (mul_pos hcγ (by nlinarith))
+    linarith
+  · -- pairs at `0` and `1`: `e₄e₁ - e₅ = γ(1-γ)π₀π₁(1-x₁)c₂`
+    obtain ⟨h, hh, h', hh', hhh⟩ := one_lt_card.1 h0
+    obtain ⟨u, hu, u', hu', huu⟩ := one_lt_card.1 h1
+    obtain ⟨w, hw⟩ := component_nonempty Ω hN hR (i := 2) (by omega)
+    have E4 := sameCF_pair hs hN hN₂ Ω Ω₂ hc (r := 0) (j := 1) (k := 2) (by norm_num)
+      (by norm_num) (by norm_num) (by omega) (by omega) (by omega) hh hh' hhh hu hw
+    have E1 := sameCF_pair hs hN hN₂ Ω Ω₂ hc (r := 1) (j := 0) (k := 2) (by norm_num)
+      (by norm_num) (by norm_num) (by omega) (by omega) (by omega) hu hu' huu hh hw
+    have E5 := sameCF_two hs hN hN₂ Ω Ω₂ hc (r := 0) (s := 1) (by norm_num) (by omega)
+      (by omega) hh hh' hhh hu hu' huu
+    rw [hk, pcf_hybPair 3 _ _ _ le_rfl (by norm_num) (by norm_num),
+      pcf_hybPair 3 _ _ _ le_rfl (by norm_num) (by norm_num), p01, p12, p23, q01, q12, q23] at E4
+    rw [hk, pcf_pair_hyb_low 3 _ _ _ le_rfl (by norm_num) (by norm_num),
+      pcf_pair_hyb_low 3 _ _ _ le_rfl (by norm_num) (by norm_num), p12, q12] at E1
+    rw [hk, pcf_hybPair_pair 3 _ _ _ le_rfl (by norm_num),
+      pcf_hybPair_pair 3 _ _ _ le_rfl (by norm_num), p01, p13, q01, q13] at E5
+    simp only [ite_true, show (1 : ℕ) ≠ 0 by norm_num, ite_false] at E4 E1 E5
+    have hρ0 := cyclePairSep_pos Ω hN hW (by omega) hh hh' hhh
+    have hρ1 := cyclePairSep_pos Ω hN hW (by omega) hu hu' huu
+    set g := Ω.γ
+    set x0 := exp (-Ω.edgeLen 0)
+    set x1 := exp (-Ω.edgeLen 1)
+    set x2 := exp (-Ω.edgeLen 2)
+    set r0 := cyclePairSep Ω 0 h h'
+    set r1 := cyclePairSep Ω 1 u u'
+    set g' := Ω₂.γ
+    set y0 := exp (-Ω₂.edgeLen 0)
+    set y1 := exp (-Ω₂.edgeLen 1)
+    set y2 := exp (-Ω₂.edgeLen 2)
+    set r0' := cyclePairSep Ω₂ 0 h h'
+    set r1' := cyclePairSep Ω₂ 1 u u'
+    have key : g * (1 - g) * r0 * r1 * (1 - x1) *
+        (g * (1 - x0) - (1 - g) * ((1 - x1) + (1 - x2))) = 0 := by
+      rcases hA₂.2.2.2.1 with h0 | h1'
+      · linear_combination (-3 / 2 : ℝ) * (r1 * (g + (1 - g) * x1)) * E4 +
+          (-3 / 2 : ℝ) * (r0' * (g' ^ 2 * y0 + (1 - g') ^ 2 * y2 + g' * (1 - g') * (3 - y1))) * E1 +
+          (3 / 2 : ℝ) * E5 +
+          ((1 - g') * r0' * r1' * (1 - y1) * (g' * (1 - y0) - (1 - g') * ((1 - y1) + (1 - y2)))) *
+            h0
+      · linear_combination (-3 / 2 : ℝ) * (r1 * (g + (1 - g) * x1)) * E4 +
+          (-3 / 2 : ℝ) * (r0' * (g' ^ 2 * y0 + (1 - g') ^ 2 * y2 + g' * (1 - g') * (3 - y1))) * E1 +
+          (3 / 2 : ℝ) * E5 -
+          (g' * r0' * r1' * (1 - y1) * (g' * (1 - y0) - (1 - g') * ((1 - y1) + (1 - y2)))) * h1'
+    have hne : g * (1 - x0) - (1 - g) * ((1 - x1) + (1 - x2)) ≠ 0 := sub_ne_zero.2 hc₂
+    have : g * (1 - g) * r0 * r1 * (1 - x1) ≠ 0 := by
+      have : 0 < g * (1 - g) * r0 * r1 * (1 - x1) :=
+        mul_pos (mul_pos (mul_pos hcγ hρ0) hρ1) (by linarith)
+      exact this.ne'
+    exact absurd key (mul_ne_zero this hne)
+  · -- pairs at `0` and `2`: `e₄e₂ - e₆ = γ(1-γ)π₀π₂(1-x₁)c₁`
+    obtain ⟨h, hh, h', hh', hhh⟩ := one_lt_card.1 h0
+    obtain ⟨w, hw, w', hw', hww⟩ := one_lt_card.1 h2
+    obtain ⟨u, hu⟩ := component_nonempty Ω hN hR (i := 1) (by omega)
+    have E4 := sameCF_pair hs hN hN₂ Ω Ω₂ hc (r := 0) (j := 1) (k := 2) (by norm_num)
+      (by norm_num) (by norm_num) (by omega) (by omega) (by omega) hh hh' hhh hu hw
+    have E2 := sameCF_pair hs hN hN₂ Ω Ω₂ hc (r := 2) (j := 0) (k := 1) (by norm_num)
+      (by norm_num) (by norm_num) (by omega) (by omega) (by omega) hw hw' hww hh hu
+    have E6 := sameCF_two hs hN hN₂ Ω Ω₂ hc (r := 0) (s := 2) (by norm_num) (by omega)
+      (by omega) hh hh' hhh hw hw' hww
+    rw [hk, pcf_hybPair 3 _ _ _ le_rfl (by norm_num) (by norm_num),
+      pcf_hybPair 3 _ _ _ le_rfl (by norm_num) (by norm_num), p01, p12, p23, q01, q12, q23] at E4
+    rw [hk, pcf_pair_hyb_high 3 _ _ _ le_rfl (by norm_num) (by norm_num),
+      pcf_pair_hyb_high 3 _ _ _ le_rfl (by norm_num) (by norm_num), p12, q12] at E2
+    rw [hk, pcf_hybPair_pair 3 _ _ _ (by norm_num) (by norm_num),
+      pcf_hybPair_pair 3 _ _ _ (by norm_num) (by norm_num), p02, p23, q02, q23] at E6
+    simp only [ite_true, show (2 : ℕ) ≠ 0 by norm_num, ite_false] at E4 E2 E6
+    have hρ0 := cyclePairSep_pos Ω hN hW (by omega) hh hh' hhh
+    have hρ2 := cyclePairSep_pos Ω hN hW (by omega) hw hw' hww
+    set g := Ω.γ
+    set x0 := exp (-Ω.edgeLen 0)
+    set x1 := exp (-Ω.edgeLen 1)
+    set x2 := exp (-Ω.edgeLen 2)
+    set r0 := cyclePairSep Ω 0 h h'
+    set r2 := cyclePairSep Ω 2 w w'
+    set g' := Ω₂.γ
+    set y0 := exp (-Ω₂.edgeLen 0)
+    set y1 := exp (-Ω₂.edgeLen 1)
+    set y2 := exp (-Ω₂.edgeLen 2)
+    set r0' := cyclePairSep Ω₂ 0 h h'
+    set r2' := cyclePairSep Ω₂ 2 w w'
+    have key : g * (1 - g) * r0 * r2 * (1 - x1) *
+        ((1 - g) * (1 - x2) - g * ((1 - x0) + (1 - x1))) = 0 := by
+      rcases hA₂.2.2.2.1 with h0 | h1'
+      · linear_combination (-3 / 2 : ℝ) * (r2 * ((1 - g) + g * x1)) * E4 +
+          (-3 / 2 : ℝ) * (r0' * (g' ^ 2 * y0 + (1 - g') ^ 2 * y2 + g' * (1 - g') * (3 - y1))) * E2 +
+          (3 / 2 : ℝ) * E6 +
+          ((1 - g') * r0' * r2' * (1 - y1) * ((1 - g') * (1 - y2) - g' * ((1 - y0) + (1 - y1)))) *
+            h0
+      · linear_combination (-3 / 2 : ℝ) * (r2 * ((1 - g) + g * x1)) * E4 +
+          (-3 / 2 : ℝ) * (r0' * (g' ^ 2 * y0 + (1 - g') ^ 2 * y2 + g' * (1 - g') * (3 - y1))) * E2 +
+          (3 / 2 : ℝ) * E6 -
+          (g' * r0' * r2' * (1 - y1) * ((1 - g') * (1 - y2) - g' * ((1 - y0) + (1 - y1)))) * h1'
+    have hne : (1 - g) * (1 - x2) - g * ((1 - x0) + (1 - x1)) ≠ 0 := sub_ne_zero.2 hc₁
+    have : g * (1 - g) * r0 * r2 * (1 - x1) ≠ 0 := by
+      have : 0 < g * (1 - g) * r0 * r2 * (1 - x1) :=
+        mul_pos (mul_pos (mul_pos hcγ hρ0) hρ2) (by linarith)
+      exact this.ne'
+    exact absurd key (mul_ne_zero this hne)
 
 /-- **E10: the sufficient conditions for `k = 3` as printed do not suffice** (`snaq:idnK`), nor does
 A1 (S1 Text, §2.2, "we found the same sufficient conditions as with `n = 5` for generic
@@ -129,12 +333,36 @@ theorem threeCycle_detectable_printed_false :
 /-- **The conditions for `k = 3` fail only on a null set** (`snaq:idnK`; "we use the terms detectable
 or identifiable in their generic sense ... all these conditions are met except on a subset of
 measure zero"): in the coordinates `(γ, t₂, t₀, t₁) = (Ω.γ, Ω.edgeLen 0, Ω.edgeLen 1,
-Ω.edgeLen 2)`, the set where one of the two inequalities fails has Lebesgue measure `0`. -/
+Ω.edgeLen 2)`, the set where one of the two inequalities fails has Lebesgue measure `0`. It is the
+zero set of the product of the two differences, an analytic function that is nonzero at
+`(0, 0, 0, 1)` (`AnalyticOnNhd.volume_setOf_eq_zero`). -/
 theorem threeCycle_conditions_null :
     MeasureTheory.volume {v : Fin 4 → ℝ |
       (1 - v 0) * (1 - exp (-v 3)) = v 0 * ((1 - exp (-v 1)) + (1 - exp (-v 2))) ∨
       v 0 * (1 - exp (-v 1)) = (1 - v 0) * ((1 - exp (-v 2)) + (1 - exp (-v 3)))} = 0 := by
-  sorry
+  have hset : {v : Fin 4 → ℝ |
+      (1 - v 0) * (1 - exp (-v 3)) = v 0 * ((1 - exp (-v 1)) + (1 - exp (-v 2))) ∨
+      v 0 * (1 - exp (-v 1)) = (1 - v 0) * ((1 - exp (-v 2)) + (1 - exp (-v 3)))} =
+      {v | ((1 - v 0) * (1 - exp (-v 3)) - v 0 * ((1 - exp (-v 1)) + (1 - exp (-v 2)))) *
+        (v 0 * (1 - exp (-v 1)) - (1 - v 0) * ((1 - exp (-v 2)) + (1 - exp (-v 3)))) = 0} := by
+    ext v
+    simp only [Set.mem_ofPred_eq, mul_eq_zero, sub_eq_zero]
+  rw [hset]
+  refine AnalyticOnNhd.volume_setOf_eq_zero (fun v _ => ?_) ⟨![0, 0, 0, 1], ?_⟩
+  · have hc : ∀ i : Fin 4, AnalyticAt ℝ (fun v : Fin 4 → ℝ => v i) v := fun i =>
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) i).analyticAt v
+    have he : ∀ i : Fin 4, AnalyticAt ℝ (fun v : Fin 4 → ℝ => 1 - exp (-v i)) v := fun i =>
+      analyticAt_const.sub (analyticAt_rexp.comp (hc i).neg)
+    have h1 : AnalyticAt ℝ (fun v : Fin 4 → ℝ => 1 - v 0) v := analyticAt_const.sub (hc 0)
+    exact ((h1.mul (he 3)).sub ((hc 0).mul ((he 1).add (he 2)))).mul
+      (((hc 0).mul (he 1)).sub (h1.mul ((he 2).add (he 3))))
+  · have h1 : exp (-1 : ℝ) < 1 := exp_lt_one_iff.2 (by norm_num)
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, neg_zero, exp_zero, sub_self,
+      sub_zero, zero_mul, one_mul, add_zero, zero_sub, zero_add]
+    have : (1 - exp (-1 : ℝ)) ≠ 0 := by linarith
+    simp only [ne_eq, mul_eq_zero, not_or]
+    exact ⟨by simpa using this, fun h => this (by linarith)⟩
 
 /-- **E15: adding a taxon can make a hybridization detectable without enlarging its cycle**
 (`snaq:detectN`; the main text's "Increasing taxon sampling helps detect a hybridization only if the
@@ -160,32 +388,39 @@ theorem taxonSampling_detects :
 `t₀, t₁ > 0`, `γ ∈ (0, 1)` and `γ(1 - e^{-t₃}) ≠ (1-γ)((1 - e^{-t₁}) + (1 - e^{-t₂}))`, with
 `t₀ = Ω.edgeLen 1`, `t₁ = Ω.edgeLen 2`, `t₂ = Ω.edgeLen 3` (hybrid edge of `1 - γ`) and
 `t₃ = Ω.edgeLen 0` (hybrid edge of `γ`); for any parameters of the model satisfying them. The
-inequality is not needed (`Snaq.cycle_detectable`, and the redundant hypotheses of the report). -/
+inequality is not needed (`Snaq.cycle_detectable`, and the redundant hypotheses of the report): the
+argument is that of `Snaq.cycle_detectable`, which uses `γ ∈ (0, 1)` and `t₀, t₁ > 0` only. -/
 theorem fourCycle_detectable (N : PNet X) (Ω : N.Cycle) (hS : Stochastic N) (hk : Ω.size = 4)
     (ht₀ : 0 < Ω.edgeLen 1) (ht₁ : 0 < Ω.edgeLen 2) (hγ₀ : 0 < Ω.γ) (hγ₁ : Ω.γ < 1)
     (hc : Ω.γ * (1 - exp (-Ω.edgeLen 0)) ≠
       (1 - Ω.γ) * ((1 - exp (-Ω.edgeLen 2)) + (1 - exp (-Ω.edgeLen 3)))) :
-    Detectable N Ω := by
-  sorry
+    Detectable N Ω :=
+  detectable_of_singles N Ω hS.1 hS.2.1 hk.ge hγ₀ hγ₁ ht₀ ht₁
 
 /-- **The sufficient conditions for `k = 5`** (`snaq:idnK`; S1 Text, §2.2): `t₁₃, t₁₄ < ∞`,
 `t₀, t₁, t₂ > 0`, `γ ∈ (0, 1)` and `γ(1 - e^{-t₄}) ≠ (1-γ)((1 - e^{-t₂}) + (1 - e^{-t₃}))`, with
 `tᵢ = Ω.edgeLen (i + 1)` for `i ≤ 2`, `t₃ = Ω.edgeLen 4` (hybrid edge of `1 - γ`) and
 `t₄ = Ω.edgeLen 0` (hybrid edge of `γ`); for any parameters of the model satisfying them. The
-inequality is not needed. -/
+inequality is not needed: the argument is that of `Snaq.cycle_detectable`, which uses
+`γ ∈ (0, 1)` and `t₀, t₁ > 0` only. -/
 theorem fiveCycle_detectable (N : PNet X) (Ω : N.Cycle) (hS : Stochastic N) (hk : Ω.size = 5)
     (ht₀ : 0 < Ω.edgeLen 1) (ht₁ : 0 < Ω.edgeLen 2) (ht₂ : 0 < Ω.edgeLen 3) (hγ₀ : 0 < Ω.γ)
     (hγ₁ : Ω.γ < 1)
     (hc : Ω.γ * (1 - exp (-Ω.edgeLen 0)) ≠
       (1 - Ω.γ) * ((1 - exp (-Ω.edgeLen 3)) + (1 - exp (-Ω.edgeLen 4)))) :
-    Detectable N Ω := by
-  sorry
+    Detectable N Ω :=
+  detectable_of_singles N Ω hS.1 hS.2.1 (by omega) hγ₀ hγ₁ ht₀ ht₁
 
 /-- **Hybridizations with `k ≥ 4` are detectable** (`snaq:detectN`; main text, "In general,
-hybridizations with `k ≥ 4` can be detected if `n ≥ 5`"): under A1 alone, for every parameter. -/
+hybridizations with `k ≥ 4` can be detected if `n ≥ 5`"): under A1 alone, for every parameter.
+The argument (`Snaq.detectable_of_singles`): taxa `h, a, b, c` at the positions `0, 1, 2, 3` give
+`CF(ha|bc) - CF(hb|ac) = γ(1 - e^{-w₁})` and `CF(hc|ab) - CF(hb|ac) = (1-γ)(1 - e^{-w₂})`, both
+nonzero under A1, while `γ' = 0` makes the first vanish and `γ' = 1` the second. -/
 theorem cycle_detectable (N : PNet X) (Ω : N.Cycle) (hA : A1 N) (hk : 4 ≤ Ω.size) :
-    Detectable N Ω := by
-  sorry
+    Detectable N Ω :=
+  detectable_of_singles N Ω hA.1 hA.2.1 hk (gamma_mem_of_A1 Ω hA).1 (gamma_mem_of_A1 Ω hA).2
+    (edgeLen_pos_of_A1 Ω hA.2.2.1 le_rfl (by omega))
+    (edgeLen_pos_of_A1 Ω hA.2.2.1 (by norm_num) (by omega))
 
 /-! ### Branches of length `0` -/
 
@@ -211,13 +446,14 @@ branches `b`, implying ... a branch with no ILS and a reduction of the problem t
 network"). Lengths are real numbers; `t_b = ∞` is the limit `t → ∞`. The 3-cycle
 `infiniteBranchNet t` has two subtrees of two taxa, so its hybridization is detectable for every
 `t > 0`; as `t → ∞` the lineages of the cherry above `t` always coalesce, the cherry acts as one
-taxon, and the network's quartet CFs approach those of networks with the parameters of `N'`. -/
+taxon, and the network's quartet CFs on four distinct taxa approach those of networks with the
+parameters of `N'`. -/
 theorem detect_infinite_branch :
     (∀ t > 0, ∃ Ω : (infiniteBranchNet t).Cycle, A1 (infiniteBranchNet t) ∧ Ω.size = 3 ∧
       Detectable (infiniteBranchNet t) Ω) ∧
     ∃ N₂ : ℝ → PNet (Fin 5), (∀ t > 0, ∃ Ω₂ : (N₂ t).Cycle,
         Net.SameShape (infiniteBranchNet t) (N₂ t) ∧ A1Without (N₂ t) Ω₂) ∧
-      ∀ a b c e : Fin 5, Filter.Tendsto
+      ∀ a b c e : Fin 5, [a, b, c, e].Nodup → Filter.Tendsto
         (fun t => (infiniteBranchNet t).quartetCF a b c e - (N₂ t).quartetCF a b c e)
         Filter.atTop (nhds 0) := by
   sorry

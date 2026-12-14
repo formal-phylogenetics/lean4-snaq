@@ -218,7 +218,7 @@ theorem Side.pendant_mem_subnets {Y : Type u} :
 
 omit [DecidableEq X] in
 /-- The subnetworks attached to a cycle are subnetworks of the network. -/
-theorem cyclePendants_mem_subnets {i : ℕ} {b : ℝ} {M : PNet X}
+theorem cyclePendants_subnet {i : ℕ} {b : ℝ} {M : PNet X}
     (h : (cyclePendants Ω).getD i none = some (b, M)) : M ∈ N.subnets := by
   have hmem : some (b, M) ∈ cyclePendants Ω := by
     rcases lt_or_ge i (cyclePendants Ω).length with hi | hi
@@ -226,7 +226,7 @@ theorem cyclePendants_mem_subnets {i : ℕ} {b : ℝ} {M : PNet X}
       exact h ▸ List.getElem_mem hi
     · rw [List.getD_eq_default _ _ hi] at h
       exact absurd h (by simp)
-  refine Net.mem_subnets_trans Ω.mem ?_
+  refine Net.subnets_trans Ω.mem ?_
   unfold cyclePendants at hmem
   simp only [List.mem_append, List.mem_singleton, List.mem_map, List.mem_reverse,
     Option.some.injEq, Prod.mk.injEq] at hmem
@@ -440,12 +440,12 @@ theorem reparam_sameCFs (hN : N.leaves.Nodup) (hlam : ∀ i, 0 < P.lam i)
       rw [vec_four_eq, reparam_forestDist_of_le_one Ω P x h1]
     · -- three taxa in an attached subnetwork
       obtain ⟨⟨b₀, M⟩, hbM⟩ := Option.ne_none_iff_exists'.1 hroot
-      have hM : M ∈ N.subnets := cyclePendants_mem_subnets Ω hbM
+      have hM : M ∈ N.subnets := cyclePendants_subnet Ω hbM
       have hbM₂ : (cyclePendants (reparamCycle Ω P)).getD i none =
           some (b₀ - Real.log (P.lam i), M) := by
         rw [reparam_cyclePendants Ω P hN, hbM]
         rfl
-      have hM₂ : M ∈ (reparamNet Ω P).subnets := cyclePendants_mem_subnets _ hbM₂
+      have hM₂ : M ∈ (reparamNet Ω P).subnets := cyclePendants_subnet _ hbM₂
       have hcM : Ω.component i = M.taxa := by
         rw [component_eq_cyclePendants Ω hil, hbM]
         rfl

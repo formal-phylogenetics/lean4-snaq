@@ -4,12 +4,13 @@ public meta import Lean.Elab.Command
 public meta import Lean.DocString
 -- One `import all` line per module of the libraries, so that proofs are visible to the dependency
 -- traversal (the module system hides them from a plain `import`): every module of the libraries
--- this repository requires (`Phylogenetics`, `PhyloNetwork`, `Allman2011`), every module of `Snaq/` and the
--- Solution, but not the Challenge, which holds a copy of the paper's definitions under the
--- library's names. Generate the lines with
+-- this repository requires (`Phylogenetics`, `PhyloNetwork`, `Allman2011`, `Banos2019`), every
+-- module of `Snaq/` and the Solution, but not the Challenges, which hold copies of the papers'
+-- definitions under the libraries' names. Generate the lines with
 --   { (cd .lake/packages/Phylogenetics && echo Phylogenetics.lean && find Phylogenetics -name '*.lean');
 --     (cd .lake/packages/PhyloNetwork && echo PhyloNetwork.lean && find PhyloNetwork -name '*.lean');
---     (cd .lake/packages/Allman2011 && echo Allman2011.lean && find Allman2011 -name '*.lean');
+--     (cd .lake/packages/Allman2011 && find Allman2011 -name '*.lean');
+--     (cd .lake/packages/Banos2019 && find Banos2019 -name '*.lean');
 --     find Snaq -name '*.lean'; echo Snaq/Solution.lean; } |
 --     sed 's/\.lean$//; s#/#.#g; s/^/import all /' | sort -u
 import all Allman2011.AppendixA
@@ -62,6 +63,119 @@ import all Allman2011.Nonbinary.Unrooted
 import all Allman2011.Rootings.Proofs
 import all Allman2011.Rootings.Statements
 import all Allman2011.Rootings.Support
+import all Banos2019.Basic.Algebra.BigOperators.Finprod
+import all Banos2019.Basic.Data.Finset.Card
+import all Banos2019.Basic.Data.Finset.Image
+import all Banos2019.Basic.Data.Set.Card
+import all Banos2019.Basic.Logic.EquivOfInjective
+import all Banos2019.Basic.Logic.RelationAvoid
+import all Banos2019.Basic.Logic.RelationSymm
+import all Banos2019.Basic.MeasureTheory.SumCoordsNull
+import all Banos2019.Basic.Order.FiniteTotal
+import all Banos2019.Bridge.Examples
+import all Banos2019.Bridge.Figures
+import all Banos2019.Bridge.Generic
+import all Banos2019.Bridge.Invariance
+import all Banos2019.Bridge.Model
+import all Banos2019.Bridge.Quartet
+import all Banos2019.Bridge.Statements
+import all Banos2019.Bridge.Suppress
+import all Banos2019.Bridge.Unrooted
+import all Banos2019.Coalescent
+import all Banos2019.CycleProperty
+import all Banos2019.Defs
+import all Banos2019.External.AllmanDegnanRhodes2011.Basic
+import all Banos2019.External.AllmanDegnanRhodes2011.Quartets
+import all Banos2019.External.SempleSteel2003.Quartets
+import all Banos2019.Identifiability
+import all Banos2019.Identify.Blocks
+import all Banos2019.Identify.BlocksFromS
+import all Banos2019.Identify.Counterexample
+import all Banos2019.Identify.CycleOrder
+import all Banos2019.Identify.Generic
+import all Banos2019.Identify.Glue
+import all Banos2019.Identify.HybridBlock
+import all Banos2019.Identify.InducedCycles
+import all Banos2019.Identify.NonDegenerate
+import all Banos2019.Identify.QuartetCycles
+import all Banos2019.Identify.SameData
+import all Banos2019.Identify.TildeBase
+import all Banos2019.Identify.TildeCycle
+import all Banos2019.Identify.TildeDefs
+import all Banos2019.Identify.TildeInduction
+import all Banos2019.Identify.TreeIso
+import all Banos2019.Identify.TreeOfCycles
+import all Banos2019.Identify.UnrootedCycles
+import all Banos2019.Network.AncestralSuppress
+import all Banos2019.Network.Contraction
+import all Banos2019.Network.Cycle
+import all Banos2019.Network.CycleFacts
+import all Banos2019.Network.CycleMap
+import all Banos2019.Network.DirectedPath
+import all Banos2019.Network.Induced
+import all Banos2019.Network.Path
+import all Banos2019.Network.Proposition1
+import all Banos2019.Network.Rooted
+import all Banos2019.Network.SDPath
+import all Banos2019.Network.Semidirected
+import all Banos2019.Network.SemidirectedDesc
+import all Banos2019.Network.Suppress
+import all Banos2019.Network.SuppressIso
+import all Banos2019.Network.SuppressMetric
+import all Banos2019.Network.TrekArc
+import all Banos2019.Network.TrekEdges
+import all Banos2019.Quartet.CherryArc
+import all Banos2019.Quartet.Concrete
+import all Banos2019.Quartet.Conditioning
+import all Banos2019.Quartet.Contract
+import all Banos2019.Quartet.ContractCompose
+import all Banos2019.Quartet.ContractComposeChain
+import all Banos2019.Quartet.ContractCyclesUnrooted
+import all Banos2019.Quartet.ContractSet
+import all Banos2019.Quartet.Correspondence
+import all Banos2019.Quartet.CutSplits
+import all Banos2019.Quartet.CycleBlocks
+import all Banos2019.Quartet.Defs
+import all Banos2019.Quartet.DeleteArcReduce
+import all Banos2019.Quartet.DeleteHybridUnrooted
+import all Banos2019.Quartet.DisjointNet
+import all Banos2019.Quartet.DisjointTree
+import all Banos2019.Quartet.DisjointUnrooted
+import all Banos2019.Quartet.Examples
+import all Banos2019.Quartet.Fig15
+import all Banos2019.Quartet.Fig16
+import all Banos2019.Quartet.Fig17
+import all Banos2019.Quartet.Fig18
+import all Banos2019.Quartet.FourCycleNet
+import all Banos2019.Quartet.Generic
+import all Banos2019.Quartet.GenericChain
+import all Banos2019.Quartet.GraphMaps
+import all Banos2019.Quartet.HybridGlue
+import all Banos2019.Quartet.LSARoot
+import all Banos2019.Quartet.Normal
+import all Banos2019.Quartet.QuartetLSA
+import all Banos2019.Quartet.Reduce
+import all Banos2019.Quartet.ReduceSpec
+import all Banos2019.Quartet.ReduceUnrooted
+import all Banos2019.Quartet.ReduceUnrootedIso
+import all Banos2019.Quartet.ReduceUnrootedKeep
+import all Banos2019.Quartet.Reduction
+import all Banos2019.Quartet.Remove
+import all Banos2019.Quartet.RootContract
+import all Banos2019.Quartet.RootPlacement
+import all Banos2019.Quartet.RootedIso
+import all Banos2019.Quartet.RootedIsoUnrooted
+import all Banos2019.Quartet.SemidirectedCycles
+import all Banos2019.Quartet.SingleCycle
+import all Banos2019.Quartet.SingleFourCycle
+import all Banos2019.Quartet.SuppressCycles
+import all Banos2019.Quartet.ThreeTwoCherry
+import all Banos2019.Quartet.Transfer
+import all Banos2019.Quartet.TreeContract
+import all Banos2019.Quartet.TreeUnrooted
+import all Banos2019.Quartet.Trees
+import all Banos2019.Quartet.UnrootedIso
+import all Banos2019.Structure
 import all PhyloNetwork
 import all PhyloNetwork.External.HuberEtAl2025.Theorem51
 import all PhyloNetwork.External.MitchellAllmanRhodes2019.CutModel
@@ -225,6 +339,7 @@ import all Phylogenetics.Tree.SplitsEquivalence
 import all Phylogenetics.Tree.XTree
 import all Snaq.Components.Arms
 import all Snaq.Components.Context
+import all Snaq.Components.Cover
 import all Snaq.Components.Defs
 import all Snaq.Components.PairEval
 import all Snaq.Components.Pairs
@@ -232,22 +347,35 @@ import all Snaq.Components.Pendants
 import all Snaq.Components.Reparam
 import all Snaq.Components.ReparamCF
 import all Snaq.Components.Root
+import all Snaq.Components.Swap
 import all Snaq.Components.Top
+import all Snaq.Components.Transformed
 import all Snaq.Defs
 import all Snaq.External.AllmanDegnanRhodes2011.Compute
 import all Snaq.External.AllmanDegnanRhodes2011.QuartetTrees
 import all Snaq.External.AllmanDegnanRhodes2011.Score
 import all Snaq.External.AllmanDegnanRhodes2011.Symmetry
+import all Snaq.Figures.ExtractedQuartet
+import all Snaq.Figures.Fig1
+import all Snaq.Figures.Semidirected
+import all Snaq.Figures.SimulatedNetworks
 import all Snaq.FiveTaxa.BadDiamond5
 import all Snaq.FiveTaxa.FiveTaxonTree
 import all Snaq.FiveTaxa.GoodDiamond5
 import all Snaq.FiveTaxa.ThreeCycle5
+import all Snaq.Identifiability.Closed
 import all Snaq.Identifiability.Defs
 import all Snaq.Identifiability.Detection
 import all Snaq.Identifiability.FiveTaxa
 import all Snaq.Identifiability.FourTaxa
+import all Snaq.Identifiability.GoodTriangle
+import all Snaq.Identifiability.Inversion
 import all Snaq.Identifiability.Parameters
+import all Snaq.Identifiability.Positivity
 import all Snaq.Identifiability.Reduction
+import all Snaq.Identifiability.Reparametrization
+import all Snaq.Identifiability.RootInvariance
+import all Snaq.Identifiability.Separation
 import all Snaq.Identifiability.Witness
 import all Snaq.Identifiability.WitnessAlgebra
 import all Snaq.Identifiability.WitnessDetection
@@ -296,8 +424,8 @@ precomputed set of the library's constants; looking up each constant's module in
 (`Environment.getModuleIdxFor?`) makes the interpreted script take minutes.
 
 The libraries are `Snaq` (but its Challenge) and the libraries this repository requires,
-`Phylogenetics` and `PhyloNetwork`: the audit reads their proofs as well as this project's, so that
-one run covers every axiom that a result depends on.
+`Phylogenetics`, `PhyloNetwork`, `Allman2011` and `Banos2019` (but their Challenges): the audit reads
+their proofs as well as this project's, so that one run covers every axiom that a result depends on.
 Keep one `import all` line per module of the libraries, each on its own line: a module that is
 missing is still imported through the others, but without its proofs, and the audit then misses the
 axioms and the routes inside them. The CI template checks the list.
@@ -325,6 +453,10 @@ meta def paperResults : List (String × Name) :=
    ("snaq:fig2CF: Fig. 2", ``Snaq.figure2_quartetCF),
    ("snaq:fig3CF: Fig. 3", ``Snaq.figure3_quartetCF),
    ("snaq:fig2tree: Fig. 2 and the tree", ``Snaq.figure2_eq_quartetTree),
+   ("snaq:fig1: the taxa that can be outgroups", ``Snaq.fig1_canBeOutgroup_iff),
+   ("snaq:five4: the 4-taxon networks with one hybridization", ``Snaq.fourTaxon_cycleTypes),
+   ("snaq:reduce4: 4-taxon networks with more hybridizations", ``Snaq.reduce4),
+   ("snaq:rootinv: quartet CFs do not depend on the root", ``Snaq.quartetCF_root_invariant),
    ("snaq:undetect4: Network 2 is tree-like", ``Snaq.network2_treelike),
    ("snaq:undetect4: Network 4 is tree-like", ``Snaq.network4_treelike),
    ("snaq:undetect4: Network 5 is tree-like", ``Snaq.network5_treelike),
@@ -335,6 +467,33 @@ meta def paperResults : List (String × Name) :=
    ("snaq:diamond4: indistinguishable", ``Snaq.diamond4_indistinguishable),
    ("snaq:diamond4: x identifiable", ``Snaq.diamond4_x_identifiable),
    ("snaq:diamond4: (γ, t₁, t₂) not identifiable", ``Snaq.diamond4_not_identifiable),
+   ("snaq:detectN: 2-cycles", ``Snaq.twoCycle_not_detectable),
+   ("snaq:detectN: 3-cycles with one taxon below the hybrid node", ``Snaq.threeCycle_hybridSingle_not_detectable),
+   ("snaq:detectN: 3-cycles with large hybrid component, detectable", ``Snaq.threeCycle_hybridLarge_detectable),
+   ("snaq:detectN: 3-cycles with large hybrid component, undetectable", ``Snaq.threeCycle_hybridLarge_not_detectable),
+   ("snaq:detectN: cycles of size 4 or more", ``Snaq.cycle_detectable),
+   ("snaq:detectN: taxon sampling", ``Snaq.taxonSampling_detects),
+   ("snaq:detectN: a zero branch length", ``Snaq.detect_zero_branch),
+   ("snaq:detectN: an infinite branch length", ``Snaq.detect_infinite_branch),
+   ("snaq:paramsN: cycles of size 5 or more", ``Snaq.cycle_identifiable),
+   ("snaq:paramsN: the good diamond", ``Snaq.fourCycle_identifiable),
+   ("snaq:paramsN: the good diamond, opposite components", ``Snaq.fourCycle_identifiable_of_opposite),
+   ("snaq:paramsN: the zero set of diamondD is null", ``Snaq.diamondD_null),
+   ("snaq:paramsN: the good diamond on the zero set of diamondD", ``Snaq.fourCycle_not_identifiable_of_diamondD),
+   ("snaq:paramsN: bad diamond I", ``Snaq.badDiamond1_not_identifiable),
+   ("snaq:paramsN: bad diamond II", ``Snaq.badDiamond2_not_identifiable),
+   ("snaq:paramsN: 2-cycles", ``Snaq.twoCycle_not_identifiable),
+   ("snaq:paramsN: 3-cycles", ``Snaq.threeCycle_not_identifiable),
+   ("snaq:practical: the good triangle with t₁₂ = 0 is not identifiable", ``Snaq.goodTriangle_not_identifiable),
+   ("snaq:practical: the good triangle with t₁₂ = 0 is 2-to-1", ``Snaq.goodTriangle_two_to_one),
+   ("snaq:practical: the good triangle with t₁₂ = 0 and γ known", ``Snaq.goodTriangle_eq_of_gamma),
+   ("snaq:practical: bad diamond I, the reparametrization", ``Snaq.badDiamond1_reparam),
+   ("snaq:practical: bad diamond I, identifiable", ``Snaq.badDiamond1_identifiable),
+   ("snaq:practical: bad diamond II with t₁₃ = 0", ``Snaq.badDiamond2_identifiable),
+   ("snaq:simnets: Fig. 6 (a)", ``Snaq.simNet6a_spec),
+   ("snaq:simnets: Fig. 6 (b)", ``Snaq.simNet6b_spec),
+   ("snaq:simnets: the network of 10 taxa", ``Snaq.simNet10_spec),
+   ("snaq:simnets: the network of 15 taxa", ``Snaq.simNet15_spec),
    ("snaq:direction: the good diamond on five taxa", ``Snaq.goodDiamond5_quartetCF),
    ("snaq:direction: the direction is identifiable", ``Snaq.goodDiamond5_ne_badDiamond5),
    ("snaq:init: the starting length", ``Snaq.initialLength),
@@ -351,6 +510,11 @@ meta def paperResults : List (String × Name) :=
    ("snaq:sub2: Subnetwork 2", ``Snaq.subnetwork2),
    ("snaq:sub3: Subnetwork 3", ``Snaq.subnetwork3),
    ("snaq:sub4: Subnetwork 4", ``Snaq.subnetwork4),
+   ("snaq:morehyb: Fig. S1 (left) is tree-like", ``Snaq.figureS1Left_treelike),
+   ("snaq:morehyb: Fig. S1 (left), the printed lengths", ``Snaq.figureS1Left_not_treelike),
+   ("snaq:morehyb: Fig. S1 (right) is tree-like", ``Snaq.figureS1Right_treelike),
+   ("snaq:morehyb: Fig. S1 (right), the printed lengths", ``Snaq.figureS1Right_not_treelike),
+   ("snaq:morehyb: a quartet of the network of 15 taxa", ``Snaq.simNet15_quartetCF),
    ("snaq:net5taxa: Table S1", ``Snaq.badDiamond5_quartetCF),
    ("snaq:net5taxa: Table S2", ``Snaq.fiveTaxonTree_quartetCF),
    ("snaq:id5: the network is identifiable from the tree", ``Snaq.badDiamond5_ne_fiveTaxonTree),
@@ -362,6 +526,22 @@ meta def paperResults : List (String × Name) :=
    ("snaq:par5: the reparametrization", ``Snaq.badDiamond5_reparam),
    ("snaq:par5: (x, y, t₁₁) identifiable", ``Snaq.badDiamond5_reparam_identifiable),
    ("snaq:par5: (γ, t₀, t₁, t₁₁) not identifiable", ``Snaq.badDiamond5_not_identifiable),
+   ("snaq:idnReduce: the CFs through the pair separations", ``Snaq.quartetCF_eq_pairCycleCF),
+   ("snaq:idnReduce: the CFs through the subnetworks", ``Snaq.quartetCF_eq_sum_subnet),
+   ("snaq:idnReduce: one taxon of a subnetwork", ``Snaq.quartetCF_eq_punch_leaf),
+   ("snaq:idnReduce: the separation is positive", ``Snaq.pairSep_pos),
+   ("snaq:idnReduce: the separation is at most the stem's", ``Snaq.pairSep_le_exp),
+   ("snaq:idnReduce: the separation of the root's component can exceed 1", ``Snaq.rootPairSep_gt_one),
+   ("snaq:idnK: k = 3", ``Snaq.threeCycle_detectable),
+   ("snaq:idnK: k = 3, the printed conditions", ``Snaq.threeCycle_detectable_printed_false),
+   ("snaq:idnK: k = 3, the conditions hold almost everywhere", ``Snaq.threeCycle_conditions_null),
+   ("snaq:idnK: k = 4", ``Snaq.fourCycle_detectable),
+   ("snaq:idnK: k = 5", ``Snaq.fiveCycle_detectable),
+   ("snaq:parK: 3-cycles, six quantities", ``Snaq.threeCycle_reparam),
+   ("snaq:parK: bad diamond II, five quantities", ``Snaq.badDiamond2_reparam),
+   ("snaq:parK: the stem of a subnetwork", ``Snaq.stem_eq_of_cyclePairSep),
+   ("snaq:irrelevant: the lengths next to single taxa", ``Snaq.irrelevant_lengths),
+   ("snaq:irrelevant: bad diamond I", ``Snaq.badDiamond1_irrelevant),
    ("snaq:search: the limit for N = 8", ``Snaq.couponThreshold_eight),
    ("snaq:search: n - 3 internal edges", ``Snaq.card_internal_sides),
    ("snaq:yu: Ψ₁", ``Snaq.psiAlpha_quartetCF),
@@ -404,7 +584,9 @@ library and the Solution), but not the Challenge, or a module of `Phylogenetics`
 `PhyloNetwork`. -/
 meta def isLibraryModule (m : Name) : Bool :=
   ((`Snaq).isPrefixOf m && m != `Snaq.Challenge) ||
-    (`Phylogenetics).isPrefixOf m || (`PhyloNetwork).isPrefixOf m
+    (`Phylogenetics).isPrefixOf m || (`PhyloNetwork).isPrefixOf m ||
+    ((`Allman2011).isPrefixOf m && m != `Allman2011.Challenge) ||
+    ((`Banos2019).isPrefixOf m && m != `Banos2019.Challenge)
 
 /-- The constants declared in the library. -/
 meta def libraryConstants (env : Environment) : NameSet := Id.run do

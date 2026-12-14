@@ -131,7 +131,7 @@ near `γ`. -/
 theorem threeCycle_notIdentifiable (hA : A1Pos N) (hk : Ω.size = 3) : NotIdentifiable N Ω := by
   have hA1 := A1_of_A1Pos hA
   set γ := Ω.γ with hγdef
-  obtain ⟨hγ0, hγ1⟩ := gamma_mem_of_A1 Ω hA1
+  obtain ⟨hγ0, hγ1⟩ := gamma_mem_A1 Ω hA1
   have hγ0' : 0 < γ := hγ0
   have hγ1' : γ < 1 := hγ1
   have hx0 : 0 < Real.exp (-Ω.edgeLen 0) := Real.exp_pos _
