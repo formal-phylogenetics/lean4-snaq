@@ -3,6 +3,7 @@ module
 public import Snaq.Identifiability.Defs
 public import Snaq.Components.Pairs
 public import Snaq.Identifiability.WitnessParameters
+public import Snaq.Identifiability.WitnessThree
 
 /-! # Identifiability of branch lengths and inheritance probabilities on `n` taxa (main text;
 S1 Text, §3.2-3.3)
@@ -200,8 +201,8 @@ S1 Text, §3.2: "the parameters are not identifiable if `n ≤ 5`. If `n ≥ 6` 
 `i` ... 6 algebraically independent equations and 7 parameters. Thus, the 7 parameters are not
 identifiable"), whatever the sizes of the components. -/
 theorem threeCycle_not_identifiable (N : PNet X) (Ω : N.Cycle) (hA : A1Pos N) (hk : Ω.size = 3) :
-    NotIdentifiable N Ω := by
-  sorry
+    NotIdentifiable N Ω :=
+  threeCycle_notIdentifiable Ω hA hk
 
 /-! ### Irrelevant lengths -/
 
