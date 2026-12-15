@@ -2,9 +2,9 @@ module
 
 public import Snaq.Identifiability.Defs
 public import Snaq.Components.Pairs
-import all Phylogenetics.NMSC.Level1.Process
-import all Phylogenetics.NMSC.Level1.Context
-import all Phylogenetics.NMSC.Level1.Cycle
+import Phylogenetics.NMSC.Level1.Process
+import Phylogenetics.NMSC.Level1.Context
+import Phylogenetics.NMSC.Level1.Cycle
 
 /-! # Another cycle with the shape of a cycle of `N`
 
@@ -36,45 +36,6 @@ local notation "PSide" => Phylogenetics.Side
 section Subnets
 
 variable {α : Type u} {β : Type v}
-
-/-- A network is one of its subnetworks. -/
-theorem Net.mem_subnets_self : ∀ N : PNet α, N ∈ N.subnets
-  | .leaf _ => by simp [Phylogenetics.Net.subnets]
-  | .tree _ _ _ _ => by simp [Phylogenetics.Net.subnets]
-  | .cycle _ _ _ _ _ => by simp [Phylogenetics.Net.subnets]
-
-mutual
-/-- The subnetworks of a subnetwork are subnetworks. -/
-theorem Net.subnets_trans {K : PNet α} :
-    ∀ {N M : PNet α}, M ∈ N.subnets → K ∈ M.subnets → K ∈ N.subnets
-  | .leaf x, M, h, hK => by
-      simp only [Phylogenetics.Net.subnets, List.mem_singleton] at h
-      subst h
-      exact hK
-  | .tree ℓ₁ N₁ ℓ₂ N₂, M, h, hK => by
-      simp only [Phylogenetics.Net.subnets, List.mem_cons, List.mem_append] at h ⊢
-      rcases h with rfl | h | h
-      · simpa [Phylogenetics.Net.subnets] using hK
-      · exact Or.inr (Or.inl (Net.subnets_trans h hK))
-      · exact Or.inr (Or.inr (Net.subnets_trans h hK))
-  | .cycle γ S₁ S₂ ℓ N, M, h, hK => by
-      simp only [Phylogenetics.Net.subnets, List.mem_cons, List.mem_append] at h ⊢
-      rcases h with rfl | (h | h) | h
-      · simpa [Phylogenetics.Net.subnets, or_assoc] using hK
-      · exact Or.inr (Or.inl (Or.inl (Side.subnets_trans h hK)))
-      · exact Or.inr (Or.inl (Or.inr (Side.subnets_trans h hK)))
-      · exact Or.inr (Or.inr (Net.subnets_trans h hK))
-
-/-- The same for the subnetworks hanging from a side. -/
-theorem Side.subnets_trans {K : PNet α} :
-    ∀ {S : PSide α} {M : PNet α}, M ∈ S.subnets → K ∈ M.subnets → K ∈ S.subnets
-  | .hyb _, M, h, _ => by simp [Phylogenetics.Side.subnets] at h
-  | .node ℓ b N S, M, h, hK => by
-      simp only [Phylogenetics.Side.subnets, List.mem_append] at h ⊢
-      rcases h with h | h
-      · exact Or.inl (Net.subnets_trans h hK)
-      · exact Or.inr (Side.subnets_trans h hK)
-end
 
 mutual
 /-- A subnetwork is no larger than the network. -/
@@ -159,7 +120,7 @@ theorem Net.mem_subnets_bind_of_mem (f : α → PNet β) :
   | .leaf x, a, h => by
       simp only [Phylogenetics.Net.leaves, List.mem_singleton] at h
       subst h
-      exact Net.mem_subnets_self _
+      exact Net.self_mem_subnets _
   | .tree ℓ₁ K₁ ℓ₂ K₂, a, h => by
       simp only [Phylogenetics.Net.leaves, List.mem_append] at h
       simp only [Phylogenetics.Net.bind, Phylogenetics.Net.subnets, List.mem_cons,
@@ -195,7 +156,7 @@ theorem Net.bind_mem_subnets_bind (f : α → PNet β) :
   | .leaf x, M, h => by
       simp only [Phylogenetics.Net.subnets, List.mem_singleton] at h
       subst h
-      exact Net.mem_subnets_self _
+      exact Net.self_mem_subnets _
   | .tree ℓ₁ K₁ ℓ₂ K₂, M, h => by
       simp only [Phylogenetics.Net.subnets, List.mem_cons, List.mem_append] at h
       simp only [Phylogenetics.Net.bind, Phylogenetics.Net.subnets, List.mem_cons,
@@ -238,7 +199,7 @@ theorem Net.mem_subnets_bind (f : α → PNet β) :
       simp only [Phylogenetics.Net.bind, Phylogenetics.Net.subnets, List.mem_cons,
         List.mem_append] at h
       rcases h with rfl | h | h
-      · exact Or.inr ⟨.tree ℓ₁ K₁ ℓ₂ K₂, Net.mem_subnets_self _, rfl, fun a => by simp⟩
+      · exact Or.inr ⟨.tree ℓ₁ K₁ ℓ₂ K₂, Net.self_mem_subnets _, rfl, fun a => by simp⟩
       · rcases Net.mem_subnets_bind f K₁ h with ⟨a, ha, hM⟩ | ⟨M₀, hM₀, rfl, hl⟩
         · exact Or.inl ⟨a, by simp [Phylogenetics.Net.leaves, ha], hM⟩
         · exact Or.inr ⟨M₀, by simp [Phylogenetics.Net.subnets, hM₀], rfl, hl⟩
@@ -249,7 +210,7 @@ theorem Net.mem_subnets_bind (f : α → PNet β) :
       simp only [Phylogenetics.Net.bind, Phylogenetics.Net.subnets, List.mem_cons,
         List.mem_append] at h
       rcases h with rfl | (h | h) | h
-      · exact Or.inr ⟨.cycle γ S₁ S₂ ℓ K, Net.mem_subnets_self _, rfl, fun a => by simp⟩
+      · exact Or.inr ⟨.cycle γ S₁ S₂ ℓ K, Net.self_mem_subnets _, rfl, fun a => by simp⟩
       · rcases Side.mem_subnets_bind f S₁ h with ⟨a, ha, hM⟩ | ⟨M₀, hM₀, rfl, hl⟩
         · exact Or.inl ⟨a, by simp [Phylogenetics.Net.leaves, ha], hM⟩
         · exact Or.inr ⟨M₀, by simp [Phylogenetics.Net.subnets, hM₀], rfl, hl⟩
@@ -624,7 +585,7 @@ theorem Net.cycle_mem_subnets_stretch {δ γ ℓ : ℝ} {S₁ S₂ : PSide (Opti
       simp only [Net.stretch, Phylogenetics.Net.subnets, List.mem_cons, List.mem_append] at h
       rcases h with h | (h | h) | h
       · simp only [Phylogenetics.Net.cycle.injEq] at h
-        exact ⟨S₁', S₂', ℓ', K, h.1 ▸ Net.mem_subnets_self _⟩
+        exact ⟨S₁', S₂', ℓ', K, h.1 ▸ Net.self_mem_subnets _⟩
       · obtain ⟨a, b, c, e, he⟩ := Side.cycle_mem_subnets_stretch h
         exact ⟨a, b, c, e, by simp [Phylogenetics.Net.subnets, he]⟩
       · obtain ⟨a, b, c, e, he⟩ := Side.cycle_mem_subnets_stretch h
@@ -967,7 +928,7 @@ theorem reparamTop_taxa : (reparamTop Ω P).taxa = Ω.top.taxa := by
 theorem punch_reparamNet (hN : N.leaves.Nodup) :
     Net.punch (reparamTop Ω P) (reparamNet Ω P) = reparamContext Ω P := by
   have hK : none ∈ (Net.punch Ω.top N).leaves := Net.none_mem_leaves_punch Ω.top N Ω.mem
-  obtain ⟨-, -, hKC⟩ := ns_context_nodup hN hK (Net.bind_punch Ω.top N).symm
+  obtain ⟨-, -, hKC⟩ := Net.context_nodup hN hK (Net.bind_punch Ω.top N).symm
   exact Net.punch_bind _ fun x hx => by
     rw [reparamContext, Net.stretch_leaves] at hx
     show x ∉ (reparamTop Ω P).leaves
@@ -1037,30 +998,22 @@ theorem sameShape_reparamNet : Net.SameShape N (reparamNet Ω P) := by
 
 /-! ### The edges of the new cycle -/
 
-/-- The lengths of the edges of the two sides of `Ω`, from the hybrid node up `side₁` and down
-`side₂`: the edges of the cycle, the two edges at the top node apart. -/
-def sideEdges : List ℝ :=
-  [Ω.side₁.hybLen] ++ Ω.side₁.nodes.reverse.map (fun n => n.1) ++
-    Ω.side₂.nodes.map (fun n => n.1) ++ [Ω.side₂.hybLen]
-
-omit [DecidableEq X] in
-private theorem sideEdges_eq : sideEdges Ω = ncE Ω := rfl
+@[deprecated (since := "2026-12-14")] alias sideEdges := Net.Cycle.sideEdges
 
 /-- The edges of the sides of the new cycle are `P.edge`. -/
 theorem reparam_sideEdges {e : ℕ}
     (he : e < Ω.side₁.nodes.length + Ω.side₂.nodes.length + 2) :
-    (sideEdges (reparamCycle Ω P)).getD e 0 = P.edge e := by
-  rw [sideEdges_eq]
+    (reparamCycle Ω P).sideEdges.getD e 0 = P.edge e := by
   have hp : (reparamCycle Ω P).side₁.nodes.length = Ω.side₁.nodes.length :=
     reparamSide₁_nodes_length Ω P
   have hq : (reparamCycle Ω P).side₂.nodes.length = Ω.side₂.nodes.length :=
     reparamSide₂_nodes_length Ω P
   rcases Nat.eq_zero_or_pos e with rfl | he0
-  · rw [ncE_zero]
+  · rw [Net.Cycle.sideEdges_getD_zero]
     exact Side.relen_hybLen _ _ _ _
   by_cases h1 : e ≤ Ω.side₁.nodes.length
   · obtain ⟨i, rfl⟩ : ∃ i, e = i + 1 := ⟨e - 1, by omega⟩
-    rw [ncE_side₁ _ (by omega), List.getElem_reverse]
+    rw [Net.Cycle.sideEdges_getD_side₁ _ (by omega), List.getElem_reverse]
     simp only [reparamCycle, reparamSide₁, Side.relen_nodes, List.getElem_mapIdx,
       List.length_mapIdx]
     congr 1
@@ -1068,12 +1021,12 @@ theorem reparam_sideEdges {e : ℕ}
   by_cases h2 : e ≤ Ω.side₁.nodes.length + Ω.side₂.nodes.length
   · obtain ⟨j, rfl⟩ : ∃ j, e = Ω.side₁.nodes.length + 1 + j :=
       ⟨e - Ω.side₁.nodes.length - 1, by omega⟩
-    have := ncE_side₂ (reparamCycle Ω P) (j := j) (by omega)
+    have := Net.Cycle.sideEdges_getD_side₂ (reparamCycle Ω P) (j := j) (by omega)
     rw [hp] at this
     rw [this]
     simp only [reparamCycle, reparamSide₂, Side.relen_nodes, List.getElem_mapIdx]
   · have he' : e = Ω.side₁.nodes.length + Ω.side₂.nodes.length + 1 := by omega
-    have := ncE_last (reparamCycle Ω P)
+    have := Net.Cycle.sideEdges_getD_last (reparamCycle Ω P)
     rw [hp, hq] at this
     rw [he', this]
     exact Side.relen_hybLen _ _ _ _
@@ -1083,7 +1036,7 @@ theorem reparam_edgeLen_of_ne (hN : N.leaves.Nodup) (h : Ω.top ≠ N) {m : ℕ}
     (reparamCycle Ω P).edgeLen m = P.edge m := by
   have h₂ : (reparamCycle Ω P).top ≠ reparamNet Ω P :=
     fun h' => h ((reparamCycle_top_eq_iff Ω P hN).1 h')
-  rw [nc_edgeLen_of_ne _ h₂, ← sideEdges_eq, reparam_sideEdges]
+  rw [Net.Cycle.edgeLen_of_top_ne _ h₂, reparam_sideEdges]
   rw [Net.Cycle.size_of_top_ne Ω h] at hm
   exact hm
 
@@ -1100,34 +1053,30 @@ theorem reparam_edgeLen_of_eq (hN : N.leaves.Nodup) (h : Ω.top = N) {m : ℕ} (
     reparamSide₁_nodes_length Ω P
   rw [Net.Cycle.size_of_top_eq Ω h] at hm
   split_ifs with h1 h2
-  · rw [nc_edgeLen_of_lt _ (by omega), ← sideEdges_eq, reparam_sideEdges _ _ (by omega)]
+  · rw [Net.Cycle.edgeLen_of_lt _ (by omega), reparam_sideEdges _ _ (by omega)]
   · subst h2
-    have := nc_edgeLen_of_eq_p (reparamCycle Ω P) h₂
+    have := Net.Cycle.edgeLen_length_side₁_of_top_eq (reparamCycle Ω P) h₂
     rw [hp] at this
-    rw [this, ← sideEdges_eq, reparam_sideEdges _ _ (by omega), reparam_sideEdges _ _ (by omega)]
-  · rw [nc_edgeLen_of_eq_of_gt _ h₂ (by omega), ← sideEdges_eq, reparam_sideEdges _ _ (by omega)]
+    rw [this, reparam_sideEdges _ _ (by omega), reparam_sideEdges _ _ (by omega)]
+  · rw [Net.Cycle.edgeLen_of_top_eq_of_gt _ h₂ (by omega), reparam_sideEdges _ _ (by omega)]
 
 omit [DecidableEq X] in
 /-- The edges of `Ω` itself, the top node not at the root. -/
-theorem edgeLen_of_ne (h : Ω.top ≠ N) (m : ℕ) : Ω.edgeLen m = (sideEdges Ω).getD m 0 :=
-  nc_edgeLen_of_ne Ω h m
+theorem edgeLen_of_ne (h : Ω.top ≠ N) (m : ℕ) : Ω.edgeLen m = Ω.sideEdges.getD m 0 :=
+  Net.Cycle.edgeLen_of_top_ne Ω h m
 
 omit [DecidableEq X] in
 /-- The edges of `Ω` itself, the top node at the root. -/
 theorem edgeLen_of_eq (h : Ω.top = N) (m : ℕ) :
     Ω.edgeLen m =
-      if m < Ω.side₁.nodes.length then (sideEdges Ω).getD m 0
+      if m < Ω.side₁.nodes.length then Ω.sideEdges.getD m 0
       else if m = Ω.side₁.nodes.length then
-        (sideEdges Ω).getD Ω.side₁.nodes.length 0 + (sideEdges Ω).getD (Ω.side₁.nodes.length + 1) 0
-      else (sideEdges Ω).getD (m + 1) 0 := by
+        Ω.sideEdges.getD Ω.side₁.nodes.length 0 + Ω.sideEdges.getD (Ω.side₁.nodes.length + 1) 0
+      else Ω.sideEdges.getD (m + 1) 0 := by
   split_ifs with h1 h2
-  · exact nc_edgeLen_of_lt Ω h1
-  · subst h2; exact nc_edgeLen_of_eq_p Ω h
-  · exact nc_edgeLen_of_eq_of_gt Ω h (by omega)
-
-omit [DecidableEq X] in
-theorem sideEdges_length :
-    (sideEdges Ω).length = Ω.side₁.nodes.length + Ω.side₂.nodes.length + 2 := ncE_length Ω
+  · exact Net.Cycle.edgeLen_of_lt Ω h1
+  · subst h2; exact Net.Cycle.edgeLen_length_side₁_of_top_eq Ω h
+  · exact Net.Cycle.edgeLen_of_top_eq_of_gt Ω h (by omega)
 
 /-- The edges of the sides of a cycle under A1: hybrid edges nonnegative, the others positive. -/
 theorem Side.nodes_edgesA1 {Y : Type u} :
@@ -1160,17 +1109,16 @@ omit [DecidableEq X] in
 nonnegative, the others positive. -/
 theorem sideEdges_of_edgesA1 (h : Net.EdgesA1 Ω.top) (e : ℕ)
     (he : e < Ω.side₁.nodes.length + Ω.side₂.nodes.length + 2) :
-    0 ≤ (sideEdges Ω).getD e 0 ∧
-      (1 ≤ e → e ≤ Ω.side₁.nodes.length + Ω.side₂.nodes.length → 0 < (sideEdges Ω).getD e 0) := by
+    0 ≤ Ω.sideEdges.getD e 0 ∧
+      (1 ≤ e → e ≤ Ω.side₁.nodes.length + Ω.side₂.nodes.length → 0 < Ω.sideEdges.getD e 0) := by
   obtain ⟨-, h₁, h₂, -⟩ := h
   obtain ⟨n₁, k₁⟩ := Side.nodes_edgesA1 h₁
   obtain ⟨n₂, k₂⟩ := Side.nodes_edgesA1 h₂
-  rw [sideEdges_eq]
   rcases Nat.eq_zero_or_pos e with rfl | he0
-  · rw [ncE_zero]; exact ⟨k₁, fun h => absurd h (by omega)⟩
+  · rw [Net.Cycle.sideEdges_getD_zero]; exact ⟨k₁, fun h => absurd h (by omega)⟩
   by_cases h1 : e ≤ Ω.side₁.nodes.length
   · obtain ⟨i, rfl⟩ : ∃ i, e = i + 1 := ⟨e - 1, by omega⟩
-    rw [ncE_side₁ _ (by omega)]
+    rw [Net.Cycle.sideEdges_getD_side₁ _ (by omega)]
     have hmem : Ω.side₁.nodes.reverse[i]'(by simp; omega) ∈ Ω.side₁.nodes.reverse :=
       List.getElem_mem _
     have := (n₁ _ (List.mem_reverse.1 hmem)).1
@@ -1178,39 +1126,38 @@ theorem sideEdges_of_edgesA1 (h : Net.EdgesA1 Ω.top) (e : ℕ)
   by_cases h2 : e ≤ Ω.side₁.nodes.length + Ω.side₂.nodes.length
   · obtain ⟨j, rfl⟩ : ∃ j, e = Ω.side₁.nodes.length + 1 + j :=
       ⟨e - Ω.side₁.nodes.length - 1, by omega⟩
-    rw [ncE_side₂ _ (by omega)]
+    rw [Net.Cycle.sideEdges_getD_side₂ _ (by omega)]
     have hmem : Ω.side₂.nodes[j]'(by omega) ∈ Ω.side₂.nodes := List.getElem_mem _
     have := (n₂ _ hmem).1
     exact ⟨this.le, fun _ _ => this⟩
   · have he' : e = Ω.side₁.nodes.length + Ω.side₂.nodes.length + 1 := by omega
-    rw [he', ncE_last]
+    rw [he', Net.Cycle.sideEdges_getD_last]
     exact ⟨k₂, fun _ h => absurd h (by omega)⟩
 
 omit [DecidableEq X] in
 /-- With positive edge lengths, the edges of the sides of a cycle are positive. -/
 theorem sideEdges_of_edgesPos (h : Net.EdgesPos Ω.top) (e : ℕ)
     (he : e < Ω.side₁.nodes.length + Ω.side₂.nodes.length + 2) :
-    0 < (sideEdges Ω).getD e 0 := by
+    0 < Ω.sideEdges.getD e 0 := by
   obtain ⟨-, h₁, h₂, -⟩ := h
   obtain ⟨n₁, k₁⟩ := Side.nodes_edgesPos h₁
   obtain ⟨n₂, k₂⟩ := Side.nodes_edgesPos h₂
-  rw [sideEdges_eq]
   rcases Nat.eq_zero_or_pos e with rfl | he0
-  · rw [ncE_zero]; exact k₁
+  · rw [Net.Cycle.sideEdges_getD_zero]; exact k₁
   by_cases h1 : e ≤ Ω.side₁.nodes.length
   · obtain ⟨i, rfl⟩ : ∃ i, e = i + 1 := ⟨e - 1, by omega⟩
-    rw [ncE_side₁ _ (by omega)]
+    rw [Net.Cycle.sideEdges_getD_side₁ _ (by omega)]
     have hmem : Ω.side₁.nodes.reverse[i]'(by simp; omega) ∈ Ω.side₁.nodes.reverse :=
       List.getElem_mem _
     exact (n₁ _ (List.mem_reverse.1 hmem)).1
   by_cases h2 : e ≤ Ω.side₁.nodes.length + Ω.side₂.nodes.length
   · obtain ⟨j, rfl⟩ : ∃ j, e = Ω.side₁.nodes.length + 1 + j :=
       ⟨e - Ω.side₁.nodes.length - 1, by omega⟩
-    rw [ncE_side₂ _ (by omega)]
+    rw [Net.Cycle.sideEdges_getD_side₂ _ (by omega)]
     have hmem : Ω.side₂.nodes[j]'(by omega) ∈ Ω.side₂.nodes := List.getElem_mem _
     exact (n₂ _ hmem).1
   · have he' : e = Ω.side₁.nodes.length + Ω.side₂.nodes.length + 1 := by omega
-    rw [he', ncE_last]
+    rw [he', Net.Cycle.sideEdges_getD_last]
     exact k₂
 
 /-! ### The subnetworks attached to the new cycle -/
@@ -1310,7 +1257,7 @@ theorem reparam_cycle_mem_subnets {γ ℓ : ℝ} {S₁ S₂ : PSide X} {B : PNet
         List.mem_append, reparamSide₁, reparamSide₂, Side.relen_subnets] at hM
       rcases hM with hM | hM
       · exact Or.inl hM
-      · refine Or.inr ⟨S₁, S₂, ℓ, B, Net.subnets_trans Ω.mem ?_⟩
+      · refine Or.inr ⟨S₁, S₂, ℓ, B, Net.mem_subnets_trans Ω.mem ?_⟩
         simp only [Phylogenetics.Net.subnets, List.mem_cons, List.mem_append]
         exact Or.inr hM
     | some x => simp [Option.elim, Phylogenetics.Net.subnets] at hM

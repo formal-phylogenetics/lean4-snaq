@@ -3,10 +3,9 @@ module
 public import Snaq.Components.Defs
 public import Snaq.Components.Top
 public import Phylogenetics.NMSC.Level1.Cycle
-import all Phylogenetics.NMSC.Level1.Process
-import all Phylogenetics.NMSC.Level1.Arms
-import all Phylogenetics.NMSC.Level1.Cycle
-import all Phylogenetics.NMSC.Level1.Consistency
+import Phylogenetics.NMSC.Level1.Process
+import Phylogenetics.NMSC.Level1.Arms
+import Phylogenetics.NMSC.Level1.Consistency
 
 /-! # The subnetworks attached to a cycle, by position
 
@@ -111,10 +110,10 @@ theorem cyclePendants_sublist {i : ℕ} {b : ℝ} {M : PNet X}
   simp only [List.mem_append, List.mem_singleton, List.mem_map, List.mem_reverse,
     Option.some.injEq, Prod.mk.injEq] at hmem
   rcases hmem with ((⟨-, rfl⟩ | ⟨n, hn, -, rfl⟩) | hr) | ⟨n, hn, -, rfl⟩
-  · exact nc_below_sublist Ω
-  · exact (nc_pendant₁_sublist Ω hn).trans (nc_top_sublist Ω)
+  · exact Net.Cycle.leaves_below_sublist Ω
+  · exact (Net.Cycle.leaves_sublist_of_mem_side₁ Ω hn).trans (Net.Cycle.leaves_top_sublist Ω)
   · split_ifs at hr <;> simp at hr
-  · exact (nc_pendant₂_sublist Ω hn).trans (nc_top_sublist Ω)
+  · exact (Net.Cycle.leaves_sublist_of_mem_side₂ Ω hn).trans (Net.Cycle.leaves_top_sublist Ω)
 
 /-! ### The forest at the top node -/
 
@@ -127,14 +126,14 @@ def pendDist (x : Fin 4 → X) (h : ℕ) : Forest → ℝ :=
 /-- The side `side₁` is the arm `armL` of the inputs `pendDist`. -/
 private theorem side₁_eq_armL (x : Fin 4 → X) (F : Forest) :
     Ω.side₁.forestDist x F =
-      armL Ω.side₁.nodes.length Ω.edgeLen (ncTopLen Ω.side₁) (Pi.single F 1) (pendDist Ω x) := by
+      armL Ω.side₁.nodes.length Ω.edgeLen (Side.topLen Ω.side₁) (Pi.single F 1) (pendDist Ω x) := by
   rw [Side.forestDist_eq_armDist]
   unfold armL armG
   congr 1
   · congr 2
     split_ifs with hp
-    · exact (ncTopLen_of_nil (List.length_eq_zero_iff.1 hp)).symm
-    · rw [nc_edgeLen_of_lt Ω (Nat.pos_of_ne_zero hp), ncE_zero]
+    · exact (Side.topLen_of_nodes_eq_nil (List.length_eq_zero_iff.1 hp)).symm
+    · rw [Net.Cycle.edgeLen_of_lt Ω (Nat.pos_of_ne_zero hp), Net.Cycle.sideEdges_getD_zero]
   · apply List.ext_getElem (by simp)
     intro i h1 h2
     have hi : i < Ω.side₁.nodes.length := by simpa using h2
@@ -145,14 +144,14 @@ private theorem side₁_eq_armL (x : Fin 4 → X) (F : Forest) :
       rfl
     · dsimp only
       split_ifs with hip
-      · rw [ncTopLen_of_pos (by omega), List.getElem_reverse]
+      · rw [Side.topLen_of_pos (by omega), List.getElem_reverse]
         exact congrArg (fun n : ℝ × ℝ × PNet X => n.1) (getElem_congr_idx (by omega))
-      · rw [nc_edgeLen_of_lt Ω (by omega), ncE_side₁ Ω hi]
+      · rw [Net.Cycle.edgeLen_of_lt Ω (by omega), Net.Cycle.sideEdges_getD_side₁ Ω hi]
 
 /-- The side `side₂` is the arm `armR` of the inputs `pendDist`. -/
 private theorem side₂_eq_armR (x : Fin 4 → X) (F : Forest) :
     Ω.side₂.forestDist x F =
-      armR Ω.size Ω.side₂.nodes.length Ω.edgeLen (ncTopLen Ω.side₂) (Pi.single F 1)
+      armR Ω.size Ω.side₂.nodes.length Ω.edgeLen (Side.topLen Ω.side₂) (Pi.single F 1)
         (pendDist Ω x) := by
   have hqd : Ω.side₂.nodes.length + Ω.side₁.nodes.length + 1 ≤ Ω.size := by
     by_cases h : Ω.top = N
@@ -163,16 +162,17 @@ private theorem side₂_eq_armR (x : Fin 4 → X) (F : Forest) :
   congr 1
   · congr 2
     split_ifs with hq
-    · exact (ncTopLen_of_nil (List.length_eq_zero_iff.1 hq)).symm
+    · exact (Side.topLen_of_nodes_eq_nil (List.length_eq_zero_iff.1 hq)).symm
     · by_cases h : Ω.top = N
       · have hs := Net.Cycle.size_of_top_eq Ω h
         have hm : Ω.side₁.nodes.length < Ω.size - 1 := by omega
-        rw [nc_edgeLen_of_eq_of_gt Ω h hm,
+        rw [Net.Cycle.edgeLen_of_top_eq_of_gt Ω h hm,
           show Ω.size - 1 + 1 = Ω.side₁.nodes.length + Ω.side₂.nodes.length + 1 by omega,
-          ncE_last]
+          Net.Cycle.sideEdges_getD_last]
       · have hs := Net.Cycle.size_of_top_ne Ω h
-        rw [nc_edgeLen_of_ne Ω h,
-          show Ω.size - 1 = Ω.side₁.nodes.length + Ω.side₂.nodes.length + 1 by omega, ncE_last]
+        rw [Net.Cycle.edgeLen_of_top_ne Ω h,
+          show Ω.size - 1 = Ω.side₁.nodes.length + Ω.side₂.nodes.length + 1 by omega,
+          Net.Cycle.sideEdges_getD_last]
   · apply List.ext_getElem (by simp)
     intro i h1 h2
     have hi : i < Ω.side₂.nodes.length := by simpa using h2
@@ -183,22 +183,22 @@ private theorem side₂_eq_armR (x : Fin 4 → X) (F : Forest) :
       rfl
     · dsimp only
       split_ifs with hiq
-      · rw [ncTopLen_of_pos (by omega), List.getElem_reverse]
+      · rw [Side.topLen_of_pos (by omega), List.getElem_reverse]
         exact congrArg (fun n : ℝ × ℝ × PNet X => n.1) (getElem_congr_idx (by omega))
       · rw [List.getElem_reverse]
         have hj : Ω.side₂.nodes.length - 1 - i < Ω.side₂.nodes.length := by omega
         by_cases h : Ω.top = N
         · have hs := Net.Cycle.size_of_top_eq Ω h
           have hm : Ω.side₁.nodes.length < Ω.size - (i + 1) - 1 := by omega
-          rw [nc_edgeLen_of_eq_of_gt Ω h hm,
+          rw [Net.Cycle.edgeLen_of_top_eq_of_gt Ω h hm,
             show Ω.size - (i + 1) - 1 + 1 =
               Ω.side₁.nodes.length + 1 + (Ω.side₂.nodes.length - 1 - i) by omega,
-            ncE_side₂ Ω hj]
+            Net.Cycle.sideEdges_getD_side₂ Ω hj]
         · have hs := Net.Cycle.size_of_top_ne Ω h
-          rw [nc_edgeLen_of_ne Ω h,
+          rw [Net.Cycle.edgeLen_of_top_ne Ω h,
             show Ω.size - (i + 1) - 1 =
               Ω.side₁.nodes.length + 1 + (Ω.side₂.nodes.length - 1 - i) by omega,
-            ncE_side₂ Ω hj]
+            Net.Cycle.sideEdges_getD_side₂ Ω hj]
 
 /-- The hybrid node receives the forest at the top of the child edge of the hybrid node. -/
 theorem pendDist_zero (x : Fin 4 → X) :
@@ -210,7 +210,7 @@ theorem pendDist_zero (x : Fin 4 → X) :
 subnetworks send to it. -/
 private theorem forestDist_top_eq_cycleTop (x : Fin 4 → X) :
     Ω.top.forestDist x = cycleTop Ω.γ Ω.size Ω.side₁.nodes.length Ω.side₂.nodes.length
-      Ω.edgeLen (ncTopLen Ω.side₁) (ncTopLen Ω.side₂) (pendDist Ω x) := by
+      Ω.edgeLen (Side.topLen Ω.side₁) (Side.topLen Ω.side₂) (pendDist Ω x) := by
   funext G
   rw [Net.Cycle.top, Net.forestDist]
   simp only [cycleTop, side₁_eq_armL, side₂_eq_armR, pendDist_zero]
@@ -244,7 +244,7 @@ theorem forestDist_vecMul_supp (M : PNet X) (hM : M.leaves.Nodup) (x : Fin 4 →
 /-- The forest at the top of an edge above a network is a probability distribution. -/
 theorem forestDist_vecMul_sum (M : PNet X) (hM : M.leaves.Nodup) (x : Fin 4 → X) (b : ℝ) :
     ∑ G, (M.forestDist x ᵥ* kingmanTransition b) G = 1 := by
-  rw [np_sum_vecMul (fun F hF => by
+  rw [sum_vecMul_kingmanTransition (fun F hF => by
     rw [Net.forestDist_eq] at hF
     exact (Net.forestDistOf_single_support M hM (sampledAt x)
       (fun z _ => isGoodForest_singletons _)
@@ -380,12 +380,14 @@ theorem pairSep_eq (M : PNet X) (hM : M.leaves.Nodup) (x : Fin 4 → X) {l l' : 
       have := forestDist_vecMul_supp M hM x b hG
       rw [hT] at this
       exact this
-  have hpush : nr_push e μ = M.forestDist (x ∘ e) ᵥ* kingmanTransition b := by
-    rw [hμ, nr_push_kT e (fun F hF => (nr_supp_net x M hM F hF).1.1), nr_net x e M hM]
+  have hpush : pushRestrict e μ = M.forestDist (x ∘ e) ᵥ* kingmanTransition b := by
+    rw [hμ, pushRestrict_vecMul_kingmanTransition e
+      (fun F hF => (Net.isGoodForest_of_forestDist_ne_zero M hM x hF).1),
+      Net.pushRestrict_forestDist M hM x e]
   have hpair := dist_pair hll hsupp (forestDist_vecMul_sum M hM x b)
   unfold pairSep
   rw [hxe, ← hpush]
-  unfold nr_push
+  unfold pushRestrict
   rw [Fintype.sum_eq_single (apartF l l') fun G hG => ?_,
     ite_eq_left (restrict_apartF hll he0 he1)]
   by_cases hm : G = mergedF l l'
@@ -457,13 +459,15 @@ theorem pairCycleCF_def (d : ℕ) (γ : ℝ) (w : ℕ → ℝ) (π : ℕ → ℝ
 /-- The shape of the displayed trees of `Ω`: its size, and the edges at the top node. -/
 private theorem cycle_shape :
     (Ω.top = N → Ω.size = Ω.side₁.nodes.length + Ω.side₂.nodes.length + 1 ∧
-      ncTopLen Ω.side₁ + ncTopLen Ω.side₂ = Ω.edgeLen Ω.side₁.nodes.length) ∧
+      Side.topLen Ω.side₁ + Side.topLen Ω.side₂ = Ω.edgeLen Ω.side₁.nodes.length) ∧
     (Ω.top ≠ N → Ω.size = Ω.side₁.nodes.length + Ω.side₂.nodes.length + 2 ∧
-      ncTopLen Ω.side₁ = Ω.edgeLen Ω.side₁.nodes.length ∧
-      ncTopLen Ω.side₂ = Ω.edgeLen (Ω.side₁.nodes.length + 1)) := by
+      Side.topLen Ω.side₁ = Ω.edgeLen Ω.side₁.nodes.length ∧
+      Side.topLen Ω.side₂ = Ω.edgeLen (Ω.side₁.nodes.length + 1)) := by
   refine ⟨fun h => ⟨Net.Cycle.size_of_top_eq Ω h, ?_⟩, fun h => ⟨Net.Cycle.size_of_top_ne Ω h, ?_⟩⟩
-  · rw [nc_edgeLen_of_eq_p Ω h, ncE_p, ncE_p1]
-  · rw [nc_edgeLen_of_ne Ω h, nc_edgeLen_of_ne Ω h, ncE_p, ncE_p1]
+  · rw [Net.Cycle.edgeLen_length_side₁_of_top_eq Ω h, Net.Cycle.sideEdges_getD_length_side₁,
+      Net.Cycle.sideEdges_getD_length_side₁_add_one]
+  · rw [Net.Cycle.edgeLen_of_top_ne Ω h, Net.Cycle.edgeLen_of_top_ne Ω h,
+      Net.Cycle.sideEdges_getD_length_side₁, Net.Cycle.sideEdges_getD_length_side₁_add_one]
     exact ⟨rfl, rfl⟩
 
 /-- A set of two of the lineages, in increasing order. -/
@@ -567,7 +571,7 @@ theorem sum_top_eq_pairCycleCF (hN : N.leaves.Nodup) (x : Fin 4 → X) (pos : Fi
       exact pendDist_of_le_one Ω x pos hM hT h1
   -- the expected score, an affine function of the inputs
   set Φ : (ℕ → Forest → ℝ) → ℝ := fun ν => ∑ G, forestUnion
-    (cycleTop Ω.γ d p q Ω.edgeLen (ncTopLen Ω.side₁) (ncTopLen Ω.side₂) ν) (Pi.single R 1) G *
+    (cycleTop Ω.γ d p q Ω.edgeLen (Side.topLen Ω.side₁) (Side.topLen Ω.side₂) ν) (Pi.single R 1) G *
       quartetScore G with hΦdef
   have hΦ : ∀ ν h c X Y, Φ (Function.update ν h (c • X + (1 - c) • Y)) =
       c * Φ (Function.update ν h X) + (1 - c) * Φ (Function.update ν h Y) := by
@@ -620,9 +624,9 @@ theorem sum_top_eq_pairCycleCF (hN : N.leaves.Nodup) (x : Fin 4 → X) (pos : Fi
       (fun i hi => (hread i).2 (hMread i hi))
     · split_ifs with hh
       · obtain ⟨l, l', hlt, hl⟩ := exists_lt_of_card_eq_two (mem_filter.1 (hMQ hh)).2
-        have hP : posForest pos h = na_sing {l, l'} := by unfold posForest; rw [← hl]
+        have hP : posForest pos h = singletonsOf {l, l'} := by unfold posForest; rw [← hl]
         rw [hP, hl]
-        exact (na_merged_good hlt.ne).1
+        exact (isGoodForest_insert_pair hlt.ne).1
       · exact isGoodForest_singletons _
     · rw [hlin, hlin]
       exact hdis h h' hne
@@ -687,12 +691,12 @@ theorem sum_top_eq_pairCycleCF (hN : N.leaves.Nodup) (x : Fin 4 → X) (pos : Fi
           exact absurd hl'.symm hh
         · rwa [ite_eq_right h'] at hl'
     rcases hsize with ⟨ht, h'⟩ | ⟨ht, h'⟩
-    · have := top_score d p q false (by simp; exact h') Ω.edgeLen (ncTopLen Ω.side₁)
-        (ncTopLen Ω.side₂) (by simp; exact (hsh1 ht).2) (posSplit d pos A) hle htwo'
+    · have := top_score d p q false (by simp; exact h') Ω.edgeLen (Side.topLen Ω.side₁)
+        (Side.topLen Ω.side₂) (by simp; exact (hsh1 ht).2) (posSplit d pos A) hle htwo'
       rw [hR, ite_eq_left ht]
       simpa using this
-    · have := top_score d p q true (by simp; exact h') Ω.edgeLen (ncTopLen Ω.side₁)
-        (ncTopLen Ω.side₂) (by simp; exact (hsh2 ht).2) (posSplit d pos A) hle htwo'
+    · have := top_score d p q true (by simp; exact h') Ω.edgeLen (Side.topLen Ω.side₁)
+        (Side.topLen Ω.side₂) (by simp; exact (hsh2 ht).2) (posSplit d pos A) hle htwo'
       rw [hR, ite_eq_right ht]
       simp only [ite_true] at this
       rw [posForest_posSplit A (by omega) (by omega)] at this

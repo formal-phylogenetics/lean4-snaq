@@ -1,6 +1,7 @@
 module
 
 public import Snaq.External.AllmanDegnanRhodes2011.Score
+public import Phylogenetics.NMSC.Level1.Cycle
 
 /-! # Computing the forest of gene lineages at a node
 
@@ -9,7 +10,7 @@ sampled lineages at a node of a network term, as a combination of point masses
 `Pi.single F 1`: a leaf holds its sampled lineages; a forest of at most one root does not change
 along an edge; two roots stay apart along an edge of length `t` with probability `e^{-t}`;
 independent forests form their union at a node; at a hybrid node the roots of the arriving forest
-take the two hybrid edges independently. Together with `quartetCF_eq_escore`, they compute a
+take the two hybrid edges independently. Together with `quartetCF_eq_escore'`, they compute a
 quartet CF as the expected score of a forest of the four lineages. The tactic `cf_prove` runs the
 whole computation for an explicit network term. -/
 
@@ -24,38 +25,13 @@ universe u
 /-- A forest of the four sampled lineages `0, 1, 2, 3`. -/
 abbrev Forest4 := Finset (Finset (Fin 4))
 
-/-- A network is one of its own subnetworks. -/
-theorem self_mem_subnets {X : Type u} : (N : Net X) → N ∈ N.subnets
-  | .leaf _ => by simp [Net.subnets]
-  | .tree _ _ _ _ => by simp [Net.subnets]
-  | .cycle _ _ _ _ _ => by simp [Net.subnets]
 
-/-! ### The expected score -/
-
-theorem escore_add (μ ν : Forest4 → ℝ) : escore (μ + ν) = escore μ + escore ν := by
-  simp only [escore, Pi.add_apply, add_mul, Finset.sum_add_distrib]
-
-theorem escore_smul (c : ℝ) (μ : Forest4 → ℝ) : escore (c • μ) = c * escore μ := by
-  simp only [escore, Pi.smul_apply, smul_eq_mul, mul_assoc, Finset.mul_sum]
-
-theorem escore_single (F : Forest4) : escore (Pi.single F 1) = quartetScore F := by
-  unfold escore
-  rw [Finset.sum_eq_single F (fun G _ hG => by rw [Pi.single_eq_of_ne hG, zero_mul])
-    (fun h => absurd (mem_univ F) h), Pi.single_eq_same, one_mul]
 
 /-! ### Forest unions are bilinear -/
 
 section Union
 
 variable {L : Type*} [Fintype L] [DecidableEq L]
-
-theorem forestUnion_add_right' (μ ν ν' : Finset (Finset L) → ℝ) :
-    forestUnion μ (ν + ν') = forestUnion μ ν + forestUnion μ ν' := by
-  rw [forestUnion_comm, forestUnion_add_left, forestUnion_comm ν, forestUnion_comm ν']
-
-theorem forestUnion_smul_right' (c : ℝ) (μ ν : Finset (Finset L) → ℝ) :
-    forestUnion μ (c • ν) = c • forestUnion μ ν := by
-  rw [forestUnion_comm, forestUnion_smul_left, forestUnion_comm ν]
 
 theorem forestUnion_zero_left (ν : Finset (Finset L) → ℝ) : forestUnion 0 ν = 0 := by
   ext G
@@ -407,11 +383,11 @@ private theorem chain_nice (seen : Finset (Fin 4)) :
 
 /-- The expected score of a chain started by a good forest of at least three lineages is the score
 of that forest. -/
-theorem escore_chainOf (F : Forest4) (l : List Step) (hF : IsGoodForest F)
+theorem expectedScore_chainOf (F : Forest4) (l : List Step) (hF : IsGoodForest F)
     (h3 : 3 ≤ #(lineages F)) (hl : ChainOK (lineages F) l) :
-    escore (chainOf F l) = quartetScore F := by
+    expectedScore (chainOf F l) = quartetScore F := by
   obtain ⟨S, hS, hd⟩ := chain_nice (lineages F) l hl
-  unfold escore chainOf
+  unfold expectedScore chainOf
   simp only [single_one_vecMul]
   exact hS.score hF hd.symm h3
 
@@ -449,13 +425,13 @@ macro "cf_compute" : tactic => `(tactic|
       | (simp only [chainOK_nil, chainOK_edge, chainOK_union, and_true]; decide)) only
     [forestDist_tree, forestDist_leaf, forestDist_cycle, sideForestDist_node, sideForestDist_hyb,
     sampledAt_vec, Matrix.add_vecMul, Matrix.smul_vecMul, forestUnion_add_left,
-    forestUnion_add_right', forestUnion_smul_left, forestUnion_smul_right',
+    forestUnion_add_right, forestUnion_smul_left, forestUnion_smul_right,
     forestUnion_single_single, single_kT_of_le_one, single_kT_of_two, single_kT_of_three,
     chainOf_kT, forestUnion_chainOf_single, forestUnion_single_chainOf, cycleStep_add,
-    cycleStep_smul, cycleStep_single, hybStep_of_one, hybStep_pair, hybStep_empty, escore_add,
-    escore_smul, escore_single, escore_chainOf, List.nil_append, List.cons_append, ite_true,
-    ite_false, Finset.singleton_union, Finset.insert_union, Finset.union_empty,
-    Finset.empty_union])
+    cycleStep_smul, cycleStep_single, hybStep_of_one, hybStep_pair, hybStep_empty,
+    expectedScore_add, expectedScore_smul, expectedScore_single, expectedScore_chainOf,
+    List.nil_append, List.cons_append, ite_true, ite_false, Finset.singleton_union,
+    Finset.insert_union, Finset.union_empty, Finset.empty_union])
 
 /-- Evaluates the scores of explicit forests. -/
 macro "cf_scores" : tactic => `(tactic|
@@ -474,7 +450,7 @@ distinct leaves, by `quartetCF_eq_escore'` at the root of `N`, `cf_compute`, `cf
 `cf_algebra`. -/
 macro "cf_prove" : tactic => `(tactic|
   (rw [quartetCF_eq_escore' _ (by simp [Phylogenetics.Net.leaves, Phylogenetics.Side.leaves]) _
-      (self_mem_subnets _) _ _ _ _
+      (Net.self_mem_subnets _) _ _ _ _
       (by intro l; fin_cases l <;>
         simp [Phylogenetics.Net.taxa, Phylogenetics.Net.leaves, Phylogenetics.Side.leaves])
       (by simp [Phylogenetics.Net.taxa, Phylogenetics.Net.leaves, Phylogenetics.Side.leaves]

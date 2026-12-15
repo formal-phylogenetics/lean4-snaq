@@ -1,6 +1,7 @@
 module
 
 public import Snaq.Components.Root
+public import Phylogenetics.NMSC.Level1.MetricCycle.Basic
 
 /-! # The quartet CFs of a cycle in closed form
 
@@ -31,25 +32,6 @@ namespace Snaq
 open Phylogenetics Finset Real
 
 /-! ### The path -/
-
-/-- The path between a position and itself has length `0`. -/
-theorem pathLen_self (w : ℕ → ℝ) (a : ℕ) : pathLen w a a = 0 := by
-  simp [pathLen]
-
-/-- The path between consecutive positions is one edge. -/
-theorem pathLen_succ (w : ℕ → ℝ) (a : ℕ) : pathLen w a (a + 1) = w a := by
-  simp [pathLen]
-
-/-- Paths add up. -/
-theorem pathLen_trans (w : ℕ → ℝ) {a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c) :
-    pathLen w a c = pathLen w a b + pathLen w b c := by
-  unfold pathLen
-  rw [Finset.sum_Ico_consecutive _ hab hbc]
-
-/-- `P(a, c) = P(a, b) P(b, c)`. -/
-theorem exp_pathLen_trans (w : ℕ → ℝ) {a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c) :
-    exp (-pathLen w a c) = exp (-pathLen w a b) * exp (-pathLen w b c) := by
-  rw [pathLen_trans w hab hbc, neg_add, exp_add]
 
 /-- `P(a, a + 1) = x_a`. -/
 theorem exp_pathLen_succ (w : ℕ → ℝ) (a : ℕ) : exp (-pathLen w a (a + 1)) = exp (-w a) := by

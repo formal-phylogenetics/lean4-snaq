@@ -1,7 +1,6 @@
 module
 
 public import Phylogenetics.NMSC.Level1.Arms
-import all Phylogenetics.NMSC.Level1.Arms
 
 /-! # The displayed tree of a cycle, with up to two lineages per position
 
@@ -73,11 +72,11 @@ theorem forestUnion_single_single_right {L : Type*} [Fintype L] [DecidableEq L]
 
 /-- The arm reads the lengths of its edges below its top only. -/
 private theorem na_arm_congr (f : Fin 4 → ℕ) {e e' : ℕ → ℝ} {n : ℕ} (h : ∀ m < n, e m = e' m) :
-    na_arm f e n = na_arm f e' n := by
+    armByHeight f e n = armByHeight f e' n := by
   induction n with
   | zero => rfl
   | succ n ih =>
-    show forestUnion (na_arm f e n) _ ᵥ* _ = forestUnion (na_arm f e' n) _ ᵥ* _
+    show forestUnion (armByHeight f e n) _ ᵥ* _ = forestUnion (armByHeight f e' n) _ ᵥ* _
     rw [ih fun m hm => h m (by omega), h n (by omega)]
 
 /-- The lineages of the nodes `2h` and `2h + 1` of the doubled arm are those of the node `h`. -/
@@ -96,15 +95,16 @@ theorem posForest_double (f : Fin 4 → ℕ) (c : Fin 4 → ℕ) (hc : ∀ l, c 
 an edge of length `0`; each lineage of `h` enters at one of them. -/
 private theorem na_arm_double (f c : Fin 4 → ℕ) (hc : ∀ l, c l ≤ 1) (e e' : ℕ → ℝ) (n : ℕ)
     (he : ∀ h < n, e' (2 * h) = 0 ∧ e' (2 * h + 1) = e h) :
-    na_arm (fun l => 2 * f l + c l) e' (2 * n) = na_arm f e n := by
+    armByHeight (fun l => 2 * f l + c l) e' (2 * n) = armByHeight f e n := by
   induction n with
   | zero => rfl
   | succ n ih =>
     obtain ⟨h0, h1⟩ := he n (by omega)
     rw [show 2 * (n + 1) = 2 * n + 1 + 1 by ring]
-    show forestUnion (forestUnion (na_arm _ e' (2 * n)) _ ᵥ* kingmanTransition (e' (2 * n))) _ ᵥ*
-      kingmanTransition (e' (2 * n + 1)) = forestUnion (na_arm f e n) _ ᵥ* _
-    rw [ih fun h hh => he h (by omega), h0, h1, na_kingmanTransition_zero, vecMul_one,
+    show forestUnion (forestUnion (armByHeight _ e' (2 * n)) _ ᵥ*
+        kingmanTransition (e' (2 * n))) _ ᵥ*
+      kingmanTransition (e' (2 * n + 1)) = forestUnion (armByHeight f e n) _ ᵥ* _
+    rw [ih fun h hh => he h (by omega), h0, h1, kingmanTransition_zero, vecMul_one,
       forestUnion_single_single_right, posForest_double f c hc]
 
 /-- The doubled path: the edge `2h` has length `0`, the edge `2h + 1` the length of the edge
@@ -125,11 +125,11 @@ theorem dbl_odd (W : ℕ → ℝ) (h : ℕ) : dbl W (2 * h + 1) = W h := by
 /-- The left arm of the doubled path. -/
 theorem leftArm_double (p : ℕ) (W : ℕ → ℝ) (tL : ℝ) (pos c : Fin 4 → ℕ) (hc : ∀ l, c l ≤ 1) :
     leftArm (2 * p + 1) (dbl W) tL (fun l => 2 * pos l + c l) = leftArm p W tL pos := by
-  rw [na_leftArm_eq, na_leftArm_eq, show 2 * p + 1 + 1 = 2 * (p + 1) by ring]
+  rw [leftArm_eq_armByHeight, leftArm_eq_armByHeight, show 2 * p + 1 + 1 = 2 * (p + 1) by ring]
   refine na_arm_double pos c hc _ _ _ fun h hh => ⟨?_, ?_⟩
-  · simp only [na_eL]
+  · simp only [leftArmLength]
     rw [ite_eq_right (by omega), dbl_even]
-  · simp only [na_eL, dbl_odd]
+  · simp only [leftArmLength, dbl_odd]
     by_cases hp : h = p
     · rw [ite_eq_left (by omega), ite_eq_left hp]
     · rw [ite_eq_right (by omega), ite_eq_right hp]
@@ -139,8 +139,9 @@ theorem rightArm_double (d q : ℕ) (hqd : q < d) (W : ℕ → ℝ) (tR : ℝ) (
     (hc : ∀ l, c l ≤ 1) (hle : ∀ l, pos l ≤ d) :
     rightArm (2 * d + 1) (2 * q + 1) (dbl W) tR (fun l => 2 * pos l + c l) =
       rightArm d q W tR pos := by
-  rw [na_rightArm_eq (dbl W) tR (fun l => by have := hle l; have := hc l; omega) (by omega),
-    na_rightArm_eq W tR hle hqd]
+  rw [rightArm_eq_armByHeight (dbl W) tR (fun l => by have := hle l; have := hc l; omega)
+      (by omega),
+    rightArm_eq_armByHeight W tR hle hqd]
   have hf : (fun l => 2 * d + 1 - (2 * pos l + c l)) =
       fun l => 2 * (d - pos l) + (1 - c l) := by
     funext l
@@ -150,9 +151,9 @@ theorem rightArm_double (d q : ℕ) (hqd : q < d) (W : ℕ → ℝ) (tR : ℝ) (
   rw [hf, show 2 * q + 1 + 1 = 2 * (q + 1) by ring]
   refine na_arm_double (fun l => d - pos l) (fun l => 1 - c l) (fun l => by omega) _ _ _
     fun h hh => ⟨?_, ?_⟩
-  · simp only [na_eR]
+  · simp only [rightArmLength]
     rw [ite_eq_right (by omega), show 2 * d + 1 - 2 * h - 1 = 2 * (d - h) by omega, dbl_even]
-  · simp only [na_eR]
+  · simp only [rightArmLength]
     by_cases hq : h = q
     · rw [ite_eq_left (by omega), ite_eq_left hq]
     · rw [ite_eq_right (by omega), ite_eq_right hq,
@@ -261,12 +262,12 @@ edge of length `0` above it. -/
 theorem leftArm_succ (p : ℕ) (W : ℕ → ℝ) (tL : ℝ) (htL : tL = W p) (pos : Fin 4 → ℕ) :
     leftArm (p + 1) W 0 pos =
       forestUnion (leftArm p W tL pos) (Pi.single (posForest pos (p + 1)) 1) := by
-  rw [na_leftArm_eq, na_leftArm_eq]
-  show forestUnion (na_arm pos (na_eL (p + 1) W 0) (p + 1)) _ ᵥ*
-      kingmanTransition (na_eL (p + 1) W 0 (p + 1)) = _
-  rw [show na_eL (p + 1) W 0 (p + 1) = 0 from ite_eq_left rfl, na_kingmanTransition_zero,
+  rw [leftArm_eq_armByHeight, leftArm_eq_armByHeight]
+  show forestUnion (armByHeight pos (leftArmLength (p + 1) W 0) (p + 1)) _ ᵥ*
+      kingmanTransition (leftArmLength (p + 1) W 0 (p + 1)) = _
+  rw [show leftArmLength (p + 1) W 0 (p + 1) = 0 from ite_eq_left rfl, kingmanTransition_zero,
     vecMul_one, na_arm_congr pos fun m hm => ?_]
-  simp only [na_eL]
+  simp only [leftArmLength]
   rw [ite_eq_right (by omega)]
   by_cases hm' : m = p
   · rw [ite_eq_left hm', hm', htL]

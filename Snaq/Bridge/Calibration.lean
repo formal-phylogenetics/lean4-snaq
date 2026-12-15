@@ -2,7 +2,7 @@ module
 
 public import Snaq.Components.Root
 public import Snaq.Quartets.QuartetTree
-import all Phylogenetics.NMSC.Level1.Context
+import Phylogenetics.NMSC.Level1.Context
 
 /-! # The separation of two taxa of the component of the root, for a cherry
 
@@ -55,7 +55,7 @@ theorem rootPairSep_cherry (p p' b c : ℝ) (C : PNet X) {a a' : X}
   have hctx : K.forestDistOf (rootInput a a') =
       (quartetTree .internal b (b + c) ![p, p', 0, 0]).toPhylo.forestDist ![0, 1, 2, 3] := by
     rw [← hbind, Phylogenetics.Net.forestDist_eq, Phylogenetics.Net.forestDistOf_bind]
-    refine ns_net_congr K fun o ho => ?_
+    refine Net.forestDistOf_congr K fun o ho => ?_
     simp [hK, Phylogenetics.Net.leaves] at ho
     rw [rootInput_eq]
     rcases ho with rfl | rfl | rfl

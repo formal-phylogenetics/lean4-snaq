@@ -2,7 +2,7 @@ module
 
 public import Snaq.Identifiability.Defs
 public import Snaq.Components.Cover
-import all Phylogenetics.NMSC.Level1.Cycle
+import Phylogenetics.NMSC.Level1.Cycle
 
 /-! # The semi-directed 4-taxon networks with one hybridization (main text, "Quartet CF for a
 4-taxon network under ILS")
@@ -33,7 +33,7 @@ theorem sum_card_component {X : Type*} [DecidableEq X] {N : PNet X} (hN : N.leav
   have hcover : (range Ω.size).biUnion Ω.component = N.taxa := by
     ext y
     simp only [mem_biUnion, mem_range]
-    refine ⟨fun ⟨i, _, hy⟩ => nc_component_subset Ω i hy, fun hy => ?_⟩
+    refine ⟨fun ⟨i, _, hy⟩ => Net.Cycle.component_subset Ω i hy, fun hy => ?_⟩
     obtain ⟨i, hi, hy⟩ := exists_mem_component Ω hy
     exact ⟨i, hi, hy⟩
   rw [← hcover, card_biUnion fun i _ j _ hij => Net.Cycle.component_disjoint Ω hN hij]

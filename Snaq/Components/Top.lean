@@ -1,8 +1,8 @@
 module
 
 public import Snaq.Components.Arms
-import all Phylogenetics.NMSC.Level1.Process
-import all Phylogenetics.NMSC.Level1.Arms
+import Phylogenetics.NMSC.Level1.Process
+import Phylogenetics.NMSC.Level1.Arms
 
 /-! # The forest at the top node of a cycle, with general inputs
 
@@ -53,18 +53,6 @@ theorem armG_congr (μ₀ : Forest → ℝ) (t₀ : ℝ) (n : ℕ) {g g' : ℕ �
   congr 1
   exact List.map_congr_left fun i hi => by rw [h i (List.mem_range.1 hi)]
 
-/-- The union of independent forests is additive in its second argument. -/
-theorem forestUnion_add_right {L : Type*} [Fintype L] [DecidableEq L]
-    (μ ν ν' : Finset (Finset L) → ℝ) :
-    forestUnion μ (ν + ν') = forestUnion μ ν + forestUnion μ ν' := by
-  rw [forestUnion_comm, forestUnion_add_left, forestUnion_comm ν, forestUnion_comm ν']
-
-/-- The union of independent forests is homogeneous in its second argument. -/
-theorem forestUnion_smul_right {L : Type*} [Fintype L] [DecidableEq L] (c : ℝ)
-    (μ ν : Finset (Finset L) → ℝ) :
-    forestUnion μ (c • ν) = c • forestUnion μ ν := by
-  rw [forestUnion_comm, forestUnion_smul_left, forestUnion_comm ν]
-
 /-- An arm is linear in the forest entering at its bottom. -/
 theorem armG_linear (c c' : ℝ) (μ μ' : Forest → ℝ) (t₀ : ℝ) (n : ℕ) (g : ℕ → Forest → ℝ)
     (t : ℕ → ℝ) :
@@ -103,18 +91,18 @@ theorem lineages_biUnion {ι : Type*} [DecidableEq ι] (s : Finset ι) (B : ι �
   rw [sup_biUnion]
 
 /-- The support of an arm, with good forests on disjoint lineages at its nodes. -/
-private theorem armG_supp {μ₀ : Forest → ℝ} {B₀ : Forest} (hμ : np_GoodSupp μ₀ B₀) (t₀ : ℝ)
-    (n : ℕ) (g : ℕ → Forest → ℝ) (Bg : ℕ → Forest) (hg : ∀ i < n, np_GoodSupp (g i) (Bg i))
+private theorem armG_supp {μ₀ : Forest → ℝ} {B₀ : Forest} (hμ : GoodSupport μ₀ B₀) (t₀ : ℝ)
+    (n : ℕ) (g : ℕ → Forest → ℝ) (Bg : ℕ → Forest) (hg : ∀ i < n, GoodSupport (g i) (Bg i))
     (hd0 : ∀ i < n, Disjoint (lineages B₀) (lineages (Bg i)))
     (hd : ∀ i < n, ∀ j < n, i ≠ j → Disjoint (lineages (Bg i)) (lineages (Bg j))) (t : ℕ → ℝ) :
-    np_GoodSupp (armG μ₀ t₀ n g t) (B₀ ∪ (range n).biUnion Bg) := by
+    GoodSupport (armG μ₀ t₀ n g t) (B₀ ∪ (range n).biUnion Bg) := by
   induction n with
   | zero =>
     rw [range_zero, biUnion_empty, union_empty, armG_zero]
-    exact np_goodSupp_vecMul hμ t₀
+    exact goodSupport_vecMul hμ t₀
   | succ n ih =>
     rw [armG_succ, range_add_one, biUnion_insert, union_comm (Bg n), ← union_assoc]
-    refine np_goodSupp_vecMul (np_goodSupp_forestUnion (ih (fun i hi => hg i (by omega))
+    refine goodSupport_vecMul (goodSupport_forestUnion (ih (fun i hi => hg i (by omega))
       (fun i hi => hd0 i (by omega)) fun i hi j hj => hd i (by omega) j (by omega))
       (hg n (by omega)) ?_) (t n)
     rw [lineages_union, lineages_biUnion, disjoint_union_left, Finset.disjoint_sup_left]
@@ -122,23 +110,23 @@ private theorem armG_supp {μ₀ : Forest → ℝ} {B₀ : Forest} (hμ : np_Goo
       (by simp at hi; omega)⟩
 
 /-- The total mass of an arm. -/
-private theorem armG_sum {μ₀ : Forest → ℝ} {B₀ : Forest} (hμ : np_GoodSupp μ₀ B₀)
+private theorem armG_sum {μ₀ : Forest → ℝ} {B₀ : Forest} (hμ : GoodSupport μ₀ B₀)
     (hμ1 : ∑ F, μ₀ F = 1) (t₀ : ℝ) (n : ℕ) (g : ℕ → Forest → ℝ) (Bg : ℕ → Forest)
-    (hg : ∀ i < n, np_GoodSupp (g i) (Bg i)) (hg1 : ∀ i < n, ∑ F, g i F = 1)
+    (hg : ∀ i < n, GoodSupport (g i) (Bg i)) (hg1 : ∀ i < n, ∑ F, g i F = 1)
     (hd0 : ∀ i < n, Disjoint (lineages B₀) (lineages (Bg i)))
     (hd : ∀ i < n, ∀ j < n, i ≠ j → Disjoint (lineages (Bg i)) (lineages (Bg j))) (t : ℕ → ℝ) :
     ∑ F, armG μ₀ t₀ n g t F = 1 := by
   induction n with
   | zero =>
-    rw [armG_zero, np_sum_vecMul (fun H hH => (hμ H hH).1.1), hμ1]
+    rw [armG_zero, sum_vecMul_kingmanTransition (fun H hH => (hμ H hH).1.1), hμ1]
   | succ n ih =>
     have hs := armG_supp hμ t₀ n g Bg (fun i hi => hg i (by omega)) (fun i hi => hd0 i (by omega))
       (fun i hi j hj => hd i (by omega) j (by omega)) t
-    have hU := np_goodSupp_forestUnion hs (hg n (by omega)) (by
+    have hU := goodSupport_forestUnion hs (hg n (by omega)) (by
       rw [lineages_union, lineages_biUnion, disjoint_union_left, Finset.disjoint_sup_left]
       exact ⟨hd0 n (by omega), fun i hi => hd i (by simp at hi; omega) n (by omega)
         (by simp at hi; omega)⟩)
-    rw [armG_succ, np_sum_vecMul (fun H hH => (hU H hH).1.1), np_sum_forestUnion,
+    rw [armG_succ, sum_vecMul_kingmanTransition (fun H hH => (hU H hH).1.1), sum_forestUnion,
       ih (fun i hi => hg i (by omega)) (fun i hi => hg1 i (by omega))
         (fun i hi => hd0 i (by omega)) (fun i hi j hj => hd i (by omega) j (by omega)),
       hg1 n (by omega), one_mul]
@@ -279,18 +267,18 @@ def readForest (d p q : ℕ) (B : ℕ → Forest) : Forest :=
 /-- The support of `cycleTop`, with good forests on disjoint lineages at the positions. -/
 private theorem cycleTop_supp (γ : ℝ) (d p q : ℕ) (W : ℕ → ℝ) (tL tR : ℝ)
     (ν : ℕ → Forest → ℝ) (B : ℕ → Forest) (hpq : p + 1 ≤ d - q) (hqd : q < d)
-    (hν : ∀ h, np_GoodSupp (ν h) (B h))
+    (hν : ∀ h, GoodSupport (ν h) (B h))
     (hB : ∀ h h', h ≠ h' → Disjoint (lineages (B h)) (lineages (B h'))) :
-    np_GoodSupp (cycleTop γ d p q W tL tR ν) (readForest d p q B) := by
+    GoodSupport (cycleTop γ d p q W tL tR ν) (readForest d p q B) := by
   unfold cycleTop readForest
-  refine np_goodSupp_cycle (K₁ := fun F => armL p W tL (Pi.single F 1) ν)
+  refine goodSupport_cycle (K₁ := fun F => armL p W tL (Pi.single F 1) ν)
     (K₂ := fun F => armR d q W tR (Pi.single F 1) ν) (hν 0) (fun F hF hFd => ?_)
     (fun F hF hFd => ?_) ?_ ?_ ?_
   · rw [lineages_biUnion, Finset.disjoint_sup_right] at hFd
-    exact armG_supp (np_goodSupp_single hF) _ p _ (fun i => B (i + 1)) (fun i _ => hν (i + 1))
+    exact armG_supp (goodSupport_single hF) _ p _ (fun i => B (i + 1)) (fun i _ => hν (i + 1))
       (fun i hi => hFd (mem_range.2 hi)) (fun i _ j _ hij => hB _ _ (by omega)) _
   · rw [lineages_biUnion, Finset.disjoint_sup_right] at hFd
-    exact armG_supp (np_goodSupp_single hF) _ q _ (fun i => B (d - (i + 1)))
+    exact armG_supp (goodSupport_single hF) _ q _ (fun i => B (d - (i + 1)))
       (fun i _ => hν (d - (i + 1))) (fun i hi => hFd (mem_range.2 hi))
       (fun i hi j hj hij => hB _ _ (by omega)) _
   · rw [lineages_biUnion, Finset.disjoint_sup_right]
@@ -305,7 +293,7 @@ private theorem cycleTop_supp (γ : ℝ) (d p q : ℕ) (W : ℕ → ℝ) (tL tR 
 /-- The total mass of `cycleTop`, with probability distributions at the positions. -/
 private theorem cycleTop_sum (γ : ℝ) (d p q : ℕ) (W : ℕ → ℝ) (tL tR : ℝ)
     (ν : ℕ → Forest → ℝ) (B : ℕ → Forest) (hqd : q < d)
-    (hν : ∀ h, np_GoodSupp (ν h) (B h)) (hν1 : ∀ h, ∑ F, ν h F = 1)
+    (hν : ∀ h, GoodSupport (ν h) (B h)) (hν1 : ∀ h, ∑ F, ν h F = 1)
     (hB : ∀ h h', h ≠ h' → Disjoint (lineages (B h)) (lineages (B h'))) :
     ∑ G, cycleTop γ d p q W tL tR ν G = 1 := by
   unfold cycleTop
@@ -317,22 +305,22 @@ private theorem cycleTop_sum (γ : ℝ) (d p q : ℕ) (W : ℕ → ℝ) (tL tR :
   obtain ⟨f1, -, f3⟩ := hν 0 F hF
   have hsub : ∀ A, Disjoint (lineages (forestBelow F A)) (lineages (B 0)) → ∀ h, h ≠ 0 →
       Disjoint (lineages (forestBelow F A)) (lineages (B h)) := fun A _ h hh =>
-    (hB 0 h (Ne.symm hh)).mono_left (f3 ▸ np_lineages_forestBelow_subset F A)
+    (hB 0 h (Ne.symm hh)).mono_left (f3 ▸ lineages_forestBelow_subset F A)
   have hw : ∑ A ∈ (roots F).powerset, ∑ G, γ ^ #A * (1 - γ) ^ #(roots F \ A) *
       forestUnion (armL p W tL (Pi.single (forestBelow F A) 1) ν)
         (armR d q W tR (Pi.single (forestBelow F (roots F \ A)) 1) ν) G = 1 := by
-    refine (Finset.sum_congr rfl fun A hA => ?_).trans (np_sum_powerset_weights γ (roots F))
-    rw [← Finset.mul_sum, np_sum_forestUnion]
+    refine (Finset.sum_congr rfl fun A hA => ?_).trans (sum_powerset_pow_mul_pow_sdiff γ (roots F))
+    rw [← Finset.mul_sum, sum_forestUnion]
     unfold armL armR
-    rw [armG_sum (np_goodSupp_single (isGoodForest_forestBelow f1)) (by simp) _ p _
+    rw [armG_sum (goodSupport_single (isGoodForest_forestBelow f1)) (by simp) _ p _
         (fun i => B (i + 1)) (fun i _ => hν (i + 1)) (fun i _ => hν1 (i + 1))
         (fun i _ => (hB 0 (i + 1) (by omega)).mono_left
-          (f3 ▸ np_lineages_forestBelow_subset F A))
+          (f3 ▸ lineages_forestBelow_subset F A))
         (fun i _ j _ hij => hB _ _ (by omega)) _,
-      armG_sum (np_goodSupp_single (isGoodForest_forestBelow f1)) (by simp) _ q _
+      armG_sum (goodSupport_single (isGoodForest_forestBelow f1)) (by simp) _ q _
         (fun i => B (d - (i + 1))) (fun i _ => hν (d - (i + 1))) (fun i _ => hν1 (d - (i + 1)))
         (fun i _ => (hB 0 (d - (i + 1)) (by omega)).mono_left
-          (f3 ▸ np_lineages_forestBelow_subset F _))
+          (f3 ▸ lineages_forestBelow_subset F _))
         (fun i hi j hj hij => hB _ _ (by omega)) _, mul_one, mul_one]
   rw [Finset.sum_comm, hw, mul_one]
 
@@ -388,8 +376,8 @@ theorem sum_cycleTop_clusters (γ : ℝ) (d p q : ℕ) (W : ℕ → ℝ) (tL tR 
     (hMr : ∀ i ∈ M, i = 0 ∨ (1 ≤ i ∧ i ≤ p) ∨ (d - q ≤ i ∧ i < d)) :
     ∑ G, forestUnion (cycleTop γ d p q W tL tR fun h => Pi.single (B h) 1) (Pi.single R 1) G *
         quartetScore G = if ∃ i ∈ M, C i = {0, 1} ∨ C i = {2, 3} then 1 else 0 := by
-  have hsupp := cycleTop_supp γ d p q W tL tR _ B hpq hqd (fun h => np_goodSupp_single (hB h)) hBd
-  have hsum := cycleTop_sum γ d p q W tL tR _ B hqd (fun h => np_goodSupp_single (hB h))
+  have hsupp := cycleTop_supp γ d p q W tL tR _ B hpq hqd (fun h => goodSupport_single (hB h)) hBd
+  have hsum := cycleTop_sum γ d p q W tL tR _ B hqd (fun h => goodSupport_single (hB h))
     (fun h => by simp) hBd
   rw [sum_forestUnion_single]
   calc ∑ F, cycleTop γ d p q W tL tR (fun h => Pi.single (B h) 1) F * quartetScore (F ∪ R) =
@@ -543,7 +531,7 @@ theorem cycleTop_posForest (γ : ℝ) (d p q : ℕ) (W : ℕ → ℝ) (tL tR : �
   ext G
   simp only [cycleTop]
   rw [Fintype.sum_eq_single (posForest pos 0) fun F hF => by rw [Pi.single_eq_of_ne hF, zero_mul],
-    Pi.single_eq_same, one_mul, hP0, na_roots_sing, powerset_image,
+    Pi.single_eq_same, one_mul, hP0, roots_singletonsOf, powerset_image,
     sum_image fun A _ B _ h => image_injective (fun a b e => singleton_injective e) h]
   simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
   refine Finset.sum_congr rfl fun A hA => ?_

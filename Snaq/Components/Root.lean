@@ -3,11 +3,12 @@ module
 public import Snaq.Components.Pendants
 public import Snaq.Components.Context
 public import Phylogenetics.NMSC.Level1.Consistency
-import all Phylogenetics.NMSC.Level1.Basic
-import all Phylogenetics.NMSC.Level1.Process
-import all Phylogenetics.NMSC.Level1.Symmetry
-import all Phylogenetics.NMSC.Level1.Context
-import all Phylogenetics.NMSC.Level1.Arms
+import Phylogenetics.NMSC.Level1.Basic
+import Phylogenetics.NMSC.Level1.Process
+import Phylogenetics.NMSC.Level1.Symmetry
+import Phylogenetics.NMSC.Level1.Context
+import Phylogenetics.NMSC.Level1.Arms
+import Phylogenetics.ForMathlib.Data.Fin.VecNotation
 
 /-! # Two taxa in the component of the root
 
@@ -74,7 +75,7 @@ theorem splitProb_relabel (τ : Equiv.Perm (Fin 4)) (S : Finset (Fin 4)) {μ μ'
   rw [← Equiv.sum_comp (relabelFamilyEquiv τ)]
   refine Finset.sum_congr rfl fun G _ => ?_
   simp only [relabelFamilyEquiv_apply, unroot_relabelFamily, mem_relabelFamily]
-  rw [np_vecMul_relabel τ h (kingmanAbsorption_relabelFamily τ) G]
+  rw [vecMul_relabelFamily τ h (kingmanAbsorption_relabelFamily τ) G]
 
 /-- On a complete good tree, the three splits of the four lineages have total score `1`. -/
 private theorem unroot_three {G : Forest} (hG : IsGoodForest G)
@@ -82,26 +83,27 @@ private theorem unroot_three {G : Forest} (hG : IsGoodForest G)
     (if ({0, 1} : Finset (Fin 4)) ∈ unroot G then (1 : ℝ) else 0) +
       (if ({0, 2} : Finset (Fin 4)) ∈ unroot G then 1 else 0) +
         (if ({0, 3} : Finset (Fin 4)) ∈ unroot G then 1 else 0) = 1 := by
-  obtain ⟨C, hC, hC2⟩ := np_exists_card_two hG huniv
+  obtain ⟨C, hC, hC2⟩ := IsGoodForest.exists_card_two hG huniv
   have key : ∀ A : Finset (Fin 4), #A = 2 →
-      (if A ∈ unroot G then (1 : ℝ) else 0) = ns_splitScore A G := by
+      (if A ∈ unroot G then (1 : ℝ) else 0) = splitScore A G := by
     intro A hA
     have hAu : A ≠ univ := fun h => by rw [h] at hA; simp at hA
     have hAcu : Aᶜ ≠ univ := fun h => by
       have h0 : A = ∅ := by rw [← compl_compl A, h, compl_univ]
       rw [h0] at hA
       simp at hA
-    rw [ns_splitScore_of_two hG.1 hC hC2 hA]
+    rw [splitScore_of_two hG.1 hC hC2 hA]
     have hmem : A ∈ unroot G ↔ A ∈ G ∨ Aᶜ ∈ G := by
       rw [mem_unroot]
       simp only [hAu, hAcu, ne_eq, not_false_eq_true, and_true]
     by_cases h : A ∈ G ∨ Aᶜ ∈ G
     · rw [ite_eq_left (hmem.2 h)]
       rcases h with h | h
-      · rcases ns_laminar_two A C hA hC2 (hG.1.2 A h C hC) with e | e
+      · rcases eq_or_eq_compl_of_card_eq_two A C hA hC2 (hG.1.2 A h C hC) with e | e
         · rw [ite_eq_left (Or.inl e)]
         · rw [ite_eq_left (Or.inr e)]
-      · rcases ns_laminar_two Aᶜ C (ns_card_compl_two hA) hC2 (hG.1.2 _ h C hC) with e | e
+      · rcases eq_or_eq_compl_of_card_eq_two Aᶜ C (card_compl_of_card_eq_two hA) hC2
+          (hG.1.2 _ h C hC) with e | e
         · rw [ite_eq_left (Or.inr (by rw [← e, compl_compl]))]
         · rw [ite_eq_left (Or.inl (compl_injective e))]
     · rw [ite_eq_right (mt hmem.1 h)]
@@ -110,7 +112,7 @@ private theorem unroot_three {G : Forest} (hG : IsGoodForest G)
       · exact Or.inl hC
       · exact Or.inr (by rwa [compl_compl])
   rw [key _ (by decide), key _ (by decide), key _ (by decide)]
-  exact ns_splitScore_sum hG.1
+  exact splitScore_sum hG.1
 
 /-- For a probability distribution on good forests of the four lineages, the three splits have
 total probability `1`. -/
@@ -256,18 +258,6 @@ theorem map_eq_iff_eq_map_symm (τ : Equiv.Perm (Fin 4)) (S T : Finset (Fin 4)) 
     rw [Finset.map_map]
     simp
 
-/-- Four distinct lineages, as a function of `Fin 4`. -/
-theorem injective_four {a b c e : Fin 4} (hab : a ≠ b) (hac : a ≠ c) (hae : a ≠ e) (hbc : b ≠ c)
-    (hbe : b ≠ e) (hce : c ≠ e) : Function.Injective ![a, b, c, e] := by
-  have := hab.symm
-  have := hac.symm
-  have := hae.symm
-  have := hbc.symm
-  have := hbe.symm
-  have := hce.symm
-  intro i j h
-  fin_cases i <;> fin_cases j <;> simp_all
-
 section RootInput
 
 variable {X : Type u} [DecidableEq X]
@@ -406,8 +396,9 @@ theorem quartetCF_eq_root_pair {X : Type u} [DecidableEq X] (N : PNet X) (hN : N
   set K := Net.punch C N with hKdef
   have hK : none ∈ K.leaves := Net.none_mem_leaves_punch C N hC
   have hNK : N = K.bind fun o => o.elim C Phylogenetics.Net.leaf := (Net.bind_punch C N).symm
-  obtain ⟨hKnd, hCnd, hKC⟩ := ns_context_nodup hN hK hNK
-  obtain ⟨Mat, hMat⟩ := ns_net_linear (sampledInput x) K (List.count_eq_one_of_mem hKnd hK)
+  obtain ⟨hKnd, hCnd, hKC⟩ := Net.context_nodup hN hK hNK
+  obtain ⟨Mat, hMat⟩ := Net.exists_forestDistOf_elim_eq_vecMul (sampledInput x) K
+    (List.count_eq_one_of_mem hKnd hK)
   have hMF : ∀ F, Mat F = K.forestDistOf fun o => Pi.single (o.elim F (sampledAt x)) 1 := by
     intro F
     funext G
@@ -451,7 +442,7 @@ theorem quartetCF_eq_root_pair {X : Type u} [DecidableEq X] (N : PNet X) (hN : N
       rw [hE, ← hin]
       exact mem_filter.2 ⟨mem_univ _, hl⟩
     · have hxl : x l ∈ N.leaves := by simpa [Net.taxa] using hxN l
-      rcases ns_context_cover hNK hxl with h | h
+      rcases Net.context_cover hNK hxl with h | h
       · exact absurd (by simpa [Net.taxa] using h) hl
       · refine ⟨some (x l), List.mem_toFinset.2 h, ?_⟩
         show l ∈ lineages (sampledAt x (x l))
@@ -476,11 +467,11 @@ theorem quartetCF_eq_root_pair {X : Type u} [DecidableEq X] (N : PNet X) (hN : N
   have hφm : splitProb {0, 1} (Mat (mergedF v v')) =
       if ({v, v'} : Finset (Fin 4)) = {0, 1} ∨ ({v, v'} : Finset (Fin 4)) = {2, 3} then 1
         else 0 := by
-    have hlinm : lineages (mergedF v v') = {v, v'} := (na_merged_good hvv.ne).2
+    have hlinm : lineages (mergedF v v') = {v, v'} := (isGoodForest_insert_pair hvv.ne).2
     have hgood : ∀ a ∈ K.leaves, IsGoodForest (a.elim (mergedF v v') (sampledAt x)) := by
       intro a _
       cases a with
-      | none => exact (na_merged_good hvv.ne).1
+      | none => exact (isGoodForest_insert_pair hvv.ne).1
       | some z => exact isGoodForest_singletons _
     rw [hMF]
     refine splitProb_coalesced (card_pair hvv.ne) (fun G hG => ?_)
@@ -490,7 +481,7 @@ theorem quartetCF_eq_root_pair {X : Type u} [DecidableEq X] (N : PNet X) (hN : N
     exact ⟨g1, g2 none hK (mem_insert_self _ _), g3.trans (hcover _ hlinm)⟩
   -- apart at the root of `C`: relabel to the input of `rootPairSep`
   have hinj : Function.Injective (![u, u', v, v'] : Fin 4 → Fin 4) :=
-    injective_four huu hvu.1.symm hvu.2.2.1.symm hvu.2.1.symm hvu.2.2.2.symm hvv.ne
+    Matrix.injective_vecFour huu hvu.1.symm hvu.2.2.1.symm hvu.2.1.symm hvu.2.2.2.symm hvv.ne
   set τ : Equiv.Perm (Fin 4) := Equiv.ofBijective _ (Finite.injective_iff_bijective.1 hinj)
     with hτdef
   have hτ0 : τ 0 = u := rfl
@@ -503,12 +494,12 @@ theorem quartetCF_eq_root_pair {X : Type u} [DecidableEq X] (N : PNet X) (hN : N
       univ := by
     have hxu : some (x u) ∈ K.leaves := by
       have h1 : x u ∈ N.leaves := by simpa [Net.taxa] using hxN u
-      rcases ns_context_cover hNK h1 with h | h
+      rcases Net.context_cover hNK h1 with h | h
       · exact absurd (by simpa [Net.taxa] using h) ((hout u).2 (Or.inl rfl))
       · exact h
     have hxu' : some (x u') ∈ K.leaves := by
       have h1 : x u' ∈ N.leaves := by simpa [Net.taxa] using hxN u'
-      rcases ns_context_cover hNK h1 with h | h
+      rcases Net.context_cover hNK h1 with h | h
       · exact absurd (by simpa [Net.taxa] using h) ((hout u').2 (Or.inr rfl))
       · exact h
     obtain ⟨m0, m1, m2, m3⟩ := mem_lineages_rootForest (x u) (x u') hxuu
@@ -536,15 +527,15 @@ theorem quartetCF_eq_root_pair {X : Type u} [DecidableEq X] (N : PNet X) (hN : N
       funext a H
       rw [hι]
       simp only
-      rw [ns_single_relabel, rootForest_swap]
+      rw [single_one_relabelFamily_symm_apply, rootForest_swap]
     rw [hstd, ← Net.forestDistOf_relabel (Equiv.swap 2 3) (rootInput (x u) (x u')) K H, hfix]
   have hrel : K.forestDistOf (fun o => Pi.single (o.elim (apartF v v') (sampledAt x)) 1) =
       K.forestDistOf fun a H => rootInput (x u) (x u') a (relabelFamily τ.symm H) := by
-    refine ns_net_congr K fun a ha => ?_
+    refine Net.forestDistOf_congr K fun a ha => ?_
     funext H
     rw [hι]
     simp only
-    rw [ns_single_relabel]
+    rw [single_one_relabelFamily_symm_apply]
     congr 2
     cases a with
     | none =>
@@ -609,15 +600,16 @@ theorem quartetCF_eq_root_pair {X : Type u} [DecidableEq X] (N : PNet X) (hN : N
   have hE' : ∑ F, forestUnion T (Pi.single (apartF u u') 1) F * quartetScore F =
       σ * (1 / 3) + (1 - σ) * (if ({v, v'} : Finset (Fin 4)) = {0, 1} ∨
         ({v, v'} : Finset (Fin 4)) = {2, 3} then 1 else 0) := by
-    rw [sum_forestUnion_single, hTpair, sum_two_point, na_score_sing fun D hD => ?_,
-      na_score_merged hvv.ne {u, u'}]
+    rw [sum_forestUnion_single, hTpair, sum_two_point,
+      quartetScore_of_forall_card_eq_one fun D hD => ?_,
+      quartetScore_insert_pair_union hvv.ne {u, u'}]
     · rfl
-    · rcases mem_union.1 hD with hD | hD <;> exact na_card_mem_sing hD
+    · rcases mem_union.1 hD with hD | hD <;> exact card_eq_one_of_mem_singletonsOf hD
   have hps : (if ({v, v'} : Finset (Fin 4)) = {0, 1} ∨ ({v, v'} : Finset (Fin 4)) = {2, 3}
       then (1 : ℝ) else 0) =
       if ({u, u'} : Finset (Fin 4)) = {0, 1} ∨ ({u, u'} : Finset (Fin 4)) = {2, 3} then 1
         else 0 := by
-    have := na_pairScore_compl {u, u'}
+    have := pairScore_compl {u, u'}
     rw [hvc] at this
     exact this
   -- the quartet CF

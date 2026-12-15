@@ -207,7 +207,7 @@ theorem injWeight_tree (hN : N.IsPhylogenetic)
     rw [hbot p, (hp p).2 rfl]
   rw [h1, one_mul]
   exact prod_fiberwise_of_maps_to (g := N.graph.target)
-    (fun e _ => mem_erase.2 ⟨target_ne_root hN e, mem_univ _⟩) _
+    (fun e _ => mem_erase.2 ⟨hN.target_ne_root e, mem_univ _⟩) _
 
 end History
 

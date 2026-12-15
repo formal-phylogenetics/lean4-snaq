@@ -1,12 +1,10 @@
 module
 
 public import Snaq.Components.Pendants
-import all Phylogenetics.NMSC.Level1.Cycle
+import Phylogenetics.NMSC.Level1.Cycle
 
 /-! # The subnetworks of a network and the components of a cycle
 
-* `Snaq.Net.subnets_sublist_of_mem`: the subnetworks of a subnetwork of `N` are subnetworks of
-  `N`, so that a subnetwork has fewer subnetworks than the networks above it.
 * `Snaq.exists_mem_component`: the components of a cycle cover the taxa of the network.
 * `Snaq.cyclePendants_mem_subnets`, `Snaq.exists_cyclePendants`: every position of a cycle other
   than that of the component of the root holds a subnetwork attached to the cycle, a subnetwork of
@@ -29,65 +27,6 @@ variable {X : Type u}
 
 /-! ### Subnetworks -/
 
-/-- A network is one of its subnetworks. -/
-theorem Net.self_mem_subnets : (N : PNet X) → N ∈ N.subnets
-  | .leaf _ => by simp [Phylogenetics.Net.subnets]
-  | .tree _ _ _ _ => by simp [Phylogenetics.Net.subnets]
-  | .cycle _ _ _ _ _ => by simp [Phylogenetics.Net.subnets]
-
-mutual
-/-- The subnetworks of a subnetwork of `N` are subnetworks of `N`. -/
-theorem Net.subnets_sublist_of_mem :
-    ∀ {N M : PNet X}, M ∈ N.subnets → M.subnets.Sublist N.subnets
-  | .leaf x, M, h => by
-    simp only [Phylogenetics.Net.subnets, List.mem_singleton] at h
-    subst h
-    exact List.Sublist.refl _
-  | .tree ℓ₁ N₁ ℓ₂ N₂, M, h => by
-    simp only [Phylogenetics.Net.subnets, List.mem_cons, List.mem_append] at h
-    rcases h with rfl | h | h
-    · exact List.Sublist.refl _
-    · exact (Net.subnets_sublist_of_mem h).trans
-        (List.Sublist.cons _ (List.sublist_append_left _ _))
-    · exact (Net.subnets_sublist_of_mem h).trans
-        (List.Sublist.cons _ (List.sublist_append_right _ _))
-  | .cycle γ S₁ S₂ ℓ N, M, h => by
-    simp only [Phylogenetics.Net.subnets, List.mem_cons, List.mem_append] at h
-    rcases h with rfl | (h | h) | h
-    · exact List.Sublist.refl _
-    · exact (Side.subnets_sublist_of_mem h).trans (List.Sublist.cons _
-        ((List.sublist_append_left _ _).trans (List.sublist_append_left _ _)))
-    · exact (Side.subnets_sublist_of_mem h).trans (List.Sublist.cons _
-        ((List.sublist_append_right _ _).trans (List.sublist_append_left _ _)))
-    · exact (Net.subnets_sublist_of_mem h).trans
-        (List.Sublist.cons _ (List.sublist_append_right _ _))
-
-/-- The subnetworks of a subnetwork hanging from a side are subnetworks of the side. -/
-theorem Side.subnets_sublist_of_mem :
-    ∀ {S : PSide X} {M : PNet X}, M ∈ S.subnets → M.subnets.Sublist S.subnets
-  | .hyb ℓ, M, h => by simp [Phylogenetics.Side.subnets] at h
-  | .node ℓ b N S, M, h => by
-    simp only [Phylogenetics.Side.subnets, List.mem_append] at h
-    rcases h with h | h
-    · exact (Net.subnets_sublist_of_mem h).trans (List.sublist_append_left _ _)
-    · exact (Side.subnets_sublist_of_mem h).trans (List.sublist_append_right _ _)
-end
-
-/-- A subnetwork of a subnetwork of `N` is a subnetwork of `N`. -/
-theorem Net.mem_subnets_trans {N M M' : PNet X} (h : M ∈ N.subnets) (h' : M' ∈ M.subnets) :
-    M' ∈ N.subnets :=
-  (Net.subnets_sublist_of_mem h).subset h'
-
-/-- The networks hanging from the nodes of a side are subnetworks of the side. -/
-theorem Side.mem_subnets_of_mem_nodes :
-    ∀ {S : PSide X} {n : ℝ × ℝ × PNet X}, n ∈ S.nodes → n.2.2 ∈ S.subnets
-  | .hyb _, n, h => by simp [Phylogenetics.Side.nodes] at h
-  | .node ℓ b N S, n, h => by
-    simp only [Phylogenetics.Side.nodes, List.mem_cons] at h
-    rcases h with rfl | h
-    · simp [Phylogenetics.Side.subnets, Net.self_mem_subnets]
-    · simp [Phylogenetics.Side.subnets, Side.mem_subnets_of_mem_nodes h]
-
 /-- The number of subnetworks of the top node of a cycle. -/
 theorem length_subnets_cycle (γ : ℝ) (S₁ S₂ : PSide X) (ℓ : ℝ) (B : PNet X) :
     (Phylogenetics.Net.cycle γ S₁ S₂ ℓ B).subnets.length =
@@ -101,8 +40,9 @@ section Components
 variable [DecidableEq X] {N : PNet X} (Ω : N.Cycle)
 
 /-- The networks below the cycle are taxa-wise components of the cycle. -/
-private theorem taxa_mem_components {M : PNet X} (hM : M ∈ ncT Ω) : M.taxa ∈ Ω.components := by
-  unfold ncT at hM
+private theorem taxa_mem_components {M : PNet X} (hM : M ∈ Net.Cycle.hangingNets Ω) :
+    M.taxa ∈ Ω.components := by
+  unfold Net.Cycle.hangingNets at hM
   unfold Net.Cycle.components
   simp only [List.mem_append, List.mem_singleton, List.mem_map, List.mem_reverse] at hM ⊢
   rcases hM with (rfl | ⟨n, hn, rfl⟩) | ⟨n, hn, rfl⟩
@@ -113,8 +53,8 @@ private theorem taxa_mem_components {M : PNet X} (hM : M ∈ ncT Ω) : M.taxa �
 /-- **The components of a cycle cover the taxa of the network.** -/
 theorem exists_mem_component {y : X} (hy : y ∈ N.taxa) : ∃ i < Ω.size, y ∈ Ω.component i := by
   by_cases ht : y ∈ Ω.top.taxa
-  · have hy' : y ∈ ((ncT Ω).map Phylogenetics.Net.leaves).flatten :=
-      (ncT_perm Ω).symm.subset (by simpa [Phylogenetics.Net.taxa] using ht)
+  · have hy' : y ∈ ((Net.Cycle.hangingNets Ω).map Phylogenetics.Net.leaves).flatten :=
+      (Net.Cycle.hangingNets_leaves_perm Ω).symm.subset (by simpa [Phylogenetics.Net.taxa] using ht)
     obtain ⟨_, hl, hyl⟩ := List.mem_flatten.1 hy'
     obtain ⟨M, hM, rfl⟩ := List.mem_map.1 hl
     obtain ⟨i, hi, he⟩ := List.mem_iff_getElem.1 (taxa_mem_components Ω hM)

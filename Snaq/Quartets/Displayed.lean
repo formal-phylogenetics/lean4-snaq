@@ -1,7 +1,7 @@
 module
 
 public import Snaq.Quartets.QuartetTree
-import all Phylogenetics.NMSC.Level1.Context
+import Phylogenetics.NMSC.Level1.Context
 
 /-! # Displayed trees (main text, "Quartet CF for a 4-taxon network under ILS")
 
@@ -446,7 +446,7 @@ def mix₂ (γ : ℝ) (N : PNet X) : Finset (Finset L) → ℝ :=
 theorem forestDistOf_coalInput (x y : X) (N : PNet X) (hx : x ∉ N.leaves) (hy : y ∉ N.leaves) :
     N.forestDistOf (coalInput s x y) = N.forestDist s := by
   rw [Net.forestDist_eq]
-  refine ns_net_congr N fun z hz => ?_
+  refine Net.forestDistOf_congr N fun z hz => ?_
   have h₁ : z ≠ x := fun h => hx (h ▸ hz)
   have h₂ : z ≠ y := fun h => hy (h ▸ hz)
   simp only [coalInput, coalForest, h₁, h₂, ite_false, sampledInput]
@@ -455,7 +455,7 @@ theorem sideForestDistOf_coalInput (x y : X) (S : PSide X) (hx : x ∉ S.leaves)
     (hy : y ∉ S.leaves) :
     S.forestDistOf (coalInput s x y) = S.forestDist s := by
   rw [Side.forestDist_eq]
-  refine ns_side_congr S fun z hz => ?_
+  refine Side.forestDistOf_congr S fun z hz => ?_
   have h₁ : z ≠ x := fun h => hx (h ▸ hz)
   have h₂ : z ≠ y := fun h => hy (h ▸ hz)
   simp only [coalInput, coalForest, h₁, h₂, ite_false, sampledInput]

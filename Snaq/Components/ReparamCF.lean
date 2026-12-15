@@ -1,11 +1,11 @@
 module
 
 public import Snaq.Components.Reparam
-import all Phylogenetics.NMSC.Level1.Basic
-import all Phylogenetics.NMSC.Level1.Process
-import all Phylogenetics.NMSC.Level1.Context
-import all Phylogenetics.NMSC.Level1.Cycle
-import all Phylogenetics.NMSC.Level1.Arms
+import Phylogenetics.NMSC.Level1.Basic
+import Phylogenetics.NMSC.Level1.Process
+import Phylogenetics.NMSC.Level1.Context
+import Phylogenetics.NMSC.Level1.Cycle
+import Phylogenetics.NMSC.Level1.Arms
 
 /-! # The quartet CFs of the network with new parameters
 
@@ -103,7 +103,8 @@ theorem rootPairSep_stretch {N C N₂ C₂ : PNet X} (hK : Net.punch C N ≠ .le
     rootPairSep N₂ C₂ w w' = Real.exp (-δ) * rootPairSep N C w w' := by
   set K := Net.punch C N with hKdef
   set ι : X → Finset (Finset (Fin 4)) → ℝ := fun x => rootInput w w' (some x) with hι
-  obtain ⟨Mat, hMat⟩ := ns_net_linear ι K (List.count_eq_one_of_mem hKnd hnone)
+  obtain ⟨Mat, hMat⟩ := Net.exists_forestDistOf_elim_eq_vecMul ι K
+    (List.count_eq_one_of_mem hKnd hnone)
   set s₁ : Finset (Finset (Fin 4)) → ℝ := Pi.single {{2}, {3}} 1 with hs₁
   set E₂ : Finset (Finset (Fin 4)) := insert {2, 3} {{2}, {3}} with hE₂
   have hroot : rootInput w w' = fun o => o.elim s₁ ι := by
@@ -129,8 +130,8 @@ theorem rootPairSep_stretch {N C N₂ C₂ : PNet X} (hK : Net.punch C N ≠ .le
       cases o with
       | none => rfl
       | some x => simp only [Option.elim, hι, hE, rootInput_eq]
-    have hm := na_merged_good (i := 2) (j := 3) (by decide)
-    have hsing : na_sing ({2, 3} : Finset (Fin 4)) = {{2}, {3}} := by decide
+    have hm := isGoodForest_insert_pair (i := 2) (j := 3) (by decide)
+    have hsing : singletonsOf ({2, 3} : Finset (Fin 4)) = {{2}, {3}} := by decide
     rw [hsing] at hm
     have hgood : ∀ a ∈ K.leaves, IsGoodForest (E a) := by
       intro a _
@@ -211,18 +212,6 @@ theorem cyclePendants_eq_none {i : ℕ} (hi : i < Ω.size)
   exact absurd h (by simp)
 
 omit [DecidableEq X] in
-/-- The pendant subnetworks of a side are subnetworks of it. -/
-theorem Side.pendant_mem_subnets {Y : Type u} :
-    ∀ {S : PSide Y} {n : ℝ × ℝ × PNet Y}, n ∈ S.nodes → n.2.2 ∈ S.subnets
-  | .hyb _, n, h => by simp [Phylogenetics.Side.nodes] at h
-  | .node ℓ b M S, n, h => by
-      simp only [Phylogenetics.Side.nodes, List.mem_cons] at h
-      simp only [Phylogenetics.Side.subnets, List.mem_append]
-      rcases h with rfl | h
-      · exact Or.inl (Net.mem_subnets_self _)
-      · exact Or.inr (Side.pendant_mem_subnets h)
-
-omit [DecidableEq X] in
 /-- The subnetworks attached to a cycle are subnetworks of the network. -/
 theorem cyclePendants_subnet {i : ℕ} {b : ℝ} {M : PNet X}
     (h : (cyclePendants Ω).getD i none = some (b, M)) : M ∈ N.subnets := by
@@ -232,16 +221,16 @@ theorem cyclePendants_subnet {i : ℕ} {b : ℝ} {M : PNet X}
       exact h ▸ List.getElem_mem hi
     · rw [List.getD_eq_default _ _ hi] at h
       exact absurd h (by simp)
-  refine Net.subnets_trans Ω.mem ?_
+  refine Net.mem_subnets_trans Ω.mem ?_
   unfold cyclePendants at hmem
   simp only [List.mem_append, List.mem_singleton, List.mem_map, List.mem_reverse,
     Option.some.injEq, Prod.mk.injEq] at hmem
   simp only [Phylogenetics.Net.subnets, List.mem_cons, List.mem_append]
   rcases hmem with ((⟨-, rfl⟩ | ⟨n, hn, -, rfl⟩) | hr) | ⟨n, hn, -, rfl⟩
-  · exact Or.inr (Or.inr (Net.mem_subnets_self _))
-  · exact Or.inr (Or.inl (Or.inl (Side.pendant_mem_subnets hn)))
+  · exact Or.inr (Or.inr (Net.self_mem_subnets _))
+  · exact Or.inr (Or.inl (Or.inl (Side.mem_subnets_of_mem_nodes hn)))
   · split_ifs at hr <;> simp at hr
-  · exact Or.inr (Or.inl (Or.inr (Side.pendant_mem_subnets hn)))
+  · exact Or.inr (Or.inl (Or.inr (Side.mem_subnets_of_mem_nodes hn)))
 
 /-- **Every taxon of `N` lies in a component of each cycle.** -/
 theorem exists_component {y : X} (hy : y ∈ N.taxa) : ∃ i < Ω.size, y ∈ Ω.component i := by
@@ -259,12 +248,13 @@ theorem exists_component {y : X} (hy : y ∈ N.taxa) : ∃ i < Ω.size, y ∈ Ω
     rw [component_eq_cyclePendants Ω hi, h]
     exact hyM
   by_cases ht : y ∈ Ω.top.taxa
-  · have hy' : y ∈ ((ncT Ω).map Phylogenetics.Net.leaves).flatten :=
-      (ncT_perm Ω).symm.subset (by simpa [Phylogenetics.Net.taxa] using ht)
+  · have hy' : y ∈ ((Net.Cycle.hangingNets Ω).map Phylogenetics.Net.leaves).flatten :=
+      (Net.Cycle.hangingNets_leaves_perm Ω).symm.subset (by simpa [Phylogenetics.Net.taxa] using ht)
     obtain ⟨l, hl, hyl⟩ := List.mem_flatten.1 hy'
     obtain ⟨M, hM, rfl⟩ := List.mem_map.1 hl
     have hyM : y ∈ M.taxa := by simpa [Phylogenetics.Net.taxa] using hyl
-    simp only [ncT, List.mem_append, List.mem_singleton, List.mem_map, List.mem_reverse] at hM
+    simp only [Net.Cycle.hangingNets, List.mem_append, List.mem_singleton, List.mem_map,
+      List.mem_reverse] at hM
     rcases hM with (rfl | ⟨n, hn, rfl⟩) | ⟨n, hn, rfl⟩
     · exact hpend (cyclePendants_zero Ω) hyM
     · obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hn
@@ -294,12 +284,12 @@ theorem reparam_cyclePairSep (hN : N.leaves.Nodup) {i : ℕ} (hi : i < Ω.size)
     set K := Net.punch Ω.top N with hKdef
     have hK : none ∈ K.leaves := Net.none_mem_leaves_punch Ω.top N Ω.mem
     have hNK : N = K.bind fun o => o.elim Ω.top .leaf := (Net.bind_punch Ω.top N).symm
-    obtain ⟨hKnd, -, -⟩ := ns_context_nodup hN hK hNK
+    obtain ⟨hKnd, -, -⟩ := Net.context_nodup hN hK hNK
     have hroot : ∀ z ∈ Ω.component (Ω.side₁.nodes.length + 1), some z ∈ K.leaves := by
       intro z hz
       rw [Net.Cycle.component_root Ω hne] at hz
       obtain ⟨hz1, hz2⟩ := mem_sdiff.1 hz
-      rcases ns_context_cover hNK (show z ∈ N.leaves by simpa [Phylogenetics.Net.taxa] using hz1)
+      rcases Net.context_cover hNK (show z ∈ N.leaves by simpa [Phylogenetics.Net.taxa] using hz1)
         with h | h
       · exact absurd (by simpa [Phylogenetics.Net.taxa] using h) hz2
       · exact h

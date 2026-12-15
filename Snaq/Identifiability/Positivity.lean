@@ -117,23 +117,6 @@ theorem sampledForest_union (s : L → X) (A B : Finset X) :
   rw [← image_union, ← filter_or]
   simp only [mem_union]
 
-/-- A lower bound for the union of independent forests. -/
-theorem le_forestUnion {μ ν : Finset (Finset L) → ℝ} (hμ : ∀ F, 0 ≤ μ F) (hν : ∀ F, 0 ≤ ν F)
-    (F F' : Finset (Finset L)) : μ F * ν F' ≤ forestUnion μ ν (F ∪ F') := by
-  unfold forestUnion
-  have hterm : ∀ F₀ F₁ : Finset (Finset L),
-      0 ≤ if F₀ ∪ F₁ = F ∪ F' then μ F₀ * ν F₁ else 0 := fun F₀ F₁ => by
-    split_ifs
-    · exact mul_nonneg (hμ _) (hν _)
-    · exact le_rfl
-  calc μ F * ν F' = if F ∪ F' = F ∪ F' then μ F * ν F' else 0 := by simp
-    _ ≤ ∑ F₁, if F ∪ F₁ = F ∪ F' then μ F * ν F₁ else 0 :=
-        single_le_sum (f := fun F₁ => if F ∪ F₁ = F ∪ F' then μ F * ν F₁ else 0)
-          (fun F₁ _ => hterm F F₁) (mem_univ F')
-    _ ≤ ∑ F₀, ∑ F₁, if F₀ ∪ F₁ = F ∪ F' then μ F₀ * ν F₁ else 0 :=
-        single_le_sum (f := fun F₀ => ∑ F₁, if F₀ ∪ F₁ = F ∪ F' then μ F₀ * ν F₁ else 0)
-          (fun F₀ _ => sum_nonneg fun F₁ _ => hterm F₀ F₁) (mem_univ F)
-
 /-- A lower bound for a forest after an edge: it may stay as it is. -/
 theorem le_vecMul_kingmanTransition {μ : Finset (Finset L) → ℝ} (hμ : ∀ F, 0 ≤ μ F) {t : ℝ}
     (ht : 0 ≤ t) (F : Finset (Finset L)) :

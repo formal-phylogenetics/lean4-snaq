@@ -179,9 +179,9 @@ theorem threeCycle_detectable (N : PNet X) (Ω : N.Cycle) (hS : Stochastic N) (h
     ⟨by rw [show pathLen w 0 1 = w 0 from pathLen_succ w 0],
       by rw [show pathLen w 1 2 = w 1 from pathLen_succ w 1],
       by rw [show pathLen w 2 3 = w 2 from pathLen_succ w 2],
-      by rw [exp_pathLen_trans w (b := 2) (by norm_num) (by norm_num),
+      by rw [exp_neg_pathLen_add w (b := 2) (by norm_num) (by norm_num),
         show pathLen w 1 2 = w 1 from pathLen_succ w 1, show pathLen w 2 3 = w 2 from pathLen_succ w 2],
-      by rw [exp_pathLen_trans w (b := 1) (by norm_num) (by norm_num),
+      by rw [exp_neg_pathLen_add w (b := 1) (by norm_num) (by norm_num),
         show pathLen w 0 1 = w 0 from pathLen_succ w 0, show pathLen w 1 2 = w 1 from pathLen_succ w 1]⟩
   obtain ⟨p01, p12, p23, p13, p02⟩ := hP Ω.edgeLen
   obtain ⟨q01, q12, q23, q13, q02⟩ := hP Ω₂.edgeLen

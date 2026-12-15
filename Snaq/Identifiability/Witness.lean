@@ -2,7 +2,7 @@ module
 
 public import Snaq.Components.ReparamCF
 public import Snaq.Components.PairEval
-import all Phylogenetics.NMSC.Level1.Cycle
+import Phylogenetics.NMSC.Level1.Cycle
 
 /-! # Witnesses of non-detectability and non-identifiability
 
@@ -210,9 +210,9 @@ def targetEdge (w : ℕ → ℝ) (e : ℕ) : ℝ :=
   if Ω.top = N then
     if e < Ω.side₁.nodes.length then w e
     else if e = Ω.side₁.nodes.length then
-      w e * ((sideEdges Ω).getD e 0 / Ω.edgeLen Ω.side₁.nodes.length)
+      w e * (Ω.sideEdges.getD e 0 / Ω.edgeLen Ω.side₁.nodes.length)
     else if e = Ω.side₁.nodes.length + 1 then
-      w (e - 1) * ((sideEdges Ω).getD e 0 / Ω.edgeLen Ω.side₁.nodes.length)
+      w (e - 1) * (Ω.sideEdges.getD e 0 / Ω.edgeLen Ω.side₁.nodes.length)
     else w (e - 1)
   else w e
 
@@ -245,8 +245,8 @@ theorem targetEdge_A1 (hA : A1 N) (w : ℕ → ℝ) (hw : ∀ m < Ω.size, w m =
   set q := Ω.side₂.nodes.length with hq
   have hE := sideEdges_of_edgesA1 Ω (edgesA1_top Ω hA)
   -- each new side edge keeps the sign of the old one
-  have key : ∀ e, e < p + q + 2 → (0 ≤ (sideEdges Ω).getD e 0 → 0 ≤ targetEdge Ω w e) ∧
-      (0 < (sideEdges Ω).getD e 0 → 0 < targetEdge Ω w e) := by
+  have key : ∀ e, e < p + q + 2 → (0 ≤ Ω.sideEdges.getD e 0 → 0 ≤ targetEdge Ω w e) ∧
+      (0 < Ω.sideEdges.getD e 0 → 0 < targetEdge Ω w e) := by
     intro e he
     by_cases h : Ω.top = N
     · have hs := Net.Cycle.size_of_top_eq Ω h

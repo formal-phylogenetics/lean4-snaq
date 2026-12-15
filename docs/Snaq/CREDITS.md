@@ -58,7 +58,7 @@ How it was made:
   - positive detection and identifiability, and the null sets;
   - the witnesses of non-detection and non-identifiability (curves of parameters), and the
     irrelevant lengths;
-  - the reductions ([`reduce4`](../../Snaq/Identifiability/Reduction.lean#L733) by the paper's reduction, Fig. S1, the separations, E12) and the
+  - the reductions ([`reduce4`](../../Snaq/Identifiability/Reduction.lean#L734) by the paper's reduction, Fig. S1, the separations, E12) and the
     count of 4-taxon networks;
   - the good triangle (E6);
   - the root invariance from `lean4-banos2019`;
@@ -74,7 +74,7 @@ How it was made:
   under full visibility three proofs took a costly path in the kernel. The main session found them
   by exporting each Challenge theorem on its own and by re-checking every declaration of [`Snaq`](../../Snaq)
   in the kernel under full visibility, and rewrote their mechanics
-  ([`rootPairSep_stretch`](../../Snaq/Components/ReparamCF.lean#L99), [`reparam_forestDist_of_le_one`](../../Snaq/Components/ReparamCF.lean#L318),
+  ([`rootPairSep_stretch`](../../Snaq/Components/ReparamCF.lean#L99), [`reparam_forestDist_of_le_one`](../../Snaq/Components/ReparamCF.lean#L308),
   [`prob_quartets_eq`](../../Snaq/Pseudolikelihood.lean#L102)); Comparator then accepted the Solution in 100 s.
 
 Figures, from the session's transcript, from 2026-12-13 19:05 PST to the commit that completes

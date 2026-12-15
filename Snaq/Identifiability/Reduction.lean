@@ -8,7 +8,8 @@ public import Snaq.Components.Swap
 public import Snaq.Components.Transformed
 public import Snaq.Components.TypeOne
 public import Snaq.Defs
-import all Phylogenetics.NMSC.Level1.Context
+import Phylogenetics.NMSC.Level1.Context
+import Phylogenetics.ForMathlib.Data.Fin.VecNotation
 
 /-! # Reductions to fewer hybridizations (main text; S1 Text, §1.3, §2.2, §3.3)
 
@@ -252,7 +253,7 @@ theorem rootPairSep_gt_one :
       (cherryNet 2 3 1 0 1 1 0 0 (1 / 2) (log 100) 1 0 0 (log (100 / 99))).forestDist
         ![0, 1, 2, 3] := by
     rw [← hbind, Phylogenetics.Net.forestDist_eq, Phylogenetics.Net.forestDistOf_bind]
-    refine ns_net_congr K fun o ho => ?_
+    refine Net.forestDistOf_congr K fun o ho => ?_
     simp [hK, Phylogenetics.Net.leaves, Phylogenetics.Side.leaves] at ho
     rcases ho with rfl | rfl | rfl
     · rw [rootInput_eq]
@@ -431,7 +432,7 @@ theorem quartetCF_eq_splitProb_distinct (N : PNet X) (x : Fin 4 → X) {a b c e 
     (hab : a ≠ b) (hac : a ≠ c) (hae : a ≠ e) (hbc : b ≠ c) (hbe : b ≠ e) (hce : c ≠ e) :
     N.quartetCF (x a) (x b) (x c) (x e) = splitProb {a, b} (N.forestDist x) := by
   set τ : Equiv.Perm (Fin 4) := Equiv.ofBijective _
-    (Finite.injective_iff_bijective.1 (injective_four hab hac hae hbc hbe hce)) with hτ
+    (Finite.injective_iff_bijective.1 (Matrix.injective_vecFour hab hac hae hbc hbe hce)) with hτ
   have h := quartetCF_perm N x τ
   have hm : ({0, 1} : Finset (Fin 4)).map τ.toEmbedding = {a, b} := by
     simp [hτ]
@@ -543,7 +544,7 @@ theorem cycle_or_typeOne (N : PNet X) (hN : N.leaves.Nodup) (x : Fin 4 → X)
       funext l
       fin_cases l <;> rfl
     rw [this]
-    exact hx.comp (injective_four hab hac hae hbc hbe hce)
+    exact hx.comp (Matrix.injective_vecFour hab hac hae hbc hbe hce)
   match C, hC, h3, hmin with
   | .leaf z, _, h3, _ =>
       exfalso

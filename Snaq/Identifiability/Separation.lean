@@ -5,10 +5,11 @@ public import Snaq.Identifiability.Closed
 public import Snaq.Identifiability.Positivity
 public import Snaq.Components.Pairs
 public import Phylogenetics.NMSC.Level1.GeneTrees
-import all Phylogenetics.NMSC.Level1.Consistency
-import all Phylogenetics.NMSC.Level1.Symmetry
-import all Phylogenetics.NMSC.Level1.Cycle
-import all Phylogenetics.NMSC.Level1.Context
+import Phylogenetics.NMSC.Level1.Consistency
+import Phylogenetics.NMSC.Level1.Symmetry
+import Phylogenetics.NMSC.Level1.Cycle
+import Phylogenetics.NMSC.Level1.Context
+import Phylogenetics.ForMathlib.Data.Matrix.Mul
 
 /-! # Separations, edges and components of a cycle under the model's parameters
 
@@ -255,29 +256,11 @@ theorem IsSingletons.roots_eq {F : Finset (Finset L)} (h : IsSingletons F) : roo
   have hB1 := h B hB
   exact (eq_of_subset_of_card_le hAB (by rw [hA1, hB1])).symm
 
-omit [Fintype L] in
-/-- The part of a forest below all its clusters is the forest. -/
-theorem forestBelow_self (F : Finset (Finset L)) : forestBelow F F = F :=
-  Finset.filter_true_of_mem fun B hB => ⟨B, hB, subset_rfl⟩
-
-omit [Fintype L] in
-/-- The part of a forest below no root is empty. -/
-theorem forestBelow_empty (F : Finset (Finset L)) : forestBelow F ∅ = ∅ :=
-  Finset.filter_false_of_mem fun _ _ ⟨C, hC, _⟩ => absurd hC (Finset.notMem_empty C)
-
 /-- A forest stays unchanged for a time `t` with positive probability. -/
 theorem kingmanTransition_self_pos {F : Finset (Finset L)} (hF : IsForest F) (t : ℝ) :
     0 < kingmanTransition t F F := by
   rw [kingmanTransition_apply_self hF]
   exact Real.exp_pos _
-
-omit [DecidableEq L] in
-/-- One term of `μ ᵥ* M` with nonnegative entries bounds it from below. -/
-theorem le_vecMul {μ : Finset (Finset L) → ℝ} {M : Matrix (Finset (Finset L)) (Finset (Finset L)) ℝ}
-    (hμ : ∀ F, 0 ≤ μ F) (hM : ∀ F G, 0 ≤ M F G) (F G : Finset (Finset L)) :
-    μ F * M F G ≤ (μ ᵥ* M) G :=
-  Finset.single_le_sum (f := fun F => μ F * M F G) (fun F _ => mul_nonneg (hμ F) (hM F G))
-    (mem_univ F)
 
 variable [DecidableEq α]
 
@@ -525,9 +508,9 @@ theorem rootPairSep_pos {N C : PNet X} (hN : N.leaves.Nodup) (hW : Net.Weak N)
   set K := Net.punch C N with hKdef
   have hK : none ∈ K.leaves := Net.none_mem_leaves_punch C N hC
   have hNK : N = K.bind fun o => o.elim C Phylogenetics.Net.leaf := (Net.bind_punch C N).symm
-  obtain ⟨hKnd, -, -⟩ := ns_context_nodup hN hK hNK
+  obtain ⟨hKnd, -, -⟩ := Net.context_nodup hN hK hNK
   have hmemK : ∀ z ∈ N.taxa, z ∉ C.taxa → some z ∈ K.leaves := fun z hz hzC => by
-    rcases ns_context_cover hNK (by simpa [Phylogenetics.Net.taxa] using hz) with h | h
+    rcases Net.context_cover hNK (by simpa [Phylogenetics.Net.taxa] using hz) with h | h
     · exact absurd (by simpa [Phylogenetics.Net.taxa] using h) hzC
     · exact h
   have hKw := hmemK w hw hwC
@@ -733,34 +716,35 @@ theorem cyclePairSep_zero_mem (hN : N.leaves.Nodup) (hW : Net.Weak N) (a b : X) 
   obtain ⟨-, -, hℓ, -, -, hB⟩ := weak_top Ω hW
   rw [cyclePairSep_zero]
   exact ⟨pairSep_nonneg _ hB hℓ a b,
-    pairSep_le_one _ hB ((nc_below_sublist Ω).nodup hN) hℓ a b⟩
+    pairSep_le_one _ hB ((Net.Cycle.leaves_below_sublist Ω).nodup hN) hℓ a b⟩
 
 omit [DecidableEq X] in
 /-- **The edges of a cycle have nonnegative lengths.** -/
 theorem edgeLen_nonneg (hW : Net.Weak N) (m : ℕ) : 0 ≤ Ω.edgeLen m := by
   obtain ⟨-, -, -, hS₁, hS₂, -⟩ := weak_top Ω hW
-  have hE : ∀ y ∈ ncE Ω, 0 ≤ y := by
+  have hE : ∀ y ∈ Net.Cycle.sideEdges Ω, 0 ≤ y := by
     intro y hy
-    simp only [ncE, List.mem_append, List.mem_singleton, List.mem_map, List.mem_reverse] at hy
+    simp only [Net.Cycle.sideEdges, List.mem_append, List.mem_singleton, List.mem_map,
+      List.mem_reverse] at hy
     rcases hy with ((rfl | ⟨n, hn, rfl⟩) | ⟨n, hn, rfl⟩) | rfl
     · exact (Side.weak_nodes hS₁).2
     · exact ((Side.weak_nodes hS₁).1 n hn).1
     · exact ((Side.weak_nodes hS₂).1 n hn).1
     · exact (Side.weak_nodes hS₂).2
-  have hEd : ∀ m, 0 ≤ (ncE Ω).getD m 0 := fun m => by
-    rcases lt_or_ge m (ncE Ω).length with hm | hm
+  have hEd : ∀ m, 0 ≤ (Net.Cycle.sideEdges Ω).getD m 0 := fun m => by
+    rcases lt_or_ge m (Net.Cycle.sideEdges Ω).length with hm | hm
     · rw [List.getD_eq_getElem _ _ hm]
       exact hE _ (List.getElem_mem hm)
     · rw [List.getD_eq_default _ _ hm]
   by_cases h : Ω.top = N
   · rcases lt_trichotomy m Ω.side₁.nodes.length with hm | rfl | hm
-    · rw [nc_edgeLen_of_lt Ω hm]
+    · rw [Net.Cycle.edgeLen_of_lt Ω hm]
       exact hEd m
-    · rw [nc_edgeLen_of_eq_p Ω h]
+    · rw [Net.Cycle.edgeLen_length_side₁_of_top_eq Ω h]
       exact add_nonneg (hEd _) (hEd _)
-    · rw [nc_edgeLen_of_eq_of_gt Ω h hm]
+    · rw [Net.Cycle.edgeLen_of_top_eq_of_gt Ω h hm]
       exact hEd _
-  · rw [nc_edgeLen_of_ne Ω h]
+  · rw [Net.Cycle.edgeLen_of_top_ne Ω h]
     exact hEd m
 
 /-- **The tree edges of a cycle have positive lengths under A1**: the edges between the positions
@@ -768,41 +752,42 @@ theorem edgeLen_nonneg (hW : Net.Weak N) (m : ℕ) : 0 ≤ Ω.edgeLen m := by
 theorem edgeLen_pos_of_A1 (hA : Net.EdgesA1 N) {m : ℕ} (hm1 : 1 ≤ m) (hm : m ≤ Ω.size - 2) :
     0 < Ω.edgeLen m := by
   obtain ⟨-, hS₁, hS₂, -⟩ := Net.edgesA1_of_mem_subnets Ω.mem hA
-  have hE : ∀ y ∈ ncE Ω, 0 ≤ y := by
+  have hE : ∀ y ∈ Net.Cycle.sideEdges Ω, 0 ≤ y := by
     intro y hy
-    simp only [ncE, List.mem_append, List.mem_singleton, List.mem_map, List.mem_reverse] at hy
+    simp only [Net.Cycle.sideEdges, List.mem_append, List.mem_singleton, List.mem_map,
+      List.mem_reverse] at hy
     rcases hy with ((rfl | ⟨n, hn, rfl⟩) | ⟨n, hn, rfl⟩) | rfl
     · exact (Side.edgesA1_nodes hS₁).2
     · exact ((Side.edgesA1_nodes hS₁).1 n hn).le
     · exact ((Side.edgesA1_nodes hS₂).1 n hn).le
     · exact (Side.edgesA1_nodes hS₂).2
-  have hnn : ∀ m, 0 ≤ (ncE Ω).getD m 0 := fun m => by
-    rcases lt_or_ge m (ncE Ω).length with hm | hm
+  have hnn : ∀ m, 0 ≤ (Net.Cycle.sideEdges Ω).getD m 0 := fun m => by
+    rcases lt_or_ge m (Net.Cycle.sideEdges Ω).length with hm | hm
     · rw [List.getD_eq_getElem _ _ hm]
       exact hE _ (List.getElem_mem hm)
     · rw [List.getD_eq_default _ _ hm]
   have hpos : ∀ m, 1 ≤ m → m ≤ Ω.side₁.nodes.length + Ω.side₂.nodes.length →
-      0 < (ncE Ω).getD m 0 := by
+      0 < (Net.Cycle.sideEdges Ω).getD m 0 := by
     intro m hm1 hm2
     by_cases hp : m ≤ Ω.side₁.nodes.length
     · obtain ⟨i, rfl⟩ : ∃ i, m = i + 1 := ⟨m - 1, by omega⟩
-      rw [ncE_side₁ Ω (by omega)]
+      rw [Net.Cycle.sideEdges_getD_side₁ Ω (by omega)]
       exact (Side.edgesA1_nodes hS₁).1 _ (List.mem_reverse.1 (List.getElem_mem _))
     · obtain ⟨j, rfl⟩ : ∃ j, m = Ω.side₁.nodes.length + 1 + j :=
         ⟨m - Ω.side₁.nodes.length - 1, by omega⟩
-      rw [ncE_side₂ Ω (by omega)]
+      rw [Net.Cycle.sideEdges_getD_side₂ Ω (by omega)]
       exact (Side.edgesA1_nodes hS₂).1 _ (List.getElem_mem _)
   by_cases h : Ω.top = N
   · have hs := Net.Cycle.size_of_top_eq Ω h
     rcases lt_trichotomy m Ω.side₁.nodes.length with hm' | rfl | hm'
-    · rw [nc_edgeLen_of_lt Ω hm']
+    · rw [Net.Cycle.edgeLen_of_lt Ω hm']
       exact hpos m hm1 (by omega)
-    · rw [nc_edgeLen_of_eq_p Ω h]
+    · rw [Net.Cycle.edgeLen_length_side₁_of_top_eq Ω h]
       exact add_pos_of_pos_of_nonneg (hpos _ hm1 (by omega)) (hnn _)
-    · rw [nc_edgeLen_of_eq_of_gt Ω h hm']
+    · rw [Net.Cycle.edgeLen_of_top_eq_of_gt Ω h hm']
       exact hpos _ (by omega) (by omega)
   · have hs := Net.Cycle.size_of_top_ne Ω h
-    rw [nc_edgeLen_of_ne Ω h]
+    rw [Net.Cycle.edgeLen_of_top_ne Ω h]
     exact hpos m hm1 (by omega)
 
 omit [DecidableEq X] in
@@ -825,7 +810,7 @@ theorem component_eq_of_components {N₂ : PNet X} {Ω₂ : N₂.Cycle}
   rw [hc]
 
 /-- The taxa of the components are taxa of the network. -/
-theorem component_subset_taxa (i : ℕ) : Ω.component i ⊆ N.taxa := nc_component_subset Ω i
+theorem component_subset_taxa (i : ℕ) : Ω.component i ⊆ N.taxa := Net.Cycle.component_subset Ω i
 
 /-- A subnetwork other than the network itself misses a taxon, if the root is not on two parallel
 hybrid edges. -/

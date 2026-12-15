@@ -13,26 +13,26 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "Phylogenetics"
 git = "https://github.com/formal-phylogenetics/lean4-phylogenetics"
-rev = "10b63503e039bd264af3d7a6f9b680b67d77fb00"
+rev = "20f36114cc17a2e4a40c12185693c7ceef19c1ce"
 
 # The hub of this paper: Phylogenetic network estimation.
 [[require]]
 name = "PhyloNetwork"
 git = "https://github.com/formal-phylogenetics/lean4-phylo-network"
-rev = "b50faaff58b25bb82738ceda317768bdbd857111"
+rev = "6aed3ba9d8bad383dbc1d65da8eb1ca54e4ef6aa"
 
 # Allman, Degnan, Rhodes 2011, whose quartet CFs of species trees the paper cites.
 [[require]]
 name = "Allman2011"
 git = "https://github.com/formal-phylogenetics/lean4-allman2011"
-rev = "85e3e995b5e7a1407cc815a37c57e7d6ee4f8797"
+rev = "23a7a2c97e4ed486efd8b64a05c6a9097352b8ef"
 
 # Baños 2019, whose induced quartet networks and their invariance under the placement of the root
 # prove the main text's statement that quartet CFs do not depend on the root, on n taxa.
 [[require]]
 name = "Banos2019"
 git = "https://github.com/formal-phylogenetics/lean4-banos2019"
-rev = "44b0d0705c968c9c61139e049ce0f44735c94b86"
+rev = "e8fd87405f992b1befbac8ba21e7dff35065ff30"
 
 [[require]]
 name = "mathlib"

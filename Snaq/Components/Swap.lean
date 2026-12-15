@@ -1,7 +1,7 @@
 module
 
 public import Snaq.Components.Root
-import all Phylogenetics.NMSC.Level1.Context
+import Phylogenetics.NMSC.Level1.Context
 
 /-! # Two taxa of one subnetwork are exchangeable
 
@@ -44,7 +44,7 @@ theorem quartetCF_perm (N : PNet X) (x : Fin 4 → X) (τ : Equiv.Perm (Fin 4)) 
       sampledInput (x ∘ τ) := by
     funext a H
     simp only [sampledInput]
-    rw [ns_single_relabel τ.symm, relabel_sampledAt, Equiv.symm_symm]
+    rw [single_one_relabelFamily_symm_apply τ.symm, relabel_sampledAt, Equiv.symm_symm]
   have hrel : ∀ H, N.forestDist (x ∘ τ) (relabelFamily τ.symm H) = N.forestDist x H := by
     intro H
     rw [Net.forestDist_eq, Net.forestDist_eq, ← hin]
@@ -109,7 +109,7 @@ theorem forestDist_swap_of_pair (N : PNet X) (hN : N.leaves.Nodup) {M : PNet X}
   set K := Net.punch M N with hKdef
   have hK : none ∈ K.leaves := Net.none_mem_leaves_punch M N hM
   have hNK : N = K.bind fun o => o.elim M Phylogenetics.Net.leaf := (Net.bind_punch M N).symm
-  obtain ⟨hKnd, hMnd, hKM⟩ := ns_context_nodup hN hK hNK
+  obtain ⟨hKnd, hMnd, hKM⟩ := Net.context_nodup hN hK hNK
   -- the forest at the root of `M`: the two lineages apart or coalesced
   set T := M.forestDist x with hTdef
   have hT0 : T = M.forestDist x ᵥ* kingmanTransition 0 := by
@@ -128,7 +128,8 @@ theorem forestDist_swap_of_pair (N : PNet X) (hN : N.leaves.Nodup) {M : PNet X}
     intro H
     rw [hTpair]
     simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-    rw [ns_single_relabel, ns_single_relabel, hσ, relabel_swap_apartF, relabel_swap_mergedF]
+    rw [single_one_relabelFamily_symm_apply, single_one_relabelFamily_symm_apply, hσ,
+      relabel_swap_apartF, relabel_swap_mergedF]
   -- the inputs at the other leaves of the context do not hold `l` or `l'`
   have hinv : ∀ o ∈ K.leaves, (fun H => (fun o => o.elim T (sampledInput x)) o
       (relabelFamily σ.symm H)) = (fun o => o.elim T (sampledInput x)) o := by
@@ -138,7 +139,7 @@ theorem forestDist_swap_of_pair (N : PNet X) (hN : N.leaves.Nodup) {M : PNet X}
     | none => exact hTinv H
     | some z =>
       simp only [Option.elim, sampledInput]
-      rw [ns_single_relabel]
+      rw [single_one_relabelFamily_symm_apply]
       congr 2
       refine relabel_eq_self fun i hi => ?_
       simp only [sampledAt, lineages_image_singleton, mem_filter, mem_univ, true_and] at hi
@@ -154,7 +155,7 @@ theorem forestDist_swap_of_pair (N : PNet X) (hN : N.leaves.Nodup) {M : PNet X}
           exact (mem_filter.1 this).2
       exact Equiv.swap_apply_of_ne_of_ne hiM.1 hiM.2
   have hrel := Net.forestDistOf_relabel σ (fun o => o.elim T (sampledInput x)) K H
-  rw [ns_net_congr K hinv] at hrel
+  rw [Net.forestDistOf_congr K hinv] at hrel
   rw [forestDist_eq_punch N M x, ← hKdef]
   exact hrel
 

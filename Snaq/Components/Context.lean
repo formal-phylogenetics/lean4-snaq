@@ -1,7 +1,7 @@
 module
 
 public import Snaq.Components.Defs
-import all Phylogenetics.NMSC.Level1.Context
+import Phylogenetics.NMSC.Level1.Context
 
 /-! # The context of a subnetwork
 

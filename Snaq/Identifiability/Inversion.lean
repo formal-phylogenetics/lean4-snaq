@@ -392,11 +392,12 @@ theorem exp_pathLen_ends (w : ℕ → ℝ) {i j d : ℕ} (hi : 1 ≤ i) (hj : j 
     exp (-pathLen w 0 i) = exp (-w 0) * exp (-pathLen w 1 i) ∧
       exp (-pathLen w j d) = exp (-pathLen w j (d - 1)) * exp (-w (d - 1)) := by
   refine ⟨?_, ?_⟩
-  · rw [exp_pathLen_trans w (b := 1) (by norm_num) hi, show pathLen w 0 1 = w 0 from pathLen_succ w 0]
+  · rw [exp_neg_pathLen_add w (b := 1) (by norm_num) hi,
+      show pathLen w 0 1 = w 0 from pathLen_succ w 0]
   · have hlast : pathLen w (d - 1) d = w (d - 1) := by
       have h := pathLen_succ w (d - 1)
       rwa [Nat.sub_add_cancel hd] at h
-    rw [exp_pathLen_trans w (b := d - 1) hj (by omega), hlast]
+    rw [exp_neg_pathLen_add w (b := d - 1) hj (by omega), hlast]
 
 /-- **Once `γ` and the tree edges of the cycle are identified, so are the separations of all pairs
 and, if the hybrid component has two taxa, the hybrid edges** (`d ≥ 4`). A pair at a position
@@ -491,10 +492,10 @@ theorem identify_rest {N N₂ : PNet X} (Ω : N.Cycle) (Ω₂ : N₂.Cycle) (hA 
       fun w i j hi hj => exp_pathLen_ends w hi hj (by omega)
     have hp23 : ∀ w : ℕ → ℝ, exp (-pathLen w 2 (d - 1)) =
         exp (-w 2) * exp (-pathLen w 3 (d - 1)) := fun w => by
-      rw [exp_pathLen_trans w (b := 3) (by norm_num) (by omega),
+      rw [exp_neg_pathLen_add w (b := 3) (by norm_num) (by omega),
         show pathLen w 2 3 = w 2 from pathLen_succ w 2]
     have hp13 : ∀ w : ℕ → ℝ, exp (-pathLen w 1 3) = exp (-w 1) * exp (-w 2) := fun w => by
-      rw [exp_pathLen_trans w (b := 2) (by norm_num) (by norm_num),
+      rw [exp_neg_pathLen_add w (b := 2) (by norm_num) (by norm_num),
         show pathLen w 1 2 = w 1 from pathLen_succ w 1, show pathLen w 2 3 = w 2 from pathLen_succ w 2]
     rw [(hends _ 1 2 le_rfl (by omega)).1, (hends _ 1 2 le_rfl (by omega)).2,
       (hends _ 1 2 le_rfl (by omega)).1, (hends _ 1 2 le_rfl (by omega)).2, hp23, hp23,
@@ -549,9 +550,9 @@ theorem exp_pathLen_four (w : ℕ → ℝ) :
       exp (-pathLen w 3 4) = exp (-w 3) := by
   have s : ∀ a, pathLen w a (a + 1) = w a := pathLen_succ w
   refine ⟨by rw [s 0], ?_, by rw [s 1], ?_, by rw [s 2], ?_, by rw [s 3]⟩
-  · rw [exp_pathLen_trans w (b := 1) (by norm_num) (by norm_num), s 0, s 1]
-  · rw [exp_pathLen_trans w (b := 2) (by norm_num) (by norm_num), s 1, s 2]
-  · rw [exp_pathLen_trans w (b := 3) (by norm_num) (by norm_num), s 2, s 3]
+  · rw [exp_neg_pathLen_add w (b := 1) (by norm_num) (by norm_num), s 0, s 1]
+  · rw [exp_neg_pathLen_add w (b := 2) (by norm_num) (by norm_num), s 1, s 2]
+  · rw [exp_neg_pathLen_add w (b := 3) (by norm_num) (by norm_num), s 2, s 3]
 
 /-- The coefficient of `γ` in the linear equation of a bad diamond II (separation `1`): from the
 observables `F₁₂, F₁₃, F₂₃` (the `(3/2)(1 - CF)` of `h h' | i j`) and `x = γ(1 - x₁)`,

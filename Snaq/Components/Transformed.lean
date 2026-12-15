@@ -143,8 +143,8 @@ theorem pairSep_twoCycle (γ h₁ h₂ ℓ : ℝ) (B : PNet X) (hB : B.leaves.No
     forestDist_pair_eq B hB ha ha' hne ℓ]
   simp +decide (disch := decide) only [pairApart, pairMerged, cycleStep_add, cycleStep_smul,
     cycleStep_single, hybStep_of_one, hybStep_pair, sideForestDist_hyb, forestUnion_add_left,
-    forestUnion_add_right', forestUnion_smul_left,
-    forestUnion_smul_right', forestUnion_single_single, single_kT_of_le_one, single_kT_of_two,
+    forestUnion_add_right, forestUnion_smul_left,
+    forestUnion_smul_right, forestUnion_single_single, single_kT_of_le_one, single_kT_of_two,
     Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply, ite_true, ite_false,
     Finset.union_empty, Finset.empty_union]
   ring

@@ -1,7 +1,7 @@
 module
 
 public import Snaq.Identifiability.WitnessConcrete
-import all Phylogenetics.NMSC.Level1.Basic
+import Phylogenetics.NMSC.Level1.Basic
 
 /-! # A branch of infinite length
 

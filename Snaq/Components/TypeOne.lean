@@ -411,17 +411,8 @@ theorem sum_union_two_point (a c : ℝ) (A B C D : Forest) (φ : Forest → ℝ)
 lineages is sampled. -/
 theorem forestDist_vecMul_single (M : PNet X) (x : Fin 4 → X) {k : Fin 4}
     (hT : (univ.filter fun i => x i ∈ M.taxa) = {k}) (b : ℝ) :
-    M.forestDist x ᵥ* kingmanTransition b = Pi.single {{k}} 1 := by
-  have h1 : #(univ.filter fun i => x i ∈ M.taxa) ≤ 1 := by rw [hT, card_singleton]
-  rw [Net.forestDist_of_card_le_one M x h1]
-  have hF : M.sampledForest x = {{k}} := by
-    unfold Net.sampledForest
-    rw [hT, image_singleton]
-  have hk : ({{k}} : Forest) = ({k} : Finset (Fin 4)).image fun i => {i} := by
-    rw [image_singleton]
-  rw [hF, hk]
-  exact single_vecMul_kingmanTransition (isForest_image_singleton {k})
-    (by rw [roots_image_singleton, image_singleton, card_singleton]) b
+    M.forestDist x ᵥ* kingmanTransition b = Pi.single {{k}} 1 :=
+  Phylogenetics.Net.forestDist_vecMul_single M x hT b
 
 /-- The forest at the top of the pendant edge of a subnetwork from which exactly two lineages
 are sampled: apart with probability `pairSep`, coalesced otherwise. -/

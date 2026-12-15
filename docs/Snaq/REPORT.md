@@ -70,13 +70,13 @@ Status of the formalization:
 
 | Result | Where the paper uses it | Source | Theorem in `External/` | Argument |
 | --- | --- | --- | --- | --- |
-| The unrooted gene tree distribution of a 4-taxon species tree: `1 - (2/3)e^{-t}`, `(1/3)e^{-t}`, `(1/3)e^{-t}`, whatever the root | main text, "Pseudolikelihood on a network" (`snaq:treeCF`), and every CF formula of a network | Allman, Degnan, Rhodes 2011, §4.1 | [`External.AllmanDegnanRhodes2011.section4_1`](../../Snaq/External/AllmanDegnanRhodes2011/QuartetTrees.lean#L425) | the theorems of `lean4-allman2011` for the source's §4.1 ([`Allman2011.fourTaxa_caterpillar`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/85e3e995b5e7a1407cc815a37c57e7d6ee4f8797/Allman2011/FourTaxa/Formulas.lean#L97), [`Allman2011.fourTaxa_sameDistribution`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/85e3e995b5e7a1407cc815a37c57e7d6ee4f8797/Allman2011/FourTaxa/Formulas.lean#L112), [`Allman2011.fourTaxa_balanced`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/85e3e995b5e7a1407cc815a37c57e7d6ee4f8797/Allman2011/FourTaxa/Formulas.lean#L81), [`Allman2011.unrootedDist_eq_zero_four`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/85e3e995b5e7a1407cc815a37c57e7d6ee4f8797/Allman2011/Rootings/Statements.lean#L33)), through a bridge from network terms without cycles to the species trees of `lean4-phylogenetics` ([README](../../Snaq/External/AllmanDegnanRhodes2011/README.md)) |
+| The unrooted gene tree distribution of a 4-taxon species tree: `1 - (2/3)e^{-t}`, `(1/3)e^{-t}`, `(1/3)e^{-t}`, whatever the root | main text, "Pseudolikelihood on a network" (`snaq:treeCF`), and every CF formula of a network | Allman, Degnan, Rhodes 2011, §4.1 | [`External.AllmanDegnanRhodes2011.section4_1`](../../Snaq/External/AllmanDegnanRhodes2011/QuartetTrees.lean#L425) | the theorems of `lean4-allman2011` for the source's §4.1 ([`Allman2011.fourTaxa_caterpillar`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/23a7a2c97e4ed486efd8b64a05c6a9097352b8ef/Allman2011/FourTaxa/Formulas.lean#L97), [`Allman2011.fourTaxa_sameDistribution`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/23a7a2c97e4ed486efd8b64a05c6a9097352b8ef/Allman2011/FourTaxa/Formulas.lean#L112), [`Allman2011.fourTaxa_balanced`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/23a7a2c97e4ed486efd8b64a05c6a9097352b8ef/Allman2011/FourTaxa/Formulas.lean#L81), [`Allman2011.unrootedDist_eq_zero_four`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/23a7a2c97e4ed486efd8b64a05c6a9097352b8ef/Allman2011/Rootings/Statements.lean#L33)), through a bridge from network terms without cycles to the species trees of `lean4-phylogenetics` ([README](../../Snaq/External/AllmanDegnanRhodes2011/README.md)) |
 
 The paper uses this result as a statement. [`Snaq.quartetTree_quartetCF`](../../Snaq/Quartets/QuartetTree.lean#L52) applies it to every rooting
 of the quartet tree with positive lengths. [`Snaq.quartetTree_quartetCF_all`](../../Snaq/Quartets/QuartetTree.lean#L164) gives the same formulas
 for all real lengths, by the computation of the expected score of the four lineages
 (the tactic `cf_prove` of `External/AllmanDegnanRhodes2011/Compute.lean`, from
-[`Phylogenetics.quartetCF_eq_sum_top`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/NMSC/Level1/Context.lean#L426)): the
+[`Phylogenetics.quartetCF_eq_sum_subnet`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/NMSC/Level1/Context.lean#L459)): the
 formulas of the networks hold for all real parameters, and their displayed trees can have edges of
 length `0`.
 
@@ -84,7 +84,7 @@ length `0`.
 
 | Fact | Where | In the formalization |
 | --- | --- | --- |
-| The network multispecies coalescent with independent inheritance (Meng, Kubatko 2009; Yu, Degnan, Nakhleh 2012) | the model of every CF | [`Snaq.Net.forestDist`](../../palomar/Snaq/Challenge.lean#L174), equal to the library's [`Phylogenetics.Net.forestDist`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/NMSC/Level1/Defs.lean#L76) ([`Snaq.Net.forestDist_toPhylo`](../../Snaq/Model.lean#L143)) |
+| The network multispecies coalescent with independent inheritance (Meng, Kubatko 2009; Yu, Degnan, Nakhleh 2012) | the model of every CF | [`Snaq.Net.forestDist`](../../palomar/Snaq/Challenge.lean#L174), equal to the library's [`Phylogenetics.Net.forestDist`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/NMSC/Level1/Defs.lean#L76) ([`Snaq.Net.forestDist_toPhylo`](../../Snaq/Model.lean#L143)) |
 | Gene trees of unlinked loci are independent, so the probability of the observed quartets is a product | the pseudolikelihood, `eq:pseudolik` | [`Snaq.prob_quartets_eq`](../../Snaq/Pseudolikelihood.lean#L102), for independent gene trees with the law of the NMSC |
 | Quartet CFs do not depend on the placement of the root ("We already know", l. 524) | the semi-directed networks of the identifiability study | [`Snaq.quartetCF_root_invariant`](../../Snaq/Identifiability/RootInvariance.lean#L569), by the argument of Baños 2019 (Theorem 2 and Proposition 5: the CFs of four taxa are those of the induced network, which depend only on its metric unrooted network), from `lean4-banos2019` |
 | `C(n, 4) ~ n⁴/24` | Discussion | [`Snaq.choose_four_tendsto`](../../Snaq/Pseudolikelihood.lean#L169) |
@@ -147,9 +147,9 @@ of the cherry's own 3-cycle and the edges between the cherry and the top hybrid 
 `log(100/99)`, the edge from the node of the third taxon to the top node of length `log 100` and
 the other edges of length `1`, the CF of the split of the cherry is `1 - 499p/600 < 1/3`, with
 `p = (199/200)(99/100)³` on the left and `p = (199/200)(99/100)` on the right
-([`Snaq.figureS1Left_not_treelike`](../../Snaq/Identifiability/Reduction.lean#L1033), [`Snaq.figureS1Right_not_treelike`](../../Snaq/Identifiability/Reduction.lean#L1146)). Under A1 their CFs are those
-of a quartet tree with a real internal length, possibly negative ([`Snaq.figureS1Left_treelike`](../../Snaq/Identifiability/Reduction.lean#L974),
-[`Snaq.figureS1Right_treelike`](../../Snaq/Identifiability/Reduction.lean#L1099)), by the reduction of S1 Text, §1.3.
+([`Snaq.figureS1Left_not_treelike`](../../Snaq/Identifiability/Reduction.lean#L1034), [`Snaq.figureS1Right_not_treelike`](../../Snaq/Identifiability/Reduction.lean#L1147)). Under A1 their CFs are those
+of a quartet tree with a real internal length, possibly negative ([`Snaq.figureS1Left_treelike`](../../Snaq/Identifiability/Reduction.lean#L975),
+[`Snaq.figureS1Right_treelike`](../../Snaq/Identifiability/Reduction.lean#L1100)), by the reduction of S1 Text, §1.3.
 
 Baños (2019, after Prop. 7) notes that the claim of S1 Text "is not true in general"; Allman, Baños
 and Rhodes (2019, NANUQ) give the tree-like region as `CF_{AB|CD} ≥ CF_{AC|BD}`, the condition of
@@ -280,18 +280,18 @@ affecting the CFs, using a transformed branch length leading to subnetwork `i`".
 parameter results to level-1 networks with several cycles in the same way.
 
 For a subnetwork attached to the cycle, two taxa `a, a'` of it reach the cycle apart with a
-probability `π`, at most `e^{-t₁ᵢ}` ([`Snaq.pairSep_pos`](../../Snaq/Identifiability/Reduction.lean#L71), [`Snaq.pairSep_le_exp`](../../Snaq/Identifiability/Reduction.lean#L81)), and the subnetwork
+probability `π`, at most `e^{-t₁ᵢ}` ([`Snaq.pairSep_pos`](../../Snaq/Identifiability/Reduction.lean#L72), [`Snaq.pairSep_le_exp`](../../Snaq/Identifiability/Reduction.lean#L82)), and the subnetwork
 acts on the CFs as a cherry at the top of an edge of length `-log π ≥ t₁ᵢ`: the transformed length
 exists. For the component that contains the root it need not: there the CFs depend on the
 subnetwork through a number that can exceed `1`, about `1.235` for the network of
-[`Snaq.rootPairSep_gt_one`](../../Snaq/Identifiability/Reduction.lean#L207), whose root component holds a 3-cycle above a pair (Subnetwork 1, with
+[`Snaq.rootPairSep_gt_one`](../../Snaq/Identifiability/Reduction.lean#L208), whose root component holds a 3-cycle above a pair (Subnetwork 1, with
 hybrid edges of length `0` as in the networks of Fig. S1 in E3). The transformed length is then
 negative: no edge of length `≥ 0` gives these CFs. The paper's step fails there; its
 conclusions do not, since the parameter results need only that the CFs depend on each component
 through these numbers.
 
 The formalization proves the reduction in that form: one taxon of a subnetwork can be replaced by a
-leaf ([`Snaq.quartetCF_eq_punch_leaf`](../../Snaq/Components/Pairs.lean#L236)), three taxa of one subnetwork give CFs that do not depend on
+leaf ([`Snaq.quartetCF_eq_punch_leaf`](../../Snaq/Components/Pairs.lean#L153)), three taxa of one subnetwork give CFs that do not depend on
 the cycle ([`Snaq.quartetCF_eq_sum_subnet`](../../Snaq/Components/Pairs.lean#L143)), and with at most two per component the CF is a function
 of `γ`, the lengths of the cycle and the separations of the pairs ([`Snaq.quartetCF_eq_pairCycleCF`](../../Snaq/Components/Pairs.lean#L52)),
 for networks with any number of cycles. Baños (2019) addresses induced 4-taxon networks that do not
@@ -394,7 +394,7 @@ the search's limits are affected.
 
 - **Networks.** `Snaq.Net X` is a rooted binary level-1 network on the taxa `X`, built from its
   root: leaves, tree nodes with two child edges, and the top nodes of cycles, each with its two sides
-  down to the hybrid node. The model is the library's ([`Phylogenetics.Net`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Network/Level1/Defs.lean#L45)), copied into
+  down to the hybrid node. The model is the library's ([`Phylogenetics.Net`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Network/Level1/Defs.lean#L45)), copied into
   [`Snaq/Defs.lean`](../../Snaq/Defs.lean) for the Challenge ([`Snaq.Net.toPhylo`](../../Snaq/Model.lean#L29) maps one to the other and keeps the CFs).
   The Challenge states the results on `n` taxa on these terms; [`Snaq/Bridge/`](../../Snaq/Bridge) carries the cycles,
   A1, detection and identifiability across [`Snaq.Net.toPhylo`](../../Snaq/Model.lean#L29), a bijection.
@@ -445,7 +445,7 @@ the search's limits are affected.
   [`Snaq.rootPairSep`](../../Snaq/Components/Defs.lean#L81) that plays its role (E12). The quartet CFs with at most two taxa per component
   are a closed form in `γ`, the lengths of the cycle and these numbers ([`Snaq.pairCycleCF`](../../Snaq/Components/Defs.lean#L118),
   [`Snaq.quartetCF_eq_pairCycleCF`](../../Snaq/Components/Pairs.lean#L52)), proved from the library's CFs of the components of a cycle
-  ([`Phylogenetics.nmsc_quartetCF`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/NMSC/Level1/Cycle.lean#L743)).
+  ([`Phylogenetics.nmsc_quartetCF`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/NMSC/Level1/Cycle.lean#L873)).
 - **Quartet CFs.** `N.quartetCF a b c e` is the probability that the unrooted gene tree of one
   lineage from each of `a, b, c, e` has the split `ab|ce`. The taxa are `Fin 4` (`A, …, D`) or
   `Fin 5` (`A, …, E`) in the examples; [`Snaq.Net.cf15`](../../Snaq/Defs.lean#L624) lists the 15 CFs of five taxa in the order of
@@ -520,7 +520,7 @@ Generated from [`scripts/Audit.lean`](../../scripts/Audit.lean). Every result de
 | snaq:fig2tree: Fig. 2 and the tree | [`Snaq.figure2_eq_quartetTree`](../../Snaq/Quartets/MainText.lean#L128) | none |
 | snaq:fig1: the taxa that can be outgroups | [`Snaq.fig1_canBeOutgroup_iff`](../../Snaq/Figures/Fig1.lean#L619) | none |
 | snaq:five4: the 4-taxon networks with one hybridization | [`Snaq.fourTaxon_cycleTypes`](../../Snaq/Quartets/Count.lean#L74) | none |
-| snaq:reduce4: 4-taxon networks with more hybridizations | [`Snaq.reduce4`](../../Snaq/Identifiability/Reduction.lean#L733) | none |
+| snaq:reduce4: 4-taxon networks with more hybridizations | [`Snaq.reduce4`](../../Snaq/Identifiability/Reduction.lean#L734) | none |
 | snaq:rootinv: quartet CFs do not depend on the root | [`Snaq.quartetCF_root_invariant`](../../Snaq/Identifiability/RootInvariance.lean#L569) | none |
 | snaq:undetect4: Network 2 is tree-like | [`Snaq.network2_treelike`](../../Snaq/Identifiability/FourTaxa.lean#L44) | none |
 | snaq:undetect4: Network 4 is tree-like | [`Snaq.network4_treelike`](../../Snaq/Identifiability/FourTaxa.lean#L67) | none |
@@ -578,17 +578,17 @@ Generated from [`scripts/Audit.lean`](../../scripts/Audit.lean). Every result de
 | snaq:sub3: Subnetwork 3 | [`Snaq.subnetwork3`](../../Snaq/Quartets/Subnetworks.lean#L79) | none |
 | snaq:sub4: Subnetwork 4 | [`Snaq.subnetwork4`](../../Snaq/Quartets/Subnetworks.lean#L92) | none |
 | snaq:sub1: Subnetwork 1 in a larger network, the pair below the hybrid node | [`Snaq.pairCycleCF_hybridPair`](../../Snaq/Components/TypeOne.lean#L129) | none |
-| snaq:sub1: Subnetwork 1 in a larger network, as a quartet tree | [`Snaq.net1_treeCFs`](../../Snaq/Identifiability/Reduction.lean#L136) | none |
+| snaq:sub1: Subnetwork 1 in a larger network, as a quartet tree | [`Snaq.net1_treeCFs`](../../Snaq/Identifiability/Reduction.lean#L137) | none |
 | snaq:sub2: Subnetwork 2 in a larger network | [`Snaq.pairSep_hybridLeaf`](../../Snaq/Components/Transformed.lean#L157) | none |
 | snaq:sub2: Subnetwork 2 on a cycle of any size | [`Snaq.pairCycleCF_hybridSingle`](../../Snaq/Components/TypeOne.lean#L156) | none |
 | snaq:sub2: Subnetwork 2 on a cycle of any size, the other side | [`Snaq.pairCycleCF_hybridSingle'`](../../Snaq/Components/TypeOne.lean#L172) | none |
 | snaq:sub4: Subnetwork 4 in a larger network | [`Snaq.pairSep_twoCycle`](../../Snaq/Components/Transformed.lean#L137) | none |
 | snaq:sub4: Subnetwork 4 on a cycle of any size | [`Snaq.pairCycleCF_twoPairs_hybrid`](../../Snaq/Components/TypeOne.lean#L209) | none |
 | snaq:sub4: Subnetwork 4 on a cycle of any size, the other side | [`Snaq.pairCycleCF_twoPairs_hybrid'`](../../Snaq/Components/TypeOne.lean#L228) | none |
-| snaq:morehyb: Fig. S1 (left) is tree-like | [`Snaq.figureS1Left_treelike`](../../Snaq/Identifiability/Reduction.lean#L974) | none |
-| snaq:morehyb: Fig. S1 (left), not tree-like for some lengths | [`Snaq.figureS1Left_not_treelike`](../../Snaq/Identifiability/Reduction.lean#L1033) | none |
-| snaq:morehyb: Fig. S1 (right) is tree-like | [`Snaq.figureS1Right_treelike`](../../Snaq/Identifiability/Reduction.lean#L1099) | none |
-| snaq:morehyb: Fig. S1 (right), not tree-like for some lengths | [`Snaq.figureS1Right_not_treelike`](../../Snaq/Identifiability/Reduction.lean#L1146) | none |
+| snaq:morehyb: Fig. S1 (left) is tree-like | [`Snaq.figureS1Left_treelike`](../../Snaq/Identifiability/Reduction.lean#L975) | none |
+| snaq:morehyb: Fig. S1 (left), not tree-like for some lengths | [`Snaq.figureS1Left_not_treelike`](../../Snaq/Identifiability/Reduction.lean#L1034) | none |
+| snaq:morehyb: Fig. S1 (right) is tree-like | [`Snaq.figureS1Right_treelike`](../../Snaq/Identifiability/Reduction.lean#L1100) | none |
+| snaq:morehyb: Fig. S1 (right), not tree-like for some lengths | [`Snaq.figureS1Right_not_treelike`](../../Snaq/Identifiability/Reduction.lean#L1147) | none |
 | snaq:morehyb: a quartet of the network of 15 taxa | [`Snaq.simNet15_quartetCF`](../../Snaq/Figures/ExtractedQuartet.lean#L142) | none |
 | snaq:net5taxa: Table S1 | [`Snaq.badDiamond5_quartetCF`](../../Snaq/FiveTaxa/BadDiamond5.lean#L1083) | none |
 | snaq:net5taxa: Table S2 | [`Snaq.fiveTaxonTree_quartetCF`](../../Snaq/FiveTaxa/FiveTaxonTree.lean#L822) | none |
@@ -603,10 +603,10 @@ Generated from [`scripts/Audit.lean`](../../scripts/Audit.lean). Every result de
 | snaq:par5: (γ, t₀, t₁, t₁₁) not identifiable | [`Snaq.badDiamond5_not_identifiable`](../../Snaq/Identifiability/FiveTaxa.lean#L140) | none |
 | snaq:idnReduce: the CFs through the pair separations | [`Snaq.quartetCF_eq_pairCycleCF`](../../Snaq/Components/Pairs.lean#L52) | none |
 | snaq:idnReduce: the CFs through the subnetworks | [`Snaq.quartetCF_eq_sum_subnet`](../../Snaq/Components/Pairs.lean#L143) | none |
-| snaq:idnReduce: one taxon of a subnetwork | [`Snaq.quartetCF_eq_punch_leaf`](../../Snaq/Components/Pairs.lean#L236) | none |
-| snaq:idnReduce: the separation is positive | [`Snaq.pairSep_pos`](../../Snaq/Identifiability/Reduction.lean#L71) | none |
-| snaq:idnReduce: the separation is at most the stem's | [`Snaq.pairSep_le_exp`](../../Snaq/Identifiability/Reduction.lean#L81) | none |
-| snaq:idnReduce: the separation of the root's component can exceed 1 | [`Snaq.rootPairSep_gt_one`](../../Snaq/Identifiability/Reduction.lean#L207) | none |
+| snaq:idnReduce: one taxon of a subnetwork | [`Snaq.quartetCF_eq_punch_leaf`](../../Snaq/Components/Pairs.lean#L153) | none |
+| snaq:idnReduce: the separation is positive | [`Snaq.pairSep_pos`](../../Snaq/Identifiability/Reduction.lean#L72) | none |
+| snaq:idnReduce: the separation is at most the stem's | [`Snaq.pairSep_le_exp`](../../Snaq/Identifiability/Reduction.lean#L82) | none |
+| snaq:idnReduce: the separation of the root's component can exceed 1 | [`Snaq.rootPairSep_gt_one`](../../Snaq/Identifiability/Reduction.lean#L208) | none |
 | snaq:idnK: k = 3 | [`Snaq.threeCycle_detectable`](../../Snaq/Identifiability/Detection.lean#L154) | none |
 | snaq:idnK: k = 3, the printed conditions | [`Snaq.threeCycle_detectable_printed_false`](../../Snaq/Identifiability/Detection.lean#L332) | none |
 | snaq:idnK: k = 3, the conditions hold almost everywhere | [`Snaq.threeCycle_conditions_null`](../../Snaq/Identifiability/Detection.lean#L348) | none |
@@ -782,7 +782,7 @@ multispecies coalescent, the quartet CFs of species trees and the CFs of the com
   trees and the tree CFs, and the 5-taxon CFs from the 4-taxon formulas, as the formalization does.
   One uniform computation gives them all at once: follow the four lineages from the leaves; until
   three of them are in one population only pairs can coalesce, and once three are together the
-  three splits are equally likely by symmetry ([`Phylogenetics.quartetCF_eq_sum_top`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/NMSC/Level1/Context.lean#L426); the tactic
+  three splits are equally likely by symmetry ([`Phylogenetics.quartetCF_eq_sum_subnet`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/NMSC/Level1/Context.lean#L459); the tactic
   `cf_prove`). It needs no list of displayed trees, no induced
   subnetworks and no transformed lengths. Checked in Lean, for every rooting of every network of the
   paper. For the networks with one hybridization, the theorems with the suffix `_direct`
@@ -817,12 +817,12 @@ multispecies coalescent, the quartet CFs of species trees and the CFs of the com
   [`Snaq.badDiamond1_not_identifiable_direct`](../../Snaq/Identifiability/Parameters.lean#L712), outside the chain of the paper's proofs.
 - **Four taxa of a level-1 network by exchangeability.** The paper reduces a 4-taxon network cycle
   by cycle to one with a single hybridization or none, with transformed lengths
-  ([`Snaq.reduce4`](../../Snaq/Identifiability/Reduction.lean#L733), through [`Snaq.cycle_or_typeOne`](../../Snaq/Identifiability/Reduction.lean#L529)). A shorter argument gives the same result: a
+  ([`Snaq.reduce4`](../../Snaq/Identifiability/Reduction.lean#L734), through [`Snaq.cycle_or_typeOne`](../../Snaq/Identifiability/Reduction.lean#L530)). A shorter argument gives the same result: a
   subnetwork that holds exactly two of the four taxa sends them to its root apart or coalesced, the
   rest of the network does not tell them apart ([`Snaq.forestDist_swap_of_pair`](../../Snaq/Components/Swap.lean#L102)), so the two splits
   that separate them have equal CFs; if no subnetwork holds exactly two of the taxa, a cycle has
-  them in four distinct components ([`Snaq.pair_or_cycle`](../../Snaq/Identifiability/Reduction.lean#L293)). Checked in Lean as
-  [`Snaq.reduce4_direct`](../../Snaq/Identifiability/Reduction.lean#L751), outside the chain of the paper's proofs.
+  them in four distinct components ([`Snaq.pair_or_cycle`](../../Snaq/Identifiability/Reduction.lean#L294)). Checked in Lean as
+  [`Snaq.reduce4_direct`](../../Snaq/Identifiability/Reduction.lean#L752), outside the chain of the paper's proofs.
 
 ### The formalization
 
