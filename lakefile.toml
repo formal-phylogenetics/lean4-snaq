@@ -25,14 +25,14 @@ rev = "6aed3ba9d8bad383dbc1d65da8eb1ca54e4ef6aa"
 [[require]]
 name = "Allman2011"
 git = "https://github.com/formal-phylogenetics/lean4-allman2011"
-rev = "8341cf2f2d091844533c8b948ea62e132c064640"
+rev = "d1e93f071ed26e8deb3360ac50a9c17e4c4fe21c"
 
 # Baños 2019, whose induced quartet networks and their invariance under the placement of the root
 # prove the main text's statement that quartet CFs do not depend on the root, on n taxa.
 [[require]]
 name = "Banos2019"
 git = "https://github.com/formal-phylogenetics/lean4-banos2019"
-rev = "63f8e3bf64c020f6a269e8a3f199df938daa078f"
+rev = "af57fbd79e5377787df75ec9314a0e3b7a031bdc"
 
 [[require]]
 name = "mathlib"
