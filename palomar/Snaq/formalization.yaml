@@ -90,7 +90,7 @@ related_formalizations:
   - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
     relationship: "builds-on"
     note: >-
-      Required at commit 3fcabfd7d191990dda268b0b3968d945b65eb59a: the network multispecies
+      Required: the network multispecies
       coalescent on level-1 network terms and on rooted networks, Kingman's coalescent, the quartet
       CFs of the components of a cycle, the expected-score computation of CFs, analytic null sets.
       The Challenge restates the definitions it needs in Mathlib's vocabulary, and Snaq/Model.lean
@@ -98,17 +98,16 @@ related_formalizations:
   - id: "https://github.com/formal-phylogenetics/lean4-phylo-network"
     relationship: "builds-on"
     note: >-
-      The library of the hub of this paper, required at commit
-      4ed2bb0f7085acbf1326f43e2a5c582ba4566125.
+      The library of the hub of this paper, which this repository requires.
   - id: "https://github.com/formal-phylogenetics/lean4-allman2011"
     relationship: "builds-on"
     note: >-
-      Allman, Degnan, Rhodes 2011, required at commit d4ada2c6cbbb5b8629eb9740dc5d5a9984a06a78; the
+      Allman, Degnan, Rhodes 2011, which this repository requires; the
       cited quartet CFs of species trees are proved from its theorems.
   - id: "https://github.com/formal-phylogenetics/lean4-banos2019"
     relationship: "builds-on"
     note: >-
-      Baños 2019, required at commit d447715a679b394d66e9fb640d6e6db00486ef3a; the root invariance
+      Baños 2019, which this repository requires; the root invariance
       of quartet CFs on n taxa is proved from its Theorem 2 and Proposition 5.
 
 status:
