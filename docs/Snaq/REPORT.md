@@ -70,7 +70,7 @@ Status of the formalization:
 
 | Result | Where the paper uses it | Source | Theorem in `External/` | Argument |
 | --- | --- | --- | --- | --- |
-| The unrooted gene tree distribution of a 4-taxon species tree: `1 - (2/3)e^{-t}`, `(1/3)e^{-t}`, `(1/3)e^{-t}`, whatever the root | main text, "Pseudolikelihood on a network" (`snaq:treeCF`), and every CF formula of a network | Allman, Degnan, Rhodes 2011, §4.1 | [`External.AllmanDegnanRhodes2011.section4_1`](../../Snaq/External/AllmanDegnanRhodes2011/QuartetTrees.lean#L425) | the theorems of `lean4-allman2011` for the source's §4.1 ([`Allman2011.fourTaxa_caterpillar`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/23a7a2c97e4ed486efd8b64a05c6a9097352b8ef/Allman2011/FourTaxa/Formulas.lean#L97), [`Allman2011.fourTaxa_sameDistribution`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/23a7a2c97e4ed486efd8b64a05c6a9097352b8ef/Allman2011/FourTaxa/Formulas.lean#L112), [`Allman2011.fourTaxa_balanced`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/23a7a2c97e4ed486efd8b64a05c6a9097352b8ef/Allman2011/FourTaxa/Formulas.lean#L81), [`Allman2011.unrootedDist_eq_zero_four`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/23a7a2c97e4ed486efd8b64a05c6a9097352b8ef/Allman2011/Rootings/Statements.lean#L33)), through a bridge from network terms without cycles to the species trees of `lean4-phylogenetics` ([README](../../Snaq/External/AllmanDegnanRhodes2011/README.md)) |
+| The unrooted gene tree distribution of a 4-taxon species tree: `1 - (2/3)e^{-t}`, `(1/3)e^{-t}`, `(1/3)e^{-t}`, whatever the root | main text, "Pseudolikelihood on a network" (`snaq:treeCF`), and every CF formula of a network | Allman, Degnan, Rhodes 2011, §4.1 | [`External.AllmanDegnanRhodes2011.section4_1`](../../Snaq/External/AllmanDegnanRhodes2011/QuartetTrees.lean#L425) | the theorems of `lean4-allman2011` for the source's §4.1 ([`Allman2011.fourTaxa_caterpillar`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/8341cf2f2d091844533c8b948ea62e132c064640/Allman2011/FourTaxa/Formulas.lean#L97), [`Allman2011.fourTaxa_sameDistribution`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/8341cf2f2d091844533c8b948ea62e132c064640/Allman2011/FourTaxa/Formulas.lean#L112), [`Allman2011.fourTaxa_balanced`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/8341cf2f2d091844533c8b948ea62e132c064640/Allman2011/FourTaxa/Formulas.lean#L81), [`Allman2011.unrootedDist_eq_zero_four`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/8341cf2f2d091844533c8b948ea62e132c064640/Allman2011/Rootings/Statements.lean#L33)), through a bridge from network terms without cycles to the species trees of `lean4-phylogenetics` ([README](../../Snaq/External/AllmanDegnanRhodes2011/README.md)) |
 
 The paper uses this result as a statement. [`Snaq.quartetTree_quartetCF`](../../Snaq/Quartets/QuartetTree.lean#L52) applies it to every rooting
 of the quartet tree with positive lengths. [`Snaq.quartetTree_quartetCF_all`](../../Snaq/Quartets/QuartetTree.lean#L164) gives the same formulas
@@ -235,7 +235,7 @@ edges." The paper gives no proof, and "share no internal edges" has two readings
   of a common taxon. Then the quartets are independent, on every binary network
   ([`Snaq.quartets_independent`](../../Snaq/Discussion/Independence.lean#L75)) and on the level-1 network terms ([`Snaq.net_quartets_independent`](../../Snaq/Discussion/Independence.lean#L114)).
 - No edge of the network lies on an internal edge of both induced 4-taxon networks. Then the
-  statement is false ([`Snaq.quarnet_reading_fails`](../../Snaq/Discussion/Independence/Counterexample.lean#L965)): on a tree with the cherries `(a, e)` and
+  statement is false ([`Snaq.quarnet_reading_fails`](../../Snaq/Discussion/Independence/Counterexample.lean#L957)): on a tree with the cherries `(a, e)` and
   `(d, f)`, `s₁ = {a, b, c, d}` and `s₂ = {e, f, g, i}` are disjoint and the internal edges of their
   quartet trees are distinct edges, but `a` and `e` can coalesce on an edge that is pendant in both
   4-taxon networks, `d` and `f` on another, and the probability of both `ad|bc` and `ef|gi` is about
@@ -567,7 +567,7 @@ Generated from [`scripts/Audit.lean`](../../scripts/Audit.lean). Every result de
 | snaq:count4: C(n,4) ~ n⁴/24 | [`Snaq.choose_four_tendsto`](../../Snaq/Pseudolikelihood.lean#L169) | none |
 | snaq:indep: quartets of two sets sharing at most one taxon, rooted networks | [`Snaq.quartets_independent`](../../Snaq/Discussion/Independence.lean#L75) | none |
 | snaq:indep: quartets of two sets sharing at most one taxon | [`Snaq.net_quartets_independent`](../../Snaq/Discussion/Independence.lean#L114) | none |
-| snaq:indep: the reading with the 4-taxon networks' internal edges fails | [`Snaq.quarnet_reading_fails`](../../Snaq/Discussion/Independence/Counterexample.lean#L965) | none |
+| snaq:indep: the reading with the 4-taxon networks' internal edges fails | [`Snaq.quarnet_reading_fails`](../../Snaq/Discussion/Independence/Counterexample.lean#L957) | none |
 | snaq:net1: Network 1 | [`Snaq.network1_quartetCF`](../../Snaq/Quartets/Network1.lean#L32) | none |
 | snaq:net2: Network 2 | [`Snaq.network2_quartetCF`](../../Snaq/Quartets/Network2.lean#L30) | none |
 | snaq:net3: Network 3 | [`Snaq.network3_quartetCF`](../../Snaq/Quartets/Network3.lean#L36) | none |
@@ -790,7 +790,7 @@ multispecies coalescent, the quartet CFs of species trees and the CFs of the com
   [`Snaq.figure2_quartetCF_direct`](../../Snaq/Quartets/MainText.lean#L271), [`Snaq.figure3_quartetCF_direct`](../../Snaq/Quartets/MainText.lean#L327),
   [`Snaq.psiAlpha_quartetCF_direct`](../../Snaq/TriplesQuartets.lean#L178), [`Snaq.psiBeta_quartetCF_direct`](../../Snaq/TriplesQuartets.lean#L233)) state the paper's CFs with this
   proof, outside the chain of the paper's proofs, which goes through the displayed trees
-  ([`Snaq.quartetCF_eq_displayed`](../../Snaq/Quartets/Displayed.lean#L759), [`Snaq.quartetCF_eq_displayed₂`](../../Snaq/Quartets/Displayed.lean#L850)). So do, for the 5-taxon networks,
+  ([`Snaq.quartetCF_eq_displayed`](../../Snaq/Quartets/Displayed.lean#L747), [`Snaq.quartetCF_eq_displayed₂`](../../Snaq/Quartets/Displayed.lean#L838)). So do, for the 5-taxon networks,
   [`Snaq.badDiamond5_quartetCF_direct`](../../Snaq/FiveTaxa/BadDiamond5.lean#L1996), [`Snaq.fiveTaxonTree_quartetCF_direct`](../../Snaq/FiveTaxa/FiveTaxonTree.lean#L1541),
   [`Snaq.threeCycle5_quartetCF_direct`](../../Snaq/FiveTaxa/ThreeCycle5.lean#L2026) and [`Snaq.goodDiamond5_quartetCF_direct`](../../Snaq/FiveTaxa/GoodDiamond5.lean#L1069), outside the chain
   of the paper's proofs, which goes through the 4-taxon networks induced on the 4-taxon sets

@@ -2,6 +2,7 @@ module
 
 public import Banos2019.Network.SemidirectedDesc
 public import Phylogenetics.Network.Level1.ToRootedNetwork
+public import Phylogenetics.NMSC.Level1.General
 
 /-! # Semidirected networks of rooted networks, and the placements of the root
 
@@ -169,19 +170,6 @@ theorem three_le_indegree (hM : M.IsPhylogenetic) {e f g : E} (hef : e ≠ f) (h
     (by rintro k (rfl | rfl | rfl) <;> assumption) (Set.toFinite _)
   rwa [Set.ncard_eq_three.2 ⟨e, f, g, hef, heg, hfg, rfl⟩] at h
 
-/-- In a binary network, no node has three parents. -/
-theorem indegree_le_two (hM : M.IsPhylogenetic) (hB : M.IsBinary) (v : V) :
-    M.graph.indegree v ≤ 2 := by
-  by_cases hr : v = M.root
-  · rw [hr, hM.root_indegree]
-    omega
-  by_cases h0 : M.graph.outdegree v = 0
-  · obtain ⟨x, rfl⟩ := (hM.leaves v).1 h0
-    rw [hM.leaf_indegree]
-    omega
-  · have := hB.2 v hr h0
-    omega
-
 /-- An arc from the root is one of any two distinct arcs from the root. -/
 theorem eq_or_eq_of_source_root (hM : M.IsPhylogenetic) (hB : M.IsBinary) {e₁ e₂ f : E}
     (h₁ : M.graph.source e₁ = M.root) (h₂ : M.graph.source e₂ = M.root) (hne : e₁ ≠ e₂)
@@ -210,7 +198,7 @@ theorem exists_root_arcs (hB : M.IsBinary) :
 /-- A path avoiding `w` extended by an arc at its start. -/
 theorem hasPathAvoiding_step {u v t w : V} (hu : u ≠ w) (hv : v ≠ w) (h : M.graph.Adj u v)
     (h' : M.HasPathAvoiding v t w) : M.HasPathAvoiding u t w :=
-  ⟨hu, h'.2.1, .head ⟨h, hu, hv⟩ h'.2.2⟩
+  hasPathAvoiding_head h hu ⟨hv, h'.2⟩
 
 /-- The empty path avoids every other node. -/
 theorem hasPathAvoiding_refl {t w : V} (h : t ≠ w) : M.HasPathAvoiding t t w :=
@@ -257,9 +245,8 @@ theorem exists_sdArc_eq {e : E} (he : e ≠ Banos2019.sdRootArc hM hB hX) :
     ∃ g, Banos2019.sdArc hM hB hX g = e :=
   (Banos2019.mem_range_sdArc hM hB hX e).2 ⟨hl ▸ hM.root_reaches _, he⟩
 
-theorem sdArc_ne_sdRootArc (g : SemidirectedArc hM hB hX) :
-    Banos2019.sdArc hM hB hX g ≠ Banos2019.sdRootArc hM hB hX :=
-  ((Banos2019.mem_range_sdArc hM hB hX _).1 ⟨g, rfl⟩).2
+@[deprecated (since := "2026-12-14")]
+alias sdArc_ne_sdRootArc := Banos2019.sdArc_ne_sdRootArc
 
 include hl in
 open Classical in
@@ -298,7 +285,7 @@ theorem linked_semidirected_iff (hpar : NoParallelArcs M) (a b : SemidirectedVer
   · rintro ⟨g, hj⟩
     have hs := sdVert_source_eq hM hB hX hl g
     have ht := Banos2019.sdVert_target hM hB hX g
-    have hne := sdArc_ne_sdRootArc hM hB hX g
+    have hne := Banos2019.sdArc_ne_sdRootArc hM hB hX g
     -- the ends of `g` in `N`
     have key : (Banos2019.sdVert hM hX ((semidirected hM hB hX).graph.source g) =
         Banos2019.sdVert hM hX a ∧ Banos2019.sdVert hM hX ((semidirected hM hB hX).graph.target g) =
@@ -422,8 +409,8 @@ theorem noParallel_semidirected (hpar : NoParallelArcs M)
   intro g g' a b hg hg'
   refine Subtype.ext (Subtype.ext ?_)
   change Banos2019.sdArc hM hB hX g = Banos2019.sdArc hM hB hX g'
-  have hne := sdArc_ne_sdRootArc hM hB hX g
-  have hne' := sdArc_ne_sdRootArc hM hB hX g'
+  have hne := Banos2019.sdArc_ne_sdRootArc hM hB hX g
+  have hne' := Banos2019.sdArc_ne_sdRootArc hM hB hX g'
   have hadj : ∀ e : E, M.graph.Adj (M.graph.source e) (M.graph.target e) := fun e => ⟨e, rfl, rfl⟩
   rcases ends g a b hg with h | ⟨hr, h⟩ <;> rcases ends g' a b hg' with h' | ⟨hr', h'⟩
   · rcases h with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> rcases h' with ⟨h₁', h₂'⟩ | ⟨h₁', h₂'⟩
@@ -557,8 +544,8 @@ theorem isEmpty_sdIso_of_hybrid_parent {x : X} (hx : M.graph.Adj M.root (M.leaf 
     · have hrt := sdRootArc_source hM hB hX hl
       rcases hm with hm | hm
       · rcases eq_or_eq_of_source_root hM hB hexs hecs hne hrt with h' | h'
-        · exact sdArc_ne_sdRootArc hM hB hX m (hm.trans h'.symm)
-        · exact sdArc_ne_sdRootArc hM hB hX _ (he.trans h'.symm)
+        · exact Banos2019.sdArc_ne_sdRootArc hM hB hX m (hm.trans h'.symm)
+        · exact Banos2019.sdArc_ne_sdRootArc hM hB hX _ (he.trans h'.symm)
       · have : ι.symm.edge d' = m := Banos2019.sdArc_injective hM hB hX (he.trans hm.symm)
         exact hmd (this ▸ hdD)
   obtain ⟨ht₁', hr₁⟩ := arc d₁' hd₁ ht₁
@@ -568,7 +555,7 @@ theorem isEmpty_sdIso_of_hybrid_parent {x : X} (hx : M.graph.Adj M.root (M.leaf 
     hd12 (ι.symm.edge.injective (Banos2019.sdArc_injective hM hB hX h))
   have h3 := three_le_indegree hM hne₁₂ (fun h => hr₁ (h ▸ hecs)) (fun h => hr₂ (h ▸ hecs)) ht₁'
     ht₂' rfl
-  have := indegree_le_two hM hB (M.graph.target ec)
+  have := indegree_le_two_of_isBinary hM hB (M.graph.target ec)
   omega
 
 /-- **A hybrid grandparent of a leaf excludes it as an outgroup.** If, in `G`, the one edge at the
@@ -788,10 +775,9 @@ theorem two_le_indeg_iff (N : PNet X) (v : N.Vert) :
     exact ⟨u, u', hu, hu', hne⟩
 
 /-- No edge enters the root of a network term. -/
-theorem net_not_adj_root : (N : PNet X) → ∀ u, ¬ N.toGraph.Adj u N.root
-  | .leaf _, _ => id
-  | .tree .., u => by cases u <;> exact id
-  | .cycle .., u => by cases u <;> exact id
+theorem net_not_adj_root : (N : PNet X) → ∀ u, ¬ N.toGraph.Adj u N.root := fun N => by
+  classical
+  exact Net.not_adj_root N
 
 /-- The taxa `X`, as the taxa of a term with a leaf for each of them. -/
 def netTaxonEquiv (N : PNet X) (hX : ∀ x, x ∈ N.leaves) : X ≃ N.toGraph.Taxon where

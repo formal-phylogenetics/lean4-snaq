@@ -68,20 +68,12 @@ theorem parent : ∀ v : Fin 15, v ≠ 14 → ∃ p : Fin 14, ∀ f : Fin 14, in
   decide
 
 theorem indegree_eq (v : Fin 15) :
-    indepCxNetwork.graph.indegree v = #(univ.filter fun e : Fin 14 => indepCxNetwork.graph.target e = v) := by
-  unfold DirectedMultigraph.indegree
-  rw [← Set.ncard_coe_finset]
-  congr 1
-  ext e
-  simp
+    indepCxNetwork.graph.indegree v = #(univ.filter fun e : Fin 14 => indepCxNetwork.graph.target e = v) :=
+  indepCxNetwork.graph.indegree_eq_card_filter v
 
 theorem outdegree_eq (v : Fin 15) :
-    indepCxNetwork.graph.outdegree v = #(univ.filter fun e : Fin 14 => indepCxNetwork.graph.source e = v) := by
-  unfold DirectedMultigraph.outdegree
-  rw [← Set.ncard_coe_finset]
-  congr 1
-  ext e
-  simp
+    indepCxNetwork.graph.outdegree v = #(univ.filter fun e : Fin 14 => indepCxNetwork.graph.source e = v) :=
+  indepCxNetwork.graph.outdegree_eq_card_filter v
 
 theorem indegree_le_one (v : Fin 15) : indepCxNetwork.graph.indegree v ≤ 1 := by
   rw [indegree_eq]

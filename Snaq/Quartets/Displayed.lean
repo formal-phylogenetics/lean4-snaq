@@ -473,20 +473,8 @@ theorem isGoodForest_pair {lx ly : L} :
 
 theorem roots_pair {lx ly : L} (hxy : lx ≠ ly) :
     Phylogenetics.roots ({{lx}} ∪ {{ly}} : Finset (Finset L)) = {{lx}, {ly}} := by
-  ext A
-  simp only [mem_roots, mem_union, mem_singleton, mem_insert]
-  constructor
-  · rintro ⟨h, -⟩
-    exact h
-  · rintro (rfl | rfl)
-    · refine ⟨Or.inl rfl, fun B hB hAB' => ?_⟩
-      rcases hB with rfl | rfl
-      · rfl
-      · exact absurd (singleton_subset_singleton.1 hAB') hxy
-    · refine ⟨Or.inr rfl, fun B hB hAB' => ?_⟩
-      rcases hB with rfl | rfl
-      · exact absurd (singleton_subset_singleton.1 hAB') (Ne.symm hxy)
-      · rfl
+  rw [← insert_eq]
+  exact Phylogenetics.roots_pair hxy
 
 /-- The forest of two lineages after their coalescence. -/
 theorem isGoodForest_pair_merge {lx ly : L} (hxy : lx ≠ ly) :
