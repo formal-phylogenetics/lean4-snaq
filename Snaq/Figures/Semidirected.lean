@@ -77,9 +77,8 @@ instance [DecidableEq V] [Fintype E] (G : SemidirectedNetwork V E X) [DecidableP
   fun _ _ => inferInstanceAs (Decidable (∃ _e, _ ∧ _ ∧ _))
 
 theorem joins_comm {G : DirectedMultigraph V E} {e : E} {a b : V} :
-    Banos2019.Joins G e a b ↔ Banos2019.Joins G e b a := by
-  unfold Banos2019.Joins
-  tauto
+    Banos2019.Joins G e a b ↔ Banos2019.Joins G e b a :=
+  ⟨DirectedMultigraph.Joins.symm, DirectedMultigraph.Joins.symm⟩
 
 theorem joins_self (G : DirectedMultigraph V E) (e : E) :
     Banos2019.Joins G e (G.source e) (G.target e) :=

@@ -32,7 +32,7 @@ rev = "8341cf2f2d091844533c8b948ea62e132c064640"
 [[require]]
 name = "Banos2019"
 git = "https://github.com/formal-phylogenetics/lean4-banos2019"
-rev = "4497693f5e6fa2228d83cedd2d94bce847a443cd"
+rev = "63f8e3bf64c020f6a269e8a3f199df938daa078f"
 
 [[require]]
 name = "mathlib"
